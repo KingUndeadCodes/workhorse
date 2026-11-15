@@ -26,7 +26,8 @@
   $: agent = person?.kind === 'agent' ? $agents.find((a) => a.userId === person!.id) : undefined;
   $: role = person ? $workspaceMembers.find((m) => m.userId === person!.id)?.role : undefined;
   $: openIssues = person ? openAssignedIssueCount(person.id, $issuesStore, $workflow, $statusCategories) : 0;
-  $: memberSince = person?.createdAt ? new Date(person.createdAt).toLocaleDateString($locale, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+  $: createdAt = person?.createdAt ? new Date(person.createdAt) : undefined;
+  $: memberSince = createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt.toLocaleDateString($locale, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
   // A person who has since been removed leaves nothing to show — don't keep an empty card open.
   $: if ($profileCard && !person) closeProfileCard();
 
@@ -35,6 +36,8 @@
     await tick();
     const trigger = $profileCard?.trigger;
     if (!trigger || !cardEl || $isMobile) return;
+    // The list behind it re-rendered and took the trigger away: there's nothing to anchor to.
+    if (!trigger.isConnected) return closeProfileCard();
     const anchor = trigger.getBoundingClientRect();
     const height = cardEl.offsetHeight;
     left = Math.max(EDGE, Math.min(anchor.left, window.innerWidth - CARD_WIDTH - EDGE));
@@ -71,8 +74,22 @@
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === 'Escape' && $profileCard) {
       e.preventDefault();
+      e.stopPropagation(); // only the card closes, not the drawer or modal underneath
       close(true);
       return;
+    }
+    // The phone sheet dims the page behind it, so keep Tab inside it.
+    if (e.key === 'Tab' && $profileCard && $isMobile && cardEl) {
+      const items = [...cardEl.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !cardEl.contains(document.activeElement) || (e.shiftKey && (document.activeElement === first || document.activeElement === cardEl))) {
+        e.preventDefault();
+        (e.shiftKey ? last ?? cardEl : first ?? cardEl).focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
     // Enter/Space on a focused trigger that isn't a native button (a mention pill, a wrapped avatar).
     if (e.key === 'Enter' || e.key === ' ') {
@@ -110,6 +127,7 @@
     class:sheet={$isMobile}
     bind:this={cardEl}
     role="dialog"
+    aria-modal={$isMobile ? 'true' : undefined}
     aria-label={$t('profileCard.label', { name: displayName(person) })}
     tabindex="-1"
     style={$isMobile ? undefined : `top:${top}px;left:${left}px;width:${CARD_WIDTH}px`}

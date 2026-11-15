@@ -20,8 +20,20 @@
   let relation: LinkRelation = 'blocks';
   let error = '';
 
-  $: groups = groupIssueLinks(issue.id, $issueLinks);
   $: issuesById = new Map($issuesStore.map((i) => [i.id, i]));
+  // Links to issues that aren't loaded (another project) have no row to show, so drop them — and any group left empty.
+  $: groups = groupIssueLinks(issue.id, $issueLinks)
+    .map((g) => ({ ...g, links: g.links.filter((l) => issuesById.has(l.otherId)) }))
+    .filter((g) => g.links.length > 0);
+
+  // The drawer reuses this component when it jumps to another issue; don't carry an open picker over.
+  let shownIssueId = issue.id;
+  $: if (issue.id !== shownIssueId) {
+    shownIssueId = issue.id;
+    adding = false;
+    relation = 'blocks';
+    error = '';
+  }
 
   /** Whether linking `other` with this relation would repeat a link that already exists (same stored type and direction; "relates to" has none). */
   function repeatsExistingLink(other: Issue, rel: LinkRelation, links: IssueLink[]): boolean {
@@ -31,7 +43,8 @@
     return links.some((l) => l.type === type && ((l.sourceIssueId === sourceId && l.targetIssueId === targetId) || (type === 'relatesTo' && l.sourceIssueId === targetId && l.targetIssueId === sourceId)));
   }
 
-  $: candidates = $issuesStore.filter((i) => i.id !== issue.id && !repeatsExistingLink(i, relation, $issueLinks));
+  // Only needed while the picker is open.
+  $: candidates = adding ? $issuesStore.filter((i) => i.id !== issue.id && !repeatsExistingLink(i, relation, $issueLinks)) : [];
 
   function toggleAdding() {
     adding = !adding;
@@ -45,6 +58,15 @@
       // "is blocked by X" is stored as "X blocks this", so the stored source is whichever side the relation points from.
       await addIssueLink(reverse ? other.id : issue.id, type, reverse ? issue.id : other.id);
       adding = false;
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  async function remove(linkId: string) {
+    error = '';
+    try {
+      await removeIssueLink(issue.id, linkId);
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
     }
@@ -75,35 +97,32 @@
               <span class="title">{other.title}</span>
               <StatusChip statusId={other.statusId} />
             </button>
-            <button type="button" class="remove" aria-label={$t('issueDrawer.removeLinkLabel', { key: other.key })} on:click={() => removeIssueLink(issue.id, link.id)}><Icon name="x" size={12} /></button>
+            <button type="button" class="remove" aria-label={$t('issueDrawer.removeLinkLabel', { key: other.key })} on:click={() => remove(link.id)}><Icon name="x" size={12} /></button>
           </div>
         {/if}
       {/each}
     </div>
   {/each}
 
+  {#snippet panel()}
+    <div class="add-panel">
+      <label class="relation-field">
+        <span>{$t('linkedIssues.relationLabel')}</span>
+        <select bind:value={relation}>{#each LINK_RELATION_ORDER as r (r)}<option value={r}>{$t(`linkedIssues.relations.${r}`)}</option>{/each}</select>
+      </label>
+      <LinkPicker {candidates} onPick={pick} onClose={toggleAdding} />
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+    </div>
+  {/snippet}
+
   {#if adding}
     {#if $isMobile}
-      <BottomSheet open={adding} title={$t('linkedIssues.addButton')} onClose={toggleAdding}>
-        <div class="add-panel">
-          <label class="relation-field">
-            <span>{$t('linkedIssues.relationLabel')}</span>
-            <select bind:value={relation}>{#each LINK_RELATION_ORDER as r (r)}<option value={r}>{$t(`linkedIssues.relations.${r}`)}</option>{/each}</select>
-          </label>
-          <LinkPicker {candidates} onPick={pick} onClose={toggleAdding} />
-          {#if error}<p class="error" role="alert">{error}</p>{/if}
-        </div>
-      </BottomSheet>
+      <BottomSheet open={adding} title={$t('linkedIssues.addButton')} onClose={toggleAdding}>{@render panel()}</BottomSheet>
     {:else}
-      <div class="add-panel">
-        <label class="relation-field">
-          <span>{$t('linkedIssues.relationLabel')}</span>
-          <select bind:value={relation}>{#each LINK_RELATION_ORDER as r (r)}<option value={r}>{$t(`linkedIssues.relations.${r}`)}</option>{/each}</select>
-        </label>
-        <LinkPicker {candidates} onPick={pick} onClose={toggleAdding} />
-        {#if error}<p class="error" role="alert">{error}</p>{/if}
-      </div>
+      {@render panel()}
     {/if}
+  {:else if error}
+    <p class="error" role="alert">{error}</p>
   {/if}
 </div>
 
