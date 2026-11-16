@@ -71,7 +71,12 @@ projectsRouter.patch('/projects/:id', async (c) => {
   const before = await projectRepo.getProjectById(id);
   if (!before) return c.json({ error: 'Not found' }, 404);
 
-  const body = await c.req.json<Partial<Pick<Project, 'name' | 'leadId' | 'archivedAt' | 'color' | 'featureFlags'>>>();
+  const raw = await c.req.json<Partial<Pick<Project, 'name' | 'leadId' | 'archivedAt' | 'color' | 'featureFlags'>>>();
+  // Only the editable fields: anything else in the body (the key, the id) is ignored rather than echoed back as if it had been applied.
+  const body: typeof raw = {};
+  for (const field of ['name', 'leadId', 'archivedAt', 'color', 'featureFlags'] as const) {
+    if (field in raw) (body as Record<string, unknown>)[field] = raw[field];
+  }
   const updated = await projectRepo.updateProject(id, body);
   if (!updated) return c.json({ error: 'Not found' }, 404);
 

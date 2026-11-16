@@ -218,3 +218,39 @@ export async function waitFor<T>(fn: () => Promise<T[]>, { timeout = 500, interv
     await new Promise((resolve) => setTimeout(resolve, interval));
   }
 }
+
+/**
+ * Boots the real Hono app against the in-memory test database: a workspace, a minimal workflow, a project (`proj_test`),
+ * and a way to act as members with different roles. Call it from inside a test (it imports the app lazily so the
+ * per-file database from test/setup.ts is the one it binds to). The caller must `vi.stubEnv` JWT_SECRET and
+ * TOKEN_ENCRYPTION_KEY first, as the other route tests do.
+ */
+export async function bootApi() {
+  const { db } = await import('../src/db/core');
+  const workspaceId = await seedWorkspace(db);
+  await seedWorkflow(db);
+  const container = await import('../src/container');
+  container.initContainer();
+  const { signToken } = await import('../src/auth/jwt');
+  const { app } = await import('../src/app');
+  await db
+    .insertInto('project')
+    .values({ id: 'proj_test', workspace_id: workspaceId, key: 'TEST', name: 'Test', lead_id: null, default_workflow_id: null, color: null, feature_flags: null, next_issue_number: null, created_at: '', archived_at: null })
+    .execute();
+
+  let n = 0;
+  /** Creates a workspace member with `role` and returns a requester that acts as them. */
+  async function actor(role: 'owner' | 'admin' | 'member' | 'guest' = 'member') {
+    const user = await container.userRepo.createHuman(`${role}${++n}@example.com`, `${role}${n}`, 'hash');
+    await container.workspaceRepo.addMember(workspaceId, user.id, role, new Date().toISOString());
+    const token = await signToken(user);
+    const call = (method: string, path: string, body?: unknown) =>
+      app.request(`/api${path}`, {
+        method,
+        headers: { authorization: `Bearer ${token}`, ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    return { user, token, call };
+  }
+  return { app, container, db, workspaceId, actor };
+}
