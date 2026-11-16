@@ -253,7 +253,9 @@
     },
     "emptyLabels": "Ainda não há etiquetas. Adicione uma abaixo.",
     "emptyFields": "Ainda não há campos personalizados. Adicione um abaixo.",
-    "emptyWebhooks": "Ainda não há webhooks. Adicione uma URL de destino abaixo."
+    "emptyWebhooks": "Ainda não há webhooks. Adicione uma URL de destino abaixo.",
+    "labelColorFor": "Cor de {name}",
+    "newLabelColor": "Cor da nova etiqueta"
   },
   "gitConnections": {
     "hint": "Os agentes fazem commits por procuração, usando a conta do GitHub da pessoa em nome de quem agem, por isso conecte a sua uma vez aqui. Ela não está vinculada a nenhum projeto.",
@@ -870,5 +872,6 @@
         "hint": "Atribui a alguém as tarefas de prioridade máxima."
       }
     }
-  }
+  },
+  "labelPicker": {}
 }

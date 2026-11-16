@@ -40,6 +40,7 @@ const rows: Row[] = [
   ['deleteBranch', () => api.deleteBranch('i1'), 'DELETE', '/api/issues/i1/branch'],
   // Catalog
   ['createLabel', () => api.createLabel('bug', '#f00'), 'POST', '/api/labels', { name: 'bug', color: '#f00' }],
+  ['updateLabel', () => api.updateLabel('l1', { color: '#00ff00' }), 'PATCH', '/api/labels/l1', { color: '#00ff00' }],
   ['deleteLabel', () => api.deleteLabel('l1'), 'DELETE', '/api/labels/l1'],
   ['createField', () => api.createField({ key: 'sev', name: 'Severity', type: 'select', scope: {}, isRequired: false } as never), 'POST', '/api/fields', { key: 'sev', name: 'Severity', type: 'select', scope: {}, isRequired: false }],
   ['deleteField', () => api.deleteField('f1'), 'DELETE', '/api/fields/f1'],

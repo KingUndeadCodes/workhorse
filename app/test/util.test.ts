@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { IssueLink } from '$domain';
 import type { AgentRun, AutomationAction, Comment, EventEnvelope, User, Workflow } from '$domain';
 import {
+  labelChipStyle,
   agentRunStatusLabel, avatarColor, legalColumnTarget, legalTargetStatusIds, describeAutomationAction, describeEvent, describeEventType, formatBucketLabel, formatDuration, formatHours,
   formatRelativeDate, formatTokenCount, groupActivityEvents, groupIssueLinks, initials, openBlockerKeys, relationFor, relationToStored, openAssignedIssueCount, priorityIcon, recentRunsForAgent, removeCommentSubtree, splitHumansAndAgents,
   storyPointColor, storyPointDueDateWarning, totalTokensForAgent, typeIcon,
@@ -342,5 +343,12 @@ describe('readableTextOn', () => {
     expect(readableTextOn('#137A6E')).toBe('#fff');
     expect(readableTextOn('#C9A227')).toBe('#1A1A1A');
     expect(readableTextOn('not-a-color')).toBe('#fff');
+  });
+});
+
+describe('labelChipStyle', () => {
+  it('hands the label colour to the chip, falling back to grey when it has none', () => {
+    expect(labelChipStyle('#137A6E')).toBe('--label:#137A6E');
+    expect(labelChipStyle(undefined)).toBe('--label:var(--text-3)');
   });
 });

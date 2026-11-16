@@ -505,3 +505,8 @@ export function openBlockerKeys(links: IssueLink[], issues: { id: string; key: s
   }
   return result;
 }
+
+/** Inline style that hands a label's colour to the chip's CSS as `--label` (grey when it has none); the chip tints itself from it. */
+export function labelChipStyle(color?: string): string {
+  return `--label:${color ?? 'var(--text-3)'}`;
+}

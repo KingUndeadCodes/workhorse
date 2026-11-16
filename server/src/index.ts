@@ -7,6 +7,7 @@ import {
   backfillAgentAssignments,
   backfillAgentRunIssueIds,
   backfillIssueAssignees,
+  backfillLabelColors,
   backfillProjectColors,
   migrateEventsDb,
   migrateStateDb,
@@ -63,6 +64,7 @@ backfillIssueAssignees();
 backfillAgentAssignments();
 backfillAgentRunIssueIds();
 backfillProjectColors();
+backfillLabelColors();
 persistState();
 persistEvents(); // the events-db migration (index + issue_id backfill) has no other reason to be written yet
 flushPersistence();

@@ -252,7 +252,9 @@
     },
     "emptyLabels": "No labels yet. Add one below.",
     "emptyFields": "No custom fields yet. Add one below.",
-    "emptyWebhooks": "No webhooks yet. Add an endpoint URL below."
+    "emptyWebhooks": "No webhooks yet. Add an endpoint URL below.",
+    "labelColorFor": "Color of {name}",
+    "newLabelColor": "Color for the new label"
   },
   "gitConnections": {
     "hint": "Agents commit by proxy, using the GitHub account of the person they're acting for, so connect yours once here. It isn't tied to any project.",
@@ -868,5 +870,6 @@
         "hint": "Assign highest-priority issues to someone."
       }
     }
-  }
+  },
+  "labelPicker": {}
 }

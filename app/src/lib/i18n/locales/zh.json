@@ -245,7 +245,9 @@
     },
     "emptyLabels": "还没有标签。请在下方添加。",
     "emptyFields": "还没有自定义字段。请在下方添加。",
-    "emptyWebhooks": "还没有 Webhook。请在下方添加端点 URL。"
+    "emptyWebhooks": "还没有 Webhook。请在下方添加端点 URL。",
+    "labelColorFor": "{name} 的颜色",
+    "newLabelColor": "新标签的颜色"
   },
   "gitConnections": {
     "hint": "代理通过代理方式提交，使用其所代表之人的 GitHub 账号, 因此请在此连接一次你自己的账号。它不与任何项目绑定。",
@@ -858,5 +860,6 @@
         "hint": "将最高优先级的问题分配给某人。"
       }
     }
-  }
+  },
+  "labelPicker": {}
 }

@@ -316,6 +316,14 @@ export function backfillProjectColors(): void {
   }
 }
 
+/** Gives labels made before they were colour-coded a colour, oldest first, so existing workspaces get the same treatment. */
+export function backfillLabelColors(): void {
+  const rows = all<{ id: string; color: string | null }>(stateDb, `SELECT rowid, id, color FROM labels ORDER BY rowid ASC`);
+  rows.forEach((row, i) => {
+    if (!row.color) run(stateDb, `UPDATE labels SET color = ? WHERE id = ?`, [PROJECT_COLORS[i % PROJECT_COLORS.length], row.id]);
+  });
+}
+
 export function migrateEventsDb(): void {
   run(
     eventsDb,

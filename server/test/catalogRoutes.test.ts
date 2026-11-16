@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bootApi, seedIssue } from './helpers';
+import { PROJECT_COLORS } from '../src/domain';
+import { backfillLabelColors } from '../src/db/schema';
 
 vi.stubEnv('JWT_SECRET', 'test-jwt-secret');
 vi.stubEnv('TOKEN_ENCRYPTION_KEY', 'test-encryption-key');
@@ -19,6 +21,45 @@ describe('labels', () => {
     expect(((await json(await me.call('GET', '/labels'))) as unknown as J[]).map((l) => l.name)).toEqual(['bug']);
     expect((await me.call('DELETE', `/labels/${label.id}`)).status).toBe(200);
     expect(((await json(await me.call('GET', '/labels'))) as unknown as J[])).toHaveLength(0);
+  });
+
+  it('gives a label with no colour the next palette colour, so labels are always colour-coded', async () => {
+    const { actor } = await bootApi();
+    const me = await actor();
+    const first = await json(await me.call('POST', '/labels', { name: 'a' }));
+    const second = await json(await me.call('POST', '/labels', { name: 'b' }));
+    expect(first.color).toBe(PROJECT_COLORS[0]);
+    expect(second.color).toBe(PROJECT_COLORS[1]);
+  });
+
+  it('rejects a colour that is not hex', async () => {
+    const { actor } = await bootApi();
+    const me = await actor();
+    expect((await me.call('POST', '/labels', { name: 'x', color: 'red' })).status).toBe(400);
+  });
+
+  it('renames and recolours a label, and checks what it is given', async () => {
+    const { actor } = await bootApi();
+    const me = await actor();
+    const label = await json(await me.call('POST', '/labels', { name: 'bug', color: '#ff0000' }));
+    const res = await me.call('PATCH', `/labels/${label.id}`, { name: ' defect ', color: '#00ff00' });
+    expect(res.status).toBe(200);
+    expect(await json(res)).toMatchObject({ id: label.id, name: 'defect', color: '#00ff00' });
+    expect(((await json(await me.call('GET', '/labels'))) as unknown as J[])[0]).toMatchObject({ name: 'defect', color: '#00ff00' });
+    expect((await me.call('PATCH', `/labels/${label.id}`, { color: 'nope' })).status).toBe(400);
+    expect((await me.call('PATCH', `/labels/${label.id}`, { name: ' ' })).status).toBe(400);
+    expect((await me.call('PATCH', '/labels/missing', { color: '#00ff00' })).status).toBe(404);
+  });
+
+  it('backfills a colour onto labels that predate colour-coding, leaving coloured ones alone', async () => {
+    const { db } = await bootApi();
+    await db.insertInto('labels').values([{ id: 'l_old1', name: 'old1', color: null }, { id: 'l_keep', name: 'keep', color: '#123456' }, { id: 'l_old2', name: 'old2', color: null }]).execute();
+    backfillLabelColors();
+    const rows = await db.selectFrom('labels').selectAll().execute();
+    const color = (id: string) => rows.find((r) => r.id === id)?.color;
+    expect(color('l_old1')).toBe(PROJECT_COLORS[0]);
+    expect(color('l_keep')).toBe('#123456');
+    expect(color('l_old2')).toBe(PROJECT_COLORS[2]);
   });
 
   it('removes a deleted label from every issue that carried it, and leaves the others', async () => {

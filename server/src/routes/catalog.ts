@@ -16,10 +16,22 @@ export const catalogRouter = new Hono();
 
 catalogRouter.get('/labels', async (c) => c.json(await catalogRepo.listLabels()));
 
+const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
 catalogRouter.post('/labels', async (c) => {
   const body = await c.req.json<{ name: string; color?: string }>();
   if (!body.name?.trim()) return c.json({ error: 'name is required' }, 400);
+  if (body.color !== undefined && !HEX_COLOR.test(body.color)) return c.json({ error: 'color must be a hex colour like #3E6FB0' }, 400);
   return c.json(await catalogRepo.createLabel(body.name.trim(), body.color), 201);
+});
+
+/** PATCH /api/labels/:id — renames and/or recolours a label. */
+catalogRouter.patch('/labels/:id', async (c) => {
+  const body = await c.req.json<{ name?: string; color?: string }>();
+  if (body.name !== undefined && !body.name.trim()) return c.json({ error: 'name cannot be empty' }, 400);
+  if (body.color !== undefined && !HEX_COLOR.test(body.color)) return c.json({ error: 'color must be a hex colour like #3E6FB0' }, 400);
+  const label = await catalogRepo.updateLabel(c.req.param('id'), { name: body.name?.trim(), color: body.color });
+  return label ? c.json(label) : c.json({ error: 'Label not found' }, 404);
 });
 
 catalogRouter.delete('/labels/:id', async (c) => {

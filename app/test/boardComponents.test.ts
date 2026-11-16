@@ -143,6 +143,7 @@ describe('IssueCard', () => {
     expect(full.view.q('.priority-flag.high')).not.toBeNull();
     expect(full.view.q('.points-badge')?.textContent).toBe('5');
     expect(full.view.q('.label-pill')?.textContent).toContain('bug');
+    expect(full.view.q<HTMLElement>('.label-pill')!.style.getPropertyValue('--label').trim()).toBe('#f00');
     expect(full.view.qa('.assignee-stack .avatar, .assignee-stack img').length).toBeGreaterThanOrEqual(2);
     full.view.destroy();
 

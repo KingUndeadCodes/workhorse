@@ -85,7 +85,17 @@ interface IssueSpec {
 }
 interface ProjectSpec { key: string; name: string; goals: [string, string, string]; epics: { title: string; desc: string }[]; issues: IssueSpec[] }
 
-const LABELS = ['bug', 'frontend', 'backend', 'payments', 'ux', 'tech-debt', 'security', 'customer-reported'];
+/** Colour-coded so the board reads at a glance: red for bugs, warm for security and customer pain, cool for the layers of the stack. */
+const LABELS: { name: string; color: string }[] = [
+  { name: 'bug', color: '#D64545' },
+  { name: 'customer-reported', color: '#E07A2F' },
+  { name: 'security', color: '#B5527A' },
+  { name: 'payments', color: '#2E9E58' },
+  { name: 'frontend', color: '#3E6FB0' },
+  { name: 'backend', color: '#137A6E' },
+  { name: 'ux', color: '#8B5CC6' },
+  { name: 'tech-debt', color: '#7A6C5D' },
+];
 
 const CHECKOUT: ProjectSpec = {
   key: 'CHK',
@@ -266,8 +276,10 @@ async function main() {
   console.log('\nWorkspace setup');
   const existingLabels: Json[] = await call(manager.token, 'GET', '/labels');
   const labelIds = new Map<string, string>(existingLabels.map((l) => [l.name, l.id]));
-  for (const name of LABELS) {
-    if (!labelIds.has(name)) await step(`label "${name}"`, async () => labelIds.set(name, (await call(manager.token, 'POST', '/labels', { name })).id));
+  for (const { name, color } of LABELS) {
+    const existing = existingLabels.find((l) => l.name === name);
+    if (!existing) await step(`label "${name}"`, async () => labelIds.set(name, (await call(manager.token, 'POST', '/labels', { name, color })).id));
+    else if (existing.color !== color) await step(`label "${name}" recoloured`, () => call(manager.token, 'PATCH', `/labels/${existing.id}`, { color }));
   }
 
   const fields: Json[] = await call(manager.token, 'GET', '/fields');

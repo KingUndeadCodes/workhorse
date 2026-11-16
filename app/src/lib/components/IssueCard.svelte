@@ -8,7 +8,7 @@
   import Avatar from './Avatar.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import { draggedIssueId, issueTypes, users, labels, featureFlags, openBlockers, workflow, workspaceFeatures } from '../stores/workspace';
-  import { displayName, legalColumnTarget, priorityIcon, storyPointColor, typeIcon } from '../util';
+  import { displayName, labelChipStyle, legalColumnTarget, priorityIcon, storyPointColor, typeIcon } from '../util';
   import { t } from '../i18n';
 
   export let issue: Issue;
@@ -159,7 +159,7 @@
       {#each issue.labelIds as lid (lid)}
         {@const l = $labels.find((lb) => lb.id === lid)}
         {#if l}
-          <span class="label-pill"><span class="ldot" style="background:{l.color}"></span>{l.name}</span>
+          <span class="label-pill" style={labelChipStyle(l.color)}><span class="ldot"></span>{l.name}</span>
         {/if}
       {/each}
     </div>
@@ -267,8 +267,8 @@
   .priority-flag.low, .priority-flag.lowest { color: var(--text-3); }
   .title { font-size: var(--fs-sm); font-weight: 500; color: var(--text); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .labels { display: flex; gap: 5px; flex-wrap: wrap; }
-  .label-pill { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 600; padding: 2px 6px; border-radius: var(--r-sm); color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); }
-  .ldot { width: 6px; height: 6px; border-radius: var(--r-sm); }
+  .label-pill { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 600; padding: 2px 6px; border-radius: var(--r-sm); color: var(--text); background: color-mix(in srgb, var(--label) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--label) 42%, var(--border)); }
+  .ldot { width: 6px; height: 6px; border-radius: var(--r-sm); background: var(--label); }
   .bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; }
   .bottom-left { display: flex; align-items: center; gap: 9px; color: var(--text-3); }
   .bottom-right { display: flex; align-items: center; gap: 6px; }

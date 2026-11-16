@@ -251,6 +251,9 @@ export function removeAttachment(attachmentId: string): Promise<{ ok: true }> {
 export function createLabel(name: string, color?: string): Promise<Label> {
   return post('/labels', { name, color });
 }
+export function updateLabel(id: string, changes: { name?: string; color?: string }): Promise<Label> {
+  return patch(`/labels/${id}`, changes);
+}
 export function deleteLabel(id: string): Promise<{ ok: true }> {
   return del(`/labels/${id}`);
 }

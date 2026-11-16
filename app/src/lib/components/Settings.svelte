@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { PROJECT_COLORS } from '$domain';
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import WorkflowDiagram from './WorkflowDiagram.svelte';
@@ -108,11 +109,20 @@
 
   // ---- Labels ----
   let newLabelName = '';
+  // The colour offered for the next label: the palette's next one, the same pick the server makes when none is sent.
+  $: nextLabelColor = PROJECT_COLORS[$labels.length % PROJECT_COLORS.length] as string;
+  let newLabelColor = '';
+  $: if (!newLabelColor) newLabelColor = nextLabelColor;
   async function addLabel() {
     if (!newLabelName.trim()) return;
-    const label = await api.createLabel(newLabelName.trim());
+    const label = await api.createLabel(newLabelName.trim(), newLabelColor || undefined);
     labels.update((l) => [...l, label]);
     newLabelName = '';
+    newLabelColor = '';
+  }
+  async function recolorLabel(id: string, color: string) {
+    const updated = await api.updateLabel(id, { color });
+    labels.update((list) => list.map((x) => (x.id === id ? updated : x)));
   }
   async function removeLabel(id: string) {
     await api.deleteLabel(id);
@@ -332,12 +342,13 @@
     {:else if activeTab === 'Labels'}
       <div class="list">
         {#each $labels as l (l.id)}
-          <div class="row"><span class="dot" style="background:{l.color}"></span><span class="row-name">{l.name}</span><button class="icon-btn" aria-label={$t('common.deleteNamed', { name: l.name })} on:click={() => removeLabel(l.id)}><Icon name="trash" size={13} /></button></div>
+          <div class="row"><input type="color" class="swatch" value={l.color ?? '#8A8FA3'} aria-label={$t('settings.labelColorFor', { name: l.name })} on:change={(e) => recolorLabel(l.id, e.currentTarget.value)} /><span class="row-name">{l.name}</span><button class="icon-btn" aria-label={$t('common.deleteNamed', { name: l.name })} on:click={() => removeLabel(l.id)}><Icon name="trash" size={13} /></button></div>
         {:else}
           <p class="empty-note">{$t('settings.emptyLabels')}</p>
         {/each}
       </div>
       <form class="add-form" on:submit|preventDefault={addLabel}>
+        <input type="color" class="swatch" bind:value={newLabelColor} aria-label={$t('settings.newLabelColor')} />
         <input type="text" placeholder={$t('settings.labelNamePlaceholder')} bind:value={newLabelName} />
         <button type="submit" class="btn primary">{$t('settings.addLabelButton')}</button>
       </form>
@@ -515,6 +526,10 @@
   .row-name { color: var(--text); font-weight: 500; }
   .row-tag { color: var(--text-3); font-size: var(--fs-xs); flex: 1; }
   .dot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
+  .swatch { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: none; cursor: pointer; flex: 0 0 22px; }
+  .swatch::-webkit-color-swatch-wrapper { padding: 0; }
+  .swatch::-webkit-color-swatch { border: none; border-radius: calc(var(--r-sm) - 1px); }
+  .swatch::-moz-color-swatch { border: none; border-radius: calc(var(--r-sm) - 1px); }
   .appearance-row {
     display: flex; flex-direction: column; gap: 20px; width: 100%; box-sizing: border-box;
     padding: 24px 28px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-lg);
@@ -628,6 +643,7 @@
     font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--r-md); padding: 7px 9px; flex: 1;
   }
+  .add-form input.swatch { flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border-color: var(--border-strong); }
   .agent-form-label {
     display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-xs); font-weight: 600;
     letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-top: 4px;

@@ -3,6 +3,7 @@ import type { Kysely } from 'kysely';
 import type { DB } from '../db/types';
 import { persistState } from '../db/core';
 import { rowToFieldDefinition, rowToIssueType, rowToLabel } from '../db/mappers';
+import { PROJECT_COLORS } from '../domain';
 import type { FieldDefinition, IssueType, Label } from '../domain';
 
 /**
@@ -19,11 +20,23 @@ export class CatalogRepository {
     return (await this.db.selectFrom('labels').selectAll().execute()).map(rowToLabel);
   }
 
+  /** A label with no colour of its own gets the next one from the shared palette, so every label is colour-coded from the start. */
   async createLabel(name: string, color?: string): Promise<Label> {
     const id = `lbl_${randomUUID()}`;
-    await this.db.insertInto('labels').values({ id, name, color: color ?? null }).execute();
+    const chosen = color ?? PROJECT_COLORS[(await this.listLabels()).length % PROJECT_COLORS.length];
+    await this.db.insertInto('labels').values({ id, name, color: chosen }).execute();
     persistState();
-    return { id, name, color };
+    return { id, name, color: chosen };
+  }
+
+  async updateLabel(id: string, changes: { name?: string; color?: string }): Promise<Label | undefined> {
+    const set: Record<string, string> = {};
+    if (changes.name !== undefined) set.name = changes.name;
+    if (changes.color !== undefined) set.color = changes.color;
+    if (Object.keys(set).length > 0) await this.db.updateTable('labels').set(set).where('id', '=', id).execute();
+    persistState();
+    const row = await this.db.selectFrom('labels').selectAll().where('id', '=', id).executeTakeFirst();
+    return row ? rowToLabel(row) : undefined;
   }
 
   async deleteLabel(id: string): Promise<void> {
