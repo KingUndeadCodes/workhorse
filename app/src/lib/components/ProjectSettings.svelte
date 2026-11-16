@@ -287,7 +287,7 @@
   .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-sm); }
   .row-name { color: var(--text); font-weight: 500; }
   .row-tag { color: var(--text-3); font-size: var(--fs-xs); flex: 1; }
-  .icon-btn { color: var(--text-3); padding: 4px; border-radius: var(--r-md); margin-left: auto; }
+  .icon-btn { width: auto; height: auto; color: var(--text-3); padding: 4px; border-radius: var(--r-md); margin-left: auto; }
   .icon-btn:hover { background: var(--surface); color: var(--critical); }
   .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); }
   .text-btn.danger { color: var(--critical); }

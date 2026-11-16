@@ -220,7 +220,7 @@
           moveMenuMode="sheet"
           held={heldIssueId === issue.id}
           variant="row"
-          onGrab={() => handleCardGrab(issue.id)}
+          onGrab={handleCardGrab}
         />
         {:else}
           <div class="empty">{$t('backlog.noIssuesInSprint')}</div>
@@ -253,7 +253,7 @@
           moveMenuMode="sheet"
           held={heldIssueId === issue.id}
           variant="row"
-          onGrab={() => handleCardGrab(issue.id)}
+          onGrab={handleCardGrab}
         />
       {:else}
         <div class="empty">{$t('backlog.nothingUnscheduled')}</div>

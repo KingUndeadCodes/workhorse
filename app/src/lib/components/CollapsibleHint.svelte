@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { t } from '../i18n';
+  import { readMigrated } from '../legacyStorage';
 
   /** A paragraph of explanatory text that can fold down to one line — for hints long enough to push the real controls down the page. */
   export let text: string;
@@ -13,7 +14,7 @@
 
   function readCollapsed(): boolean {
     try {
-      return (localStorage.getItem(STORAGE_PREFIX + storageKey) ?? localStorage.getItem(LEGACY_STORAGE_PREFIX + storageKey)) === 'collapsed';
+      return readMigrated(STORAGE_PREFIX + storageKey, LEGACY_STORAGE_PREFIX + storageKey) === 'collapsed';
     } catch {
       return false; // storage blocked (private window, site data cleared): just start open
     }

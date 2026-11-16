@@ -23,6 +23,11 @@ function emptyFilters(): IssueFilterState {
 
 export const issueFiltersStore = writable<IssueFilterState>(emptyFilters());
 
+/** Clears everything, the search text included. */
+export function resetFilters(): void {
+  issueFiltersStore.set(emptyFilters());
+}
+
 /** Resets the facet checkboxes only — leaves the search text alone, since clearing that is just deleting what's typed. */
 export function clearFilters(): void {
   issueFiltersStore.update((f) => ({ ...emptyFilters(), query: f.query }));

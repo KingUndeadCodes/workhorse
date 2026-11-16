@@ -1,3 +1,7 @@
+<!-- The store replaces only the issue that changed and hands every other card the very same object, so comparing props by reference
+     lets all the unchanged cards skip re-rendering when one issue is edited (otherwise a live update re-rendered every card on the board). -->
+<svelte:options immutable />
+
 <script lang="ts">
   import type { Issue } from '$domain';
   import Icon from './Icon.svelte';
@@ -43,7 +47,7 @@
    * a card up (MobileBoard.svelte, which has its own tap-to-move sheet) leave this unset, so
    * Space falls back to opening, same as it always has there.
    */
-  export let onGrab: (() => void) | undefined = undefined;
+  export let onGrab: ((issueId: string) => void) | undefined = undefined;
 
   let showMoveMenu = false;
 
@@ -107,7 +111,7 @@
   on:click={() => onSelect(issue.id)}
   on:keydown={(e) => {
     if (e.key === 'Enter') onSelect(issue.id);
-    else if (e.key === ' ') (onGrab ?? (() => onSelect(issue.id)))();
+    else if (e.key === ' ') (onGrab ?? onSelect)(issue.id);
   }}
 >
   <div class="top">

@@ -314,7 +314,7 @@
                         {columns}
                         onMove={moveIssueToColumn}
                         held={heldIssueId === issue.id}
-                        onGrab={() => handleCardGrab(issue.id)}
+                        onGrab={handleCardGrab}
                       />
                     </div>
                   {/each}
@@ -373,7 +373,7 @@
                         {columns}
                         onMove={moveIssueToColumn}
                         held={heldIssueId === issue.id}
-                        onGrab={() => handleCardGrab(issue.id)}
+                        onGrab={handleCardGrab}
                       />
                     </div>
                   {/each}

@@ -2,7 +2,7 @@
   import Icon from './Icon.svelte';
   import Button from './ui/Button.svelte';
   import NewIssueModal from './NewIssueModal.svelte';
-  import { issueFiltersStore } from '../stores/issueFilters';
+  import { resetFilters } from '../stores/issueFilters';
   import { currentProject } from '../stores/workspace';
   import { t } from '../i18n';
 
@@ -14,9 +14,6 @@
 
   let creating = false;
 
-  function clearAll() {
-    issueFiltersStore.set({ query: '', assigneeIds: [], labelIds: [], priorities: [], issueTypeIds: [], statusIds: [] });
-  }
 </script>
 
 <div class="empty" role="status">
@@ -28,7 +25,7 @@
   {:else}
     <h2>{$t('board.noMatches.title')}</h2>
     <p>{$t('board.noMatches.body')}</p>
-    <Button on:click={clearAll}>{$t('board.noMatches.cta')}</Button>
+    <Button on:click={resetFilters}>{$t('board.noMatches.cta')}</Button>
   {/if}
 </div>
 

@@ -30,6 +30,8 @@
   // Escape closes the open ticket, unless something nearer to the keypress (a picker, the profile card, a text field) already took it.
   function handleKeydown(e: KeyboardEvent) {
     if (e.key !== 'Escape' || !drawerOpen || e.defaultPrevented) return;
+    // A card picked up with the keyboard takes Escape to cancel the move; the board's own handler runs after this one, so look at the card.
+    if (document.querySelector('.card.held')) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
     const id = $selectedIssueId;

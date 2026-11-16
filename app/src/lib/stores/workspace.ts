@@ -67,6 +67,7 @@ import { t } from '../i18n';
 import { legalColumnTarget, openBlockerKeys, removeCommentSubtree } from '../util';
 import { currentUser, setCurrentUser } from './auth';
 import { pushToast } from './toast';
+import { readMigrated } from '../legacyStorage';
 
 /** Key used to persist which project was last active, so a reload lands back on it. */
 const CURRENT_PROJECT_STORAGE_KEY = 'workhorse-current-project';
@@ -162,7 +163,7 @@ export async function initWorkspace(): Promise<void> {
   const token = ++latestLoadToken;
   try {
     const previousProjectId = get(currentProjectId);
-    const persistedProjectId = (localStorage.getItem(CURRENT_PROJECT_STORAGE_KEY) ?? localStorage.getItem(LEGACY_CURRENT_PROJECT_STORAGE_KEY)) ?? undefined;
+    const persistedProjectId = readMigrated(CURRENT_PROJECT_STORAGE_KEY, LEGACY_CURRENT_PROJECT_STORAGE_KEY) ?? undefined;
     const data = await fetchBootstrap(persistedProjectId);
     if (token !== latestLoadToken) return; // a switchProject/initWorkspace call started after this one superseded it
     workspace.set(data.workspace);

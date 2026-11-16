@@ -1,5 +1,6 @@
 import { get, writable } from 'svelte/store';
 import type { User } from '$domain';
+import { readMigrated } from '../legacyStorage';
 
 const STORAGE_KEY = 'workhorse-auth';
 /** The key this was stored under before the app was renamed; read once so nobody is signed out by the change. */
@@ -12,7 +13,7 @@ interface StoredAuth {
 
 function loadStored(): StoredAuth | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
+    const raw = readMigrated(STORAGE_KEY, LEGACY_STORAGE_KEY);
     return raw ? (JSON.parse(raw) as StoredAuth) : null;
   } catch {
     return null;

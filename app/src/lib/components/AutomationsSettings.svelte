@@ -146,13 +146,14 @@
     }
   }
 
-  async function toggle(id: string, enabled: boolean) {
+  async function toggle(id: string, input: HTMLInputElement) {
+    const enabled = input.checked;
     try {
       const rule = await api.updateAutomationRule(id, { enabled });
       automationRules.update((l) => l.map((r) => (r.id === id ? rule : r)));
     } catch (err) {
       fail(err);
-      automationRules.update((l) => [...l]); // put the switch back to what the rule really is
+      input.checked = !enabled; // the rule didn't change, so Svelte won't reset the box: put the switch back to what the rule really is
     }
   }
 
@@ -286,7 +287,7 @@
         <header>
           <h3>{rule.name}</h3>
           <label class="switch">
-            <input type="checkbox" role="switch" checked={rule.enabled} on:change={(e) => toggle(rule.id, e.currentTarget.checked)} aria-label={$t('automations.enableLabel', { name: rule.name })} />
+            <input type="checkbox" role="switch" checked={rule.enabled} on:change={(e) => toggle(rule.id, e.currentTarget)} aria-label={$t('automations.enableLabel', { name: rule.name })} />
             <span class="track"><span class="thumb"></span></span>
           </label>
           <button type="button" class="icon-btn danger" aria-label={$t('common.deleteNamed', { name: rule.name })} on:click={() => remove(rule.id)}><Icon name="trash" size={13} /></button>

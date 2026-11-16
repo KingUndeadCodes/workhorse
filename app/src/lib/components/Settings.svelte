@@ -596,7 +596,7 @@
     font-size: var(--fs-sm); line-height: 1.5; color: var(--text-2); background: var(--surface-2);
     border: 1px dashed var(--border); border-radius: var(--r-md); padding: 16px; margin: 0; max-width: 480px;
   }
-  .icon-btn { color: var(--text-3); padding: 4px; border-radius: var(--r-md); margin-left: auto; }
+  .icon-btn { width: auto; height: auto; color: var(--text-3); padding: 4px; border-radius: var(--r-md); margin-left: auto; }
   .icon-btn:hover { background: var(--surface); color: var(--critical); }
   .row-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
   .row-actions .icon-btn { margin-left: 0; }
