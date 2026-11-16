@@ -77,6 +77,8 @@ export function migrateStateDb(): void {
   );
   addColumnIfMissing('agent_runs', 'token_usage', 'INTEGER');
   addColumnIfMissing('agent_runs', 'issue_id', 'TEXT');
+  // Deleting an issue removes the runs it triggered, by issue.
+  run(stateDb, `CREATE INDEX IF NOT EXISTS idx_agent_runs_issue ON agent_runs(issue_id)`);
   // The per-agent budget checks look up one agent's recent runs on every trigger.
   run(stateDb, `CREATE INDEX IF NOT EXISTS idx_agent_runs_agent_started ON agent_runs(agent_user_id, started_at)`);
   run(stateDb, `CREATE TABLE IF NOT EXISTS status_categories (id TEXT PRIMARY KEY, workspace_id TEXT, name TEXT, type TEXT, color TEXT, sort_order INTEGER)`);
@@ -135,22 +137,33 @@ export function migrateStateDb(): void {
   }
   run(stateDb, `CREATE INDEX IF NOT EXISTS idx_issues_project ON issues(project_id)`);
   run(stateDb, `CREATE INDEX IF NOT EXISTS idx_issues_parent ON issues(parent_id)`);
+  // "Is any issue using this status?" runs on every status delete, and the assigned-to-me list filters on it.
+  run(stateDb, `CREATE INDEX IF NOT EXISTS idx_issues_status ON issues(status_id)`);
   run(
     stateDb,
     `CREATE TABLE IF NOT EXISTS issue_links (id TEXT PRIMARY KEY, type TEXT, source_issue_id TEXT, target_issue_id TEXT, created_at TEXT, created_by TEXT)`,
   );
   run(stateDb, `CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, issue_id TEXT, author_id TEXT, body TEXT, created_at TEXT, edited_at TEXT, parent_comment_id TEXT)`);
   run(stateDb, `CREATE INDEX IF NOT EXISTS idx_comments_issue ON comments(issue_id)`);
+  // An issue's links are read by either end (the drawer, the duplicate check, the delete cascade, the audit); without these
+  // every one of those lookups scanned the whole link table.
+  run(stateDb, `CREATE INDEX IF NOT EXISTS idx_issue_links_source ON issue_links(source_issue_id)`);
+  run(stateDb, `CREATE INDEX IF NOT EXISTS idx_issue_links_target ON issue_links(target_issue_id)`);
   addColumnIfMissing('comments', 'parent_comment_id', 'TEXT');
+  // Deleting a comment walks its replies level by level, looking each level up by parent. After the column is guaranteed to exist:
+  // a database from before it was added has a comments table without it.
+  run(stateDb, `CREATE INDEX IF NOT EXISTS idx_comments_parent ON comments(parent_comment_id)`);
   addColumnIfMissing('comments', 'on_behalf_of_user_id', 'TEXT');
   run(
     stateDb,
     `CREATE TABLE IF NOT EXISTS worklogs (id TEXT PRIMARY KEY, issue_id TEXT, author_id TEXT, time_spent_seconds INTEGER, started_at TEXT, note TEXT)`,
   );
+  run(stateDb, `CREATE INDEX IF NOT EXISTS idx_worklogs_issue ON worklogs(issue_id)`);
   run(
     stateDb,
     `CREATE TABLE IF NOT EXISTS attachments (id TEXT PRIMARY KEY, issue_id TEXT, uploaded_by TEXT, file_name TEXT, mime_type TEXT, size_bytes INTEGER, url TEXT, created_at TEXT)`,
   );
+  run(stateDb, `CREATE INDEX IF NOT EXISTS idx_attachments_issue ON attachments(issue_id)`);
   run(
     stateDb,
     `CREATE TABLE IF NOT EXISTS git_repo_links (
@@ -320,4 +333,6 @@ export function migrateEventsDb(): void {
   addColumnIfMissing('events', 'issue_id', 'TEXT', eventsDb);
   run(eventsDb, `UPDATE events SET issue_id = json_extract(payload, '$.issueId') WHERE issue_id IS NULL AND payload LIKE '%"issueId"%'`);
   run(eventsDb, `CREATE INDEX IF NOT EXISTS idx_events_issue ON events(issue_id, sequence)`);
+  // The stats report only looks at the last 30 days; this lets it read just those events instead of the whole log.
+  run(eventsDb, `CREATE INDEX IF NOT EXISTS idx_events_workspace_time ON events(workspace_id, occurred_at)`);
 }

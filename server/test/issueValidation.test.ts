@@ -1,32 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { seedIssue, seedWorkflow, seedWorkspace } from './helpers';
+import { bootApi, seedIssue } from './helpers';
 
 vi.stubEnv('JWT_SECRET', 'test-jwt-secret');
 vi.stubEnv('TOKEN_ENCRYPTION_KEY', 'test-encryption-key');
 
 async function boot() {
-  const { db } = await import('../src/db/core');
-  const workspaceId = await seedWorkspace(db);
-  await seedWorkflow(db);
-  const container = await import('../src/container');
-  container.initContainer();
-  const { signToken } = await import('../src/auth/jwt');
-  const { app } = await import('../src/app');
-  await db.insertInto('project').values({ id: 'proj_test', workspace_id: workspaceId, key: 'TEST', name: 'Test', lead_id: null, default_workflow_id: null, color: null, feature_flags: null, next_issue_number: null, created_at: '', archived_at: null }).execute();
-
-  const make = async (role: 'member' | 'guest') => {
-    const user = await container.userRepo.createHuman(`${role}@example.com`, role, 'hash');
-    await container.workspaceRepo.addMember(workspaceId, user.id, role, new Date().toISOString());
-    const token = await signToken(user);
-    return (path: string, init: { method?: string; body?: unknown } = {}) =>
-      app.request(`/api${path}`, {
-        method: init.method ?? 'GET',
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: init.body === undefined ? undefined : JSON.stringify(init.body),
-      });
-  };
-  const call = await make('member');
-  const guestCall = await make('guest');
+  const api = await bootApi();
+  const { container } = api;
+  const member = await api.actor('member');
+  const guest = await api.actor('guest');
+  const asCaller = (actor: typeof member) => (path: string, init: { method?: string; body?: unknown } = {}) => actor.call(init.method ?? 'GET', path, init.body);
+  const call = asCaller(member);
+  const guestCall = asCaller(guest);
   const owner = (await container.workspaceRepo.listMembers()).find((m) => m.role === 'member')!;
   const issue = await seedIssue(container.issueRepo, { reporterId: owner.userId });
   const label = await container.catalogRepo.createLabel('bug');

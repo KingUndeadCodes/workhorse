@@ -1,31 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import { seedIssue, seedWorkflow, seedWorkspace } from './helpers';
+import { bootApi, seedIssue } from './helpers';
 
 vi.stubEnv('JWT_SECRET', 'test-jwt-secret');
 vi.stubEnv('TOKEN_ENCRYPTION_KEY', 'test-encryption-key');
 
 async function boot() {
-  const { db } = await import('../src/db/core');
-  const workspaceId = await seedWorkspace(db);
-  await seedWorkflow(db);
-  const container = await import('../src/container');
-  container.initContainer();
-  const { signToken } = await import('../src/auth/jwt');
-  const { app } = await import('../src/app');
-  await db.insertInto('project').values({ id: 'proj_test', workspace_id: workspaceId, key: 'TEST', name: 'Test', lead_id: null, default_workflow_id: null, color: null, feature_flags: null, next_issue_number: null, created_at: '', archived_at: null }).execute();
-
-  const user = await container.userRepo.createHuman('member@example.com', 'member', 'hash');
-  await container.workspaceRepo.addMember(workspaceId, user.id, 'member', new Date().toISOString());
-  const token = await signToken(user);
-  const link = (fromId: string, type: string, toId: string) =>
-    app.request(`/api/issues/${fromId}/links`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ type, targetIssueId: toId }),
-    });
-  const a = await seedIssue(container.issueRepo, { reporterId: user.id });
-  const b = await seedIssue(container.issueRepo, { reporterId: user.id });
-  return { link, a, b, container };
+  const api = await bootApi();
+  const me = await api.actor('member');
+  const link = (fromId: string, type: string, toId: string) => me.call('POST', `/issues/${fromId}/links`, { type, targetIssueId: toId });
+  const a = await seedIssue(api.container.issueRepo, { reporterId: me.user.id });
+  const b = await seedIssue(api.container.issueRepo, { reporterId: me.user.id });
+  return { link, a, b, container: api.container };
 }
 
 describe('POST /api/issues/:id/links', () => {

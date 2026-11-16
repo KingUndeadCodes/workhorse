@@ -32,6 +32,8 @@ interface ExpectedIssueState {
   commentIds: Set<string>;
   /** commentId -> parentCommentId, so `comment.deleted` (root-only) can be replayed as the same reply-subtree cascade {@link IssueRepository.deleteComment} performs. */
   commentParentOf: Map<string, string | undefined>;
+  /** parentCommentId -> its direct replies, so a deletion finds the subtree without scanning every comment on the issue. */
+  commentChildren: Map<string, string[]>;
   attachmentIds: Set<string>;
   hasBranch?: boolean;
   deleted: boolean;
@@ -67,7 +69,7 @@ export class AuditService {
     const ensure = (issueId: string): ExpectedIssueState => {
       let e = expectedByIssue.get(issueId);
       if (!e) {
-        e = { loggedSeconds: 0, commentIds: new Set(), commentParentOf: new Map(), attachmentIds: new Set(), deleted: false, agentAssignments: [] };
+        e = { loggedSeconds: 0, commentIds: new Set(), commentParentOf: new Map(), commentChildren: new Map(), attachmentIds: new Set(), deleted: false, agentAssignments: [] };
         expectedByIssue.set(issueId, e);
       }
       return e;
@@ -132,6 +134,11 @@ export class AuditService {
           const e = ensure(p.issueId);
           e.commentIds.add(p.commentId);
           e.commentParentOf.set(p.commentId, p.parentCommentId);
+          if (p.parentCommentId) {
+            const siblings = e.commentChildren.get(p.parentCommentId);
+            if (siblings) siblings.push(p.commentId);
+            else e.commentChildren.set(p.parentCommentId, [p.commentId]);
+          }
           break;
         }
         case 'comment.deleted': {
@@ -143,9 +150,7 @@ export class AuditService {
           for (let i = 0; i < toDelete.length; i++) {
             const id = toDelete[i];
             e.commentIds.delete(id);
-            for (const [childId, parentId] of e.commentParentOf) {
-              if (parentId === id) toDelete.push(childId);
-            }
+            toDelete.push(...(e.commentChildren.get(id) ?? []));
           }
           break;
         }
@@ -176,15 +181,36 @@ export class AuditService {
     }
 
     const findings: AuditFinding[] = [];
-    const actualIssues = await this.issues.listAll();
-    const actualIssueIds = new Set(actualIssues.map((i) => i.id));
+    // Everything the comparison needs is read once, up front, and indexed by issue. Asking the repository per issue instead meant
+    // four queries for every issue, and finding each one in a list was a scan: together, work that grew faster than the data.
+    const [actualIssues, allLinks, allComments, allAttachments, allBranches] = await Promise.all([
+      this.issues.listAll(), this.issues.listAllLinks(), this.issues.listAllComments(), this.issues.listAllAttachments(), this.issues.listAllBranches(),
+    ]);
+    const actualById = new Map(actualIssues.map((i) => [i.id, i]));
+    const idsByIssue = (rows: { issueId: string; id: string }[]) => {
+      const map = new Map<string, Set<string>>();
+      for (const row of rows) (map.get(row.issueId) ?? map.set(row.issueId, new Set()).get(row.issueId)!).add(row.id);
+      return map;
+    };
+    const commentIdsByIssue = idsByIssue(allComments);
+    const attachmentIdsByIssue = idsByIssue(allAttachments);
+    const branchedIssueIds = new Set(allBranches.map((b) => b.issueId));
+    const actualLinkIdsByIssue = new Map<string, Set<string>>();
+    for (const link of allLinks) {
+      for (const end of [link.sourceIssueId, link.targetIssueId]) (actualLinkIdsByIssue.get(end) ?? actualLinkIdsByIssue.set(end, new Set()).get(end)!).add(link.id);
+    }
+    const expectedLinkIdsByIssue = new Map<string, Set<string>>();
+    for (const [linkId, link] of activeLinks) {
+      for (const end of [link.source, link.target]) (expectedLinkIdsByIssue.get(end) ?? expectedLinkIdsByIssue.set(end, new Set()).get(end)!).add(linkId);
+    }
+    const none = new Set<string>();
 
     for (const [issueId, expected] of expectedByIssue) {
       if (expected.deleted) {
-        if (actualIssueIds.has(issueId)) findings.push({ issueId, field: 'existence', expected: 'deleted', actual: 'present' });
+        if (actualById.has(issueId)) findings.push({ issueId, field: 'existence', expected: 'deleted', actual: 'present' });
         continue;
       }
-      const actual = actualIssues.find((i) => i.id === issueId);
+      const actual = actualById.get(issueId);
       if (!actual) {
         findings.push({ issueId, field: 'existence', expected: 'present', actual: 'missing' });
         continue;
@@ -204,18 +230,18 @@ export class AuditService {
         findings.push({ issueId, field: 'labelIds', expected: expected.labelIds, actual: actual.labelIds });
       }
       if (expected.dueDate !== undefined && (expected.dueDate || undefined) !== actual.dueDate) findings.push({ issueId, field: 'dueDate', expected: expected.dueDate, actual: actual.dueDate });
-      if (expected.hasBranch !== undefined && expected.hasBranch !== !!(await this.issues.getBranchFor(issueId))) {
+      if (expected.hasBranch !== undefined && expected.hasBranch !== branchedIssueIds.has(issueId)) {
         findings.push({ issueId, field: 'branch', expected: expected.hasBranch, actual: !expected.hasBranch });
       }
 
-      const actualAttachmentIds = new Set((await this.issues.listAttachmentsFor(issueId)).map((a) => a.id));
+      const actualAttachmentIds = attachmentIdsByIssue.get(issueId) ?? none;
       if (!setsEqual(expected.attachmentIds, actualAttachmentIds)) findings.push({ issueId, field: 'attachments', expected: [...expected.attachmentIds], actual: [...actualAttachmentIds] });
 
-      const expectedLinkIds = new Set([...activeLinks.entries()].filter(([, l]) => l.source === issueId || l.target === issueId).map(([linkId]) => linkId));
-      const actualLinkIds = new Set((await this.issues.listLinksFor(issueId)).map((l) => l.id));
+      const expectedLinkIds = expectedLinkIdsByIssue.get(issueId) ?? none;
+      const actualLinkIds = actualLinkIdsByIssue.get(issueId) ?? none;
       if (!setsEqual(expectedLinkIds, actualLinkIds)) findings.push({ issueId, field: 'links', expected: [...expectedLinkIds], actual: [...actualLinkIds] });
 
-      const actualCommentIds = new Set((await this.issues.listCommentsFor(issueId)).map((c) => c.id));
+      const actualCommentIds = commentIdsByIssue.get(issueId) ?? none;
       if (!setsEqual(expected.commentIds, actualCommentIds)) findings.push({ issueId, field: 'comments', expected: [...expected.commentIds], actual: [...actualCommentIds] });
     }
 

@@ -61,6 +61,11 @@ export function getAllEvents(workspaceId: string): EventEnvelope[] {
   return all<EventRow>(eventsDb, `SELECT * FROM events WHERE workspace_id = ? ORDER BY sequence ASC`, [workspaceId]).map(rowToEvent);
 }
 
+/** Events that occurred at or after `sinceIso`, oldest first — read through the (workspace, time) index, so the cost follows how much happened recently, not how long the log is. */
+export function getEventsSinceTime(workspaceId: string, sinceIso: string): EventEnvelope[] {
+  return all<EventRow>(eventsDb, `SELECT * FROM events WHERE workspace_id = ? AND occurred_at >= ? ORDER BY sequence ASC`, [workspaceId, sinceIso]).map(rowToEvent);
+}
+
 /** Events after `sequence`, oldest first, at most `limit` of them — a caller that needs more asks again from the last sequence it got. */
 export function getEventsSince(workspaceId: string, sequence: number, limit = Number.MAX_SAFE_INTEGER): EventEnvelope[] {
   return all<EventRow>(eventsDb, `SELECT * FROM events WHERE workspace_id = ? AND sequence > ? ORDER BY sequence ASC LIMIT ?`, [workspaceId, sequence, limit]).map(rowToEvent);

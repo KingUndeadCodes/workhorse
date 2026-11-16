@@ -46,9 +46,47 @@ export class IssueRepository {
     return (await this.db.selectFrom('issues').selectAll().execute()).map(rowToIssue);
   }
 
-  /** Every worklog across every project — for {@link StatsService}, which aggregates the whole workspace, not one project's slice of it. */
-  async listAllWorklogs(): Promise<Worklog[]> {
-    return (await this.db.selectFrom('worklogs').selectAll().orderBy('started_at', 'asc').execute()).map(rowToWorklog);
+  /** Worklogs that started at or after `sinceIso` — for {@link StatsService}, whose charts only reach back 30 days, so it never needs the older ones. */
+  async listWorklogsSince(sinceIso: string): Promise<Worklog[]> {
+    return (await this.db.selectFrom('worklogs').selectAll().where('started_at', '>=', sinceIso).orderBy('started_at', 'asc').execute()).map(rowToWorklog);
+  }
+
+  /** The issues with these ids, in no particular order; ids that don't exist are simply absent. */
+  async getMany(ids: string[]): Promise<Issue[]> {
+    if (ids.length === 0) return [];
+    return (await this.db.selectFrom('issues').selectAll().where('id', 'in', ids).execute()).map(rowToIssue);
+  }
+
+  /**
+   * Open issues assigned to `userId`, across every project, newest update first. The assignee list is stored as JSON text, so a
+   * `LIKE` narrows the rows in SQLite (cheap, and it skips building an Issue for everything else) and the exact membership check
+   * runs on that small set; the pattern may over-match (an id containing `_` also matches look-alikes), never under-match. `excludeStatusIds` drops finished work in the query, using the status index.
+   */
+  async listAssignedTo(userId: string, excludeStatusIds: string[]): Promise<Issue[]> {
+    let query = this.db.selectFrom('issues').selectAll().where('assignee_ids', 'like', `%${userId}%`);
+    // An issue with no status is still open; `NOT IN` alone would drop it, since comparing NULL is never true.
+    if (excludeStatusIds.length > 0) query = query.where((eb) => eb.or([eb('status_id', 'is', null), eb('status_id', 'not in', excludeStatusIds)]));
+    return (await query.orderBy('updated_at', 'desc').execute()).map(rowToIssue).filter((issue) => issue.assigneeIds.includes(userId));
+  }
+
+  /**
+   * Just the ids the audit compares, one query each for the whole workspace. Asking per issue instead meant four queries for every
+   * issue, and selecting only these columns skips parsing every comment body and building full objects.
+   */
+  async listAllLinks(): Promise<Pick<IssueLink, 'id' | 'sourceIssueId' | 'targetIssueId'>[]> {
+    return (await this.db.selectFrom('issue_links').select(['id', 'source_issue_id', 'target_issue_id']).execute()).map((r) => ({ id: r.id, sourceIssueId: r.source_issue_id as string, targetIssueId: r.target_issue_id as string }));
+  }
+
+  async listAllComments(): Promise<{ id: string; issueId: string }[]> {
+    return (await this.db.selectFrom('comments').select(['id', 'issue_id']).execute()).map((r) => ({ id: r.id, issueId: r.issue_id as string }));
+  }
+
+  async listAllAttachments(): Promise<{ id: string; issueId: string }[]> {
+    return (await this.db.selectFrom('attachments').select(['id', 'issue_id']).execute()).map((r) => ({ id: r.id, issueId: r.issue_id as string }));
+  }
+
+  async listAllBranches(): Promise<{ issueId: string }[]> {
+    return (await this.db.selectFrom('branches').select(['issue_id']).execute()).map((r) => ({ issueId: r.issue_id as string }));
   }
 
   async get(id: string): Promise<Issue | undefined> {

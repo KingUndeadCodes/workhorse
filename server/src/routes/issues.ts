@@ -114,15 +114,11 @@ function isValidStoryPoints(value: unknown): boolean {
 /** GET /api/issues/assigned-to-me — every open (non-done-category) issue assigned to the caller, across every project. */
 issuesRouter.get('/issues/assigned-to-me', async (c) => {
   const userId = c.get('user').id;
-  const [allIssues, workflow, categories] = await Promise.all([
-    issueRepo.listAll(), workflowRepo.getWorkflow(), workflowRepo.listStatusCategories(),
-  ]);
+  const [workflow, categories] = await Promise.all([workflowRepo.getWorkflow(), workflowRepo.listStatusCategories()]);
   const doneCategoryIds = new Set(categories.filter((cat) => cat.type === 'done').map((cat) => cat.id));
-  const doneStatusIds = new Set(workflow.statuses.filter((s) => doneCategoryIds.has(s.categoryId)).map((s) => s.id));
-  const mine = allIssues
-    .filter((issue) => issue.assigneeIds.includes(userId) && !doneStatusIds.has(issue.statusId))
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  return c.json(mine);
+  const doneStatusIds = workflow.statuses.filter((s) => doneCategoryIds.has(s.categoryId)).map((s) => s.id);
+  // Filtered and ordered by the database, so this reads only the caller's own issues rather than every issue in the workspace.
+  return c.json(await issueRepo.listAssignedTo(userId, doneStatusIds));
 });
 
 /**

@@ -1,4 +1,4 @@
-import { getAllEvents } from '../eventLog';
+import { getEventsSinceTime } from '../eventLog';
 import type { IssueRepository } from '../repositories/IssueRepository';
 import type { WorkspaceRepository } from '../repositories/WorkspaceRepository';
 import { issueIdFromPayload } from './EventEngine';
@@ -43,17 +43,17 @@ export class StatsService {
 
   async run(): Promise<WorkspaceStats> {
     const workspaceId = (await this.workspace.getWorkspace()).id;
-    const events = getAllEvents(workspaceId);
-    const worklogs = await this.issues.listAllWorklogs();
-    const allIssues = await this.issues.listAll();
-    const issuesById = new Map(allIssues.map((i) => [i.id, i]));
-
     const now = Date.now();
     const cutoffs: Record<StatsWindow, number> = {
       '24h': now - WINDOW_CONFIG['24h'].bucketMs * WINDOW_CONFIG['24h'].bucketCount,
       '1w': now - WINDOW_CONFIG['1w'].bucketMs * WINDOW_CONFIG['1w'].bucketCount,
       '30d': now - WINDOW_CONFIG['30d'].bucketMs * WINDOW_CONFIG['30d'].bucketCount,
     };
+    // Nothing older than the longest window can count, so only that much is read: the work follows recent activity, not the
+    // whole history (every event and worklog ever, and every issue, used to be loaded on each call).
+    const oldest = new Date(Math.min(...Object.values(cutoffs))).toISOString();
+    const events = getEventsSinceTime(workspaceId, oldest);
+    const worklogs = await this.issues.listWorklogsSince(oldest);
 
     const activityCounts: Record<StatsWindow, Map<string, number>> = { '24h': new Map(), '1w': new Map(), '30d': new Map() };
     for (const event of events) {
@@ -83,6 +83,13 @@ export class StatsService {
         totalSecondsLogged[window] += worklog.timeSpentSeconds;
       }
     }
+
+    // Only the few tickets that made some window's top list need their details.
+    const topIds = new Set<string>();
+    for (const window of WINDOWS) {
+      [...activityCounts[window].entries()].sort((a, b) => b[1] - a[1]).slice(0, TOP_TICKETS_LIMIT).forEach(([id]) => topIds.add(id));
+    }
+    const issuesById = new Map((await this.issues.getMany([...topIds])).map((i) => [i.id, i]));
 
     const windows = {} as Record<StatsWindow, WindowStats>;
     for (const window of WINDOWS) {
