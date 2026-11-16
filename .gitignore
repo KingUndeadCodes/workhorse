@@ -4,6 +4,7 @@ build/
 .DS_Store
 server/data/
 server/coverage/
+app/coverage/
 *.log
 .env
 PROBLEMS.md
