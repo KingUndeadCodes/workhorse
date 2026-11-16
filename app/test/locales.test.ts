@@ -95,3 +95,28 @@ describe.each(otherIds)('locale "%s" mirrors en.json', (id) => {
     expect(problems).toEqual([]);
   });
 });
+
+describe('keys used in code', () => {
+  // A key written as a plain string literal in `$t('…')`/`tn('…')` must exist in the English file: a typo or a forgotten
+  // addition otherwise shows the raw key on screen (the parity checks above only compare the locale files to each other).
+  function sourceFiles(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = join(dir, e.name);
+      return e.isDirectory() ? sourceFiles(p) : /\.(svelte|ts)$/.test(e.name) ? [p] : [];
+    });
+  }
+
+  it('exist in en.json', () => {
+    const en = leaves(load('en'));
+    const known = new Set(en.keys());
+    const missing: string[] = [];
+    for (const file of sourceFiles(resolve(process.cwd(), 'src'))) {
+      // Doc comments quote example keys; only code counts.
+      const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      for (const m of text.matchAll(/(?:\$t|\bt|\btn)\(\s*'([a-zA-Z][\w.]*\.[\w.]+)'/g)) {
+        if (!known.has(m[1])) missing.push(`${file.replace(process.cwd() + '/', '')}: ${m[1]}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+});

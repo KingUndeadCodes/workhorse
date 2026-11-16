@@ -152,7 +152,8 @@
     "actorSystem": "सिस्टम",
     "commentPlaceholder": "टिप्पणी जोड़ें… (मार्कडाउन समर्थित)",
     "commentSubmitLabel": "टिप्पणी करें",
-    "panelLabel": "इश्यू का विवरण"
+    "panelLabel": "इश्यू का विवरण",
+    "labelsLabel": "लेबल"
   },
   "settings": {
     "tabs": {
@@ -871,5 +872,8 @@
       }
     }
   },
-  "labelPicker": {}
+  "labelPicker": {
+    "empty": "अभी कोई लेबल नहीं",
+    "create": "सेटिंग्स में बनाएँ"
+  }
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import LabelPicker from './LabelPicker.svelte';
   import Avatar from './Avatar.svelte';
   import Select from './ui/Select.svelte';
   import LinkedIssues from './LinkedIssues.svelte';
@@ -511,6 +512,12 @@
                 </div>
               {/if}
             </div>
+          </div>
+        {/if}
+        {#if $featureFlags.labels}
+          <div class="field">
+            <span class="field-label">{$t('issueDrawer.labelsLabel')}</span>
+            <LabelPicker selectedIds={issue.labelIds} onChange={(ids) => updateIssue(issue.id, { labelIds: ids })} />
           </div>
         {/if}
         {#if $featureFlags.reporters}

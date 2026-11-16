@@ -150,7 +150,8 @@
     "actorSystem": "システム",
     "commentPlaceholder": "コメントを追加…（Markdown対応）",
     "commentSubmitLabel": "コメントする",
-    "panelLabel": "課題の詳細"
+    "panelLabel": "課題の詳細",
+    "labelsLabel": "ラベル"
   },
   "settings": {
     "tabs": {
@@ -861,5 +862,8 @@
       }
     }
   },
-  "labelPicker": {}
+  "labelPicker": {
+    "empty": "ラベルはまだありません",
+    "create": "設定で作成"
+  }
 }

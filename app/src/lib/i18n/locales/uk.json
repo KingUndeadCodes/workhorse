@@ -156,7 +156,8 @@
     "actorSystem": "Система",
     "commentPlaceholder": "Додайте коментар… (підтримується markdown)",
     "commentSubmitLabel": "Коментувати",
-    "panelLabel": "Відомості про задачу"
+    "panelLabel": "Відомості про задачу",
+    "labelsLabel": "Мітки"
   },
   "settings": {
     "tabs": {
@@ -891,5 +892,8 @@
       }
     }
   },
-  "labelPicker": {}
+  "labelPicker": {
+    "empty": "Міток ще немає",
+    "create": "Створити в налаштуваннях"
+  }
 }

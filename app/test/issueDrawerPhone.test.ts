@@ -43,6 +43,20 @@ beforeEach(() => {
 });
 
 describe('IssueDrawer on a phone', () => {
+  it('shows an empty-labels sheet with a way to create one, when no labels exist', async () => {
+    ws.labels.set([]);
+    const view = render(IssueDrawer as never);
+    await view.settle();
+    view.q<HTMLButtonElement>('.label-control .add')!.click();
+    await view.settle();
+    const sheet = document.body.querySelector('[role="dialog"]')!;
+    expect(sheet.querySelector('.empty p')?.textContent).toBe('No labels yet');
+    sheet.querySelector<HTMLButtonElement>('.manage')!.click();
+    expect(get(ws.currentView)).toBe('settings');
+    expect(get(ws.settingsJumpTab)).toBe('Labels');
+    view.destroy();
+  });
+
   it('picks assignees from a bottom sheet instead of a popover', async () => {
     const view = render(IssueDrawer as never);
     await view.settle();

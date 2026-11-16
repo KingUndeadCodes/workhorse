@@ -1,5 +1,6 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
+  import LabelPicker from './LabelPicker.svelte';
   import { dur } from '../motion';
   import { createIssue, issueTypes, users, featureFlags } from '../stores/workspace';
   import { splitHumansAndAgents } from '../util';
@@ -11,6 +12,7 @@
   let issueTypeId = '';
   let priority: 'highest' | 'high' | 'medium' | 'low' | 'lowest' = 'medium';
   let assigneeIds: string[] = [];
+  let labelIds: string[] = [];
   let submitting = false;
   let error = '';
 
@@ -27,7 +29,7 @@
     submitting = true;
     error = '';
     try {
-      await createIssue({ title: title.trim(), issueTypeId, priority, assigneeIds });
+      await createIssue({ title: title.trim(), issueTypeId, priority, assigneeIds, labelIds });
       onClose();
     } catch (err) {
       error = err instanceof Error ? err.message : $t('newIssueModal.failedCreate');
@@ -79,6 +81,12 @@
           {/each}
         </div>
       </label>
+      {#if $featureFlags.labels}
+        <div class="field">
+          <span>{$t('issueDrawer.labelsLabel')}</span>
+          <LabelPicker selectedIds={labelIds} onChange={(ids) => (labelIds = ids)} onManage={onClose} />
+        </div>
+      {/if}
       {#if error}<p class="error">{error}</p>{/if}
       <div class="actions">
         <button type="button" class="btn ghost" on:click={onClose}>{$t('common.cancel')}</button>

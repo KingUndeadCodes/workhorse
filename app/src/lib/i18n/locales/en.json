@@ -157,7 +157,8 @@
     "actorSystem": "The system",
     "commentPlaceholder": "Add a comment… (markdown supported)",
     "commentSubmitLabel": "Comment",
-    "panelLabel": "Issue details"
+    "panelLabel": "Issue details",
+    "labelsLabel": "Labels"
   },
   "settings": {
     "tabs": {
@@ -871,5 +872,8 @@
       }
     }
   },
-  "labelPicker": {}
+  "labelPicker": {
+    "empty": "No labels yet",
+    "create": "Create one in Settings"
+  }
 }

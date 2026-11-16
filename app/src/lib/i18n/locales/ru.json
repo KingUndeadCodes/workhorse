@@ -156,7 +156,8 @@
     "actorSystem": "Система",
     "commentPlaceholder": "Добавьте комментарий… (поддерживается markdown)",
     "commentSubmitLabel": "Комментировать",
-    "panelLabel": "Сведения о задаче"
+    "panelLabel": "Сведения о задаче",
+    "labelsLabel": "Метки"
   },
   "settings": {
     "tabs": {
@@ -891,5 +892,8 @@
       }
     }
   },
-  "labelPicker": {}
+  "labelPicker": {
+    "empty": "Меток пока нет",
+    "create": "Создать в настройках"
+  }
 }

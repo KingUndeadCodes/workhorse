@@ -158,7 +158,8 @@
     "actorSystem": "O sistema",
     "commentPlaceholder": "Adicione um comentário… (markdown compatível)",
     "commentSubmitLabel": "Comentar",
-    "panelLabel": "Detalhes da tarefa"
+    "panelLabel": "Detalhes da tarefa",
+    "labelsLabel": "Etiquetas"
   },
   "settings": {
     "tabs": {
@@ -873,5 +874,8 @@
       }
     }
   },
-  "labelPicker": {}
+  "labelPicker": {
+    "empty": "Nenhuma etiqueta ainda",
+    "create": "Crie uma em Configurações"
+  }
 }

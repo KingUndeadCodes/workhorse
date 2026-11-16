@@ -150,7 +150,8 @@
     "actorSystem": "系统",
     "commentPlaceholder": "添加评论…（支持 Markdown）",
     "commentSubmitLabel": "评论",
-    "panelLabel": "问题详情"
+    "panelLabel": "问题详情",
+    "labelsLabel": "标签"
   },
   "settings": {
     "tabs": {
@@ -861,5 +862,8 @@
       }
     }
   },
-  "labelPicker": {}
+  "labelPicker": {
+    "empty": "还没有标签",
+    "create": "在设置中创建"
+  }
 }

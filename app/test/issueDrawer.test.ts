@@ -357,7 +357,7 @@ describe('fields', () => {
   });
 
   it('hides each field when its feature is switched off', async () => {
-    const view = await open({ flags: { priority: false, storyPoints: false, sprints: false, dueDates: false, reporters: false } });
+    const view = await open({ flags: { priority: false, storyPoints: false, sprints: false, dueDates: false, reporters: false, labels: false } });
     const labels = view.qa('.field-label').map((l) => l.textContent?.trim());
     expect(labels).toEqual(['Assignees']);
     view.destroy();
@@ -366,6 +366,40 @@ describe('fields', () => {
   it('warns when the estimate cannot fit before the due date', async () => {
     const view = await open({ issue: { storyPoints: 13, dueDate: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10) } });
     expect(view.qa('.points-warning').length).toBeGreaterThan(0);
+    view.destroy();
+  });
+});
+
+describe('labels with none set up', () => {
+  it('says so in the menu and offers to create one in Settings, instead of an empty box', async () => {
+    const view = await open({ issue: { labelIds: [] } });
+    view.q<HTMLButtonElement>('.label-control .add')!.click();
+    await vi.waitFor(() => expect(view.q('.label-control .empty')).not.toBeNull());
+    expect(view.q('.label-control .empty p')?.textContent).toBe('No labels yet');
+    expect(view.qa('.label-control .option')).toHaveLength(0);
+    view.q<HTMLButtonElement>('.label-control .manage')!.click();
+    expect(get(ws.currentView)).toBe('settings');
+    expect(get(ws.settingsJumpTab)).toBe('Labels');
+    view.destroy();
+  });
+});
+
+describe('labels', () => {
+  it('adds a label from the menu', async () => {
+    ws.labels.set([{ id: 'l1', name: 'bug', color: '#f00' }]);
+    const view = await open({ issue: { labelIds: [] } });
+    view.q<HTMLButtonElement>('.label-control .add')!.click();
+    await vi.waitFor(() => expect(view.qa('.label-control .option').length).toBeGreaterThan(0));
+    view.qa<HTMLInputElement>('.label-control .option input')[0].click();
+    await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { labelIds: ['l1'] }));
+    view.destroy();
+  });
+
+  it('removes a label with its x', async () => {
+    ws.labels.set([{ id: 'l1', name: 'bug', color: '#f00' }]);
+    const view = await open({ issue: { labelIds: ['l1'] } });
+    view.q<HTMLButtonElement>('.label-control .chip-remove')!.click();
+    await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { labelIds: [] }));
     view.destroy();
   });
 });
