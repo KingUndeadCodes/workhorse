@@ -11,6 +11,30 @@ export interface BoardColumn {
   wipLimit?: number;
 }
 
+/**
+ * Makes sure each workflow status sits in only one column. A status listed in two columns draws its cards twice, with
+ * the same element id, which breaks keyboard navigation. A status that is in several keeps the column that lists the
+ * fewest statuses (its own dedicated column over a catch-all one), the earliest on a tie. Returns the same array when
+ * there is nothing to fix.
+ */
+export function dedupeBoardColumns(columns: BoardColumn[]): BoardColumn[] {
+  const keeper = new Map<StatusId, number>();
+  columns.forEach((col, i) => {
+    for (const id of col.statusIds) {
+      const current = keeper.get(id);
+      if (current === undefined || col.statusIds.length < columns[current].statusIds.length) keeper.set(id, i);
+    }
+  });
+  let changed = false;
+  const result = columns.map((col, i) => {
+    const kept = col.statusIds.filter((id) => keeper.get(id) === i);
+    if (kept.length === col.statusIds.length) return col;
+    changed = true;
+    return { ...col, statusIds: kept };
+  });
+  return changed ? result : columns;
+}
+
 /** A Kanban/Scrum view over a filtered set of issues. */
 export interface Board {
   id: BoardId;

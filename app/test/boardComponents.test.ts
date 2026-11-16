@@ -181,6 +181,29 @@ describe('IssueCard', () => {
   });
 });
 
+describe('Board with one status in two columns', () => {
+  it('shows each card once, in the column that lists only that status', async () => {
+    // "In Review" was added to the catch-all In Progress column as well as having its own column.
+    ws.workflow.update((w) => ({ ...w!, statuses: [...w!.statuses, { id: 'st_rev', name: 'In Review', categoryId: 'cat_prog' }], transitions: [...w!.transitions, { id: 't3', name: 'Review', fromStatusId: 'st_prog', toStatusId: 'st_rev' }] }) as never);
+    ws.board.set({
+      id: 'b', projectId: 'p1', name: 'Board', type: 'scrum',
+      columns: [
+        { id: 'c1', name: 'To Do', statusIds: ['st_todo'] },
+        { id: 'c2', name: 'In Progress', statusIds: ['st_prog', 'st_rev'] },
+        { id: 'c3', name: 'Done', statusIds: ['st_done'] },
+        { id: 'c4', name: 'In Review', statusIds: ['st_rev'] },
+      ],
+    } as never);
+    ws.issuesStore.set([issue('1', { statusId: 'st_rev' }), issue('2', { statusId: 'st_prog' })]);
+    const view = render(Board as never);
+    await view.settle();
+    const ids = view.qa('.card').map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length); // no duplicate element ids
+    expect(view.qa('.col-count').map((n) => n.textContent)).toEqual(['0', '1', '0', '1']);
+    view.destroy();
+  });
+});
+
 describe('Board', () => {
   it('lays out a column per board column with its card count', async () => {
     ws.issuesStore.set([issue('1'), issue('2'), issue('3', { statusId: 'st_prog' })]);
@@ -305,6 +328,45 @@ describe('Board', () => {
     await view.settle();
     document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(api.patchIssueStatus).toHaveBeenCalledWith('1', 'st_prog'));
+    view.destroy();
+  });
+
+  it('dims the columns a held card cannot enter, and says so when the arrow keys reach one', async () => {
+    // Done to To Do is not a move this workflow has, so a held Done card is blocked from To Do and In Progress.
+    ws.issuesStore.set([issue('1', { statusId: 'st_done' })]);
+    const view = render(Board as never);
+    await view.settle();
+    const card = view.q<HTMLElement>('.card')!;
+    card.focus();
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    await view.settle();
+    expect(get(ws.draggedIssueId)).toBe('1');
+    expect(view.qa('.drop-blocked').length).toBeGreaterThan(0);
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    await view.settle();
+    await vi.waitFor(() => expect(view.q('[aria-live]')?.textContent).toContain("isn't allowed"));
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await view.settle();
+    expect(get(ws.draggedIssueId)).toBeNull();
+    expect(view.qa('.drop-blocked')).toHaveLength(0);
+    view.destroy();
+  });
+
+  it('treats putting a held card back where it started as a drop, not a refused move', async () => {
+    ws.issuesStore.set([issue('1')]);
+    const view = render(Board as never);
+    await view.settle();
+    const card = view.q<HTMLElement>('.card')!;
+    card.focus();
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    await view.settle();
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    await view.settle();
+    expect(view.q('[aria-live]')?.textContent).not.toContain("isn't allowed");
+    expect(api.patchIssueStatus).not.toHaveBeenCalled();
+    expect(get(ws.draggedIssueId)).toBeNull();
     view.destroy();
   });
 

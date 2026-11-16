@@ -82,6 +82,30 @@ describe('statuses', () => {
     expect(column.statusIds).toContain(another.id);
   });
 
+  it("puts a new project's columns in category order, so a status added later sits before Done", async () => {
+    const { me, container } = await withDoing();
+    await me.call('POST', '/workflow/statuses', { name: 'In Review', categoryId: 'cat_inprogress' });
+    const workflow = await json(await me.call('GET', '/workflow'));
+    const categories = await container.workflowRepo.listStatusCategories();
+    // "In Review" was created after Done, so list order puts it last; the board should follow the categories instead.
+    const board = await container.planningRepo.createBoardForProject('proj_order', 'ws', workflow.statuses, categories);
+    const names = board.columns.map((c) => c.name);
+    expect(names.indexOf('In Review')).toBeLessThan(names.indexOf('Done'));
+    expect(names[0]).toBe('To Do');
+  });
+
+  it('does not add a status to a second column when the board already shows it, even when the catch-up runs again', async () => {
+    const { me, container } = await withDoing();
+    const created = await json(await me.call('POST', '/workflow/statuses', { name: 'In Review', categoryId: 'cat_inprogress' }));
+    const workflow = await json(await me.call('GET', '/workflow'));
+    const categories = await container.workflowRepo.listStatusCategories();
+    const board = await container.planningRepo.createBoardForProject('proj_dupe', 'ws', workflow.statuses, categories);
+    const byId = new Map<string, string>(workflow.statuses.map((s: J) => [s.id, s.categoryId]));
+    await container.planningRepo.addStatusToMatchingColumn(created.id, 'cat_inprogress', byId);
+    const after = (await container.planningRepo.listBoards()).find((b) => b.id === board.id)!;
+    expect(after.columns.filter((c) => c.statusIds.includes(created.id))).toHaveLength(1);
+  });
+
   it('renames a status, and 404s for an unknown one', async () => {
     const { me, doing } = await withDoing();
     expect(await json(await me.call('PATCH', `/workflow/statuses/${doing.id}`, { name: 'Working' }))).toMatchObject({ id: doing.id, name: 'Working' });

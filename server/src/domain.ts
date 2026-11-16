@@ -10,5 +10,6 @@ export { STORY_POINT_VALUES } from '../../domain/issue';
 export { slugifyBranchName } from '../../domain/integrations';
 export { parseMentionedUserIds } from '../../domain/mentions';
 export { PROJECT_COLORS, DEFAULT_FEATURE_FLAGS } from '../../domain/project';
+export { dedupeBoardColumns } from '../../domain/board';
 export { normalizeEmail } from '../../domain/user';
 export { DEFAULT_WORKSPACE_FEATURE_FLAGS } from '../../domain/workspace';

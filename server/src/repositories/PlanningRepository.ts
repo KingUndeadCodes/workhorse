@@ -3,7 +3,8 @@ import type { Kysely } from 'kysely';
 import type { DB } from '../db/types';
 import { persistState } from '../db/core';
 import { assembleBoard, rowToSavedView, rowToSprint } from '../db/mappers';
-import type { Board, SavedView, Sprint, WorkflowStatus } from '../domain';
+import { dedupeBoardColumns } from '../domain';
+import type { Board, SavedView, Sprint, StatusCategory, WorkflowStatus } from '../domain';
 
 /** Reads/writes for sprints, the board, and saved views/filters. */
 export class PlanningRepository {
@@ -48,8 +49,14 @@ export class PlanningRepository {
     return (await this.db.selectFrom('board').selectAll().execute()).map(assembleBoard);
   }
 
-  /** Seeds a new project's board: one column per workflow status, mirroring seed.ts's shape, plus its own saved_views filter row. */
-  async createBoardForProject(projectId: string, workspaceId: string, statuses: WorkflowStatus[]): Promise<Board> {
+  /**
+   * Seeds a new project's board: one column per workflow status, plus its own saved_views filter row. Columns follow the status
+   * categories' order (To Do, then In Progress, then Done), not the order statuses were created in, so a status added later
+   * (e.g. "In Review") sits before Done instead of after it; statuses in the same category keep their relative order.
+   */
+  async createBoardForProject(projectId: string, workspaceId: string, statuses: WorkflowStatus[], categories: StatusCategory[] = []): Promise<Board> {
+    const categoryOrder = new Map(categories.map((c) => [c.id, c.order]));
+    const ordered = [...statuses].sort((a, b) => (categoryOrder.get(a.categoryId) ?? 0) - (categoryOrder.get(b.categoryId) ?? 0));
     const boardId = `board_${randomUUID()}`;
     const filterId = `view_${randomUUID()}`;
     const board: Board = {
@@ -59,7 +66,7 @@ export class PlanningRepository {
       type: 'scrum',
       filterId,
       swimlaneBy: 'epic',
-      columns: statuses.map((s) => ({ id: `col_${randomUUID()}`, name: s.name, statusIds: [s.id] })),
+      columns: ordered.map((s) => ({ id: `col_${randomUUID()}`, name: s.name, statusIds: [s.id] })),
     };
     await this.db
       .insertInto('board')
@@ -83,10 +90,22 @@ export class PlanningRepository {
    */
   async addStatusToMatchingColumn(statusId: string, categoryId: string, statusCategoryById: Map<string, string>): Promise<void> {
     for (const board of await this.listBoards()) {
+      // A board that already shows this status somewhere (e.g. its own dedicated column) is left alone: this also runs at every
+      // startup as a catch-up, and must not put the same status into a second column, which would draw its cards twice.
+      if (board.columns.some((col) => col.statusIds.includes(statusId))) continue;
       const column = board.columns.find((col) => col.statusIds.some((id) => statusCategoryById.get(id) === categoryId));
-      if (!column || column.statusIds.includes(statusId)) continue;
+      if (!column) continue;
       const columns = board.columns.map((col) => (col.id === column.id ? { ...col, statusIds: [...col.statusIds, statusId] } : col));
       await this.db.updateTable('board').set({ columns: JSON.stringify(columns) }).where('id', '=', board.id).execute();
+    }
+    persistState();
+  }
+
+  /** Repairs boards where one status ended up in two columns (see {@link dedupeBoardColumns}); a no-op for healthy ones. */
+  async dedupeAllBoardColumns(): Promise<void> {
+    for (const board of await this.listBoards()) {
+      const columns = dedupeBoardColumns(board.columns);
+      if (columns !== board.columns) await this.db.updateTable('board').set({ columns: JSON.stringify(columns) }).where('id', '=', board.id).execute();
     }
     persistState();
   }

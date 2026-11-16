@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import type { Issue } from '$domain';
+  import { dedupeBoardColumns, type Issue } from '$domain';
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
   import KeyboardNavHint from './KeyboardNavHint.svelte';
@@ -80,9 +80,12 @@
   function moveHorizontal(delta: number) {
     const swimlane = navSwimlanes[navSwimlaneIndex];
     if (!swimlane) return;
+    const previousCol = navColumnIndex;
     const nextCol = Math.min(Math.max(navColumnIndex + delta, 0), swimlane.cells.length - 1);
     const nextIssues = swimlane.cells[nextCol]?.issues ?? [];
     focusNavCell(navSwimlaneIndex, nextCol, Math.min(navCardIndex, Math.max(0, nextIssues.length - 1)));
+    // While carrying a card, say so when stepping onto a column its workflow won't let it enter (the same ones dimmed for a drag).
+    if (heldIssueId && nextCol !== previousCol && !acceptsDrop(swimlane.cells[nextCol]?.statusIds ?? [])) announce($t('board.moveNotAllowed'));
   }
 
   function toggleHold() {
@@ -91,20 +94,25 @@
       const heldIssue = allIssues.find((i) => i.id === heldIssueId);
       const droppedId = heldIssueId;
       heldIssueId = null;
+      $draggedIssueId = null;
       if (cell && heldIssue) {
-        moveIssueToColumn(droppedId, cell.statusIds).then((moved) =>
-          announce(moved ? $t('board.keyboardNav.dropped', { title: heldIssue.title, column: columns[navColumnIndex]?.name ?? '' }) : $t('board.moveNotAllowed')),
-        );
+        const column = columns[navColumnIndex]?.name ?? '';
+        // Putting it back where it started is a fine "drop", not a refused move.
+        if (cell.statusIds.includes(heldIssue.statusId)) announce($t('board.keyboardNav.dropped', { title: heldIssue.title, column }));
+        else moveIssueToColumn(droppedId, cell.statusIds).then((moved) => announce(moved ? $t('board.keyboardNav.dropped', { title: heldIssue.title, column }) : $t('board.moveNotAllowed')));
       }
     } else {
       const issue = navSwimlanes[navSwimlaneIndex]?.cells[navColumnIndex]?.issues[navCardIndex];
       if (!issue) return;
       heldIssueId = issue.id;
+      // The same signal a mouse drag sends, so columns the workflow won't allow are dimmed for keyboard users too.
+      $draggedIssueId = issue.id;
       announce($t('board.keyboardNav.pickedUp', { title: issue.title }));
     }
   }
   function cancelHold() {
     heldIssueId = null;
+    $draggedIssueId = null;
     announce($t('board.keyboardNav.cancelled'));
   }
 
@@ -227,7 +235,8 @@
   // that exist but are all filtered out is a different message with a way back.
   $: hasWork = allIssues.some((i) => i.issueTypeId !== epicTypeId);
   $: emptyMode = !hasWork && epics.length === 0 ? ('project' as const) : hasWork && trackedIssues.length === 0 ? ('filtered' as const) : null;
-  $: columns = $board?.columns ?? [];
+  // A status listed in two columns would draw its cards twice (same element id); show each in just one.
+  $: columns = dedupeBoardColumns($board?.columns ?? []);
   $: columnCounts = columns.map((col) => issuesInColumn(trackedIssues, col.statusIds).length);
   $: doneStatusIds = new Set(
     ($workflow?.statuses ?? [])

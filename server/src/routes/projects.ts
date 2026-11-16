@@ -50,7 +50,7 @@ projectsRouter.post('/projects', async (c) => {
     createdAt: new Date().toISOString(),
   };
   const created = await projectRepo.createProject(project);
-  const board = await planningRepo.createBoardForProject(created.id, workspace.id, workflow.statuses);
+  const board = await planningRepo.createBoardForProject(created.id, workspace.id, workflow.statuses, await workflowRepo.listStatusCategories());
   await engine.emitEvent({
     actor: actorFrom(c.get('user')),
     subject: { type: 'project', id: created.id },

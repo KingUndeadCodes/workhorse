@@ -307,6 +307,13 @@ async function main() {
     });
     workflow = await call(manager.token, 'GET', '/workflow');
   }
+  // Work that comes back from Done goes to review, not all the way to To Do.
+  const done = workflow.statuses.find((s: Json) => s.name === 'Done');
+  const inReview = workflow.statuses.find((s: Json) => s.name === 'In Review');
+  if (done && inReview && !workflow.transitions.some((t: Json) => t.fromStatusId === done.id && t.toStatusId === inReview.id)) {
+    await step('transition "Back to review" (Done to In Review)', () => call(manager.token, 'POST', '/workflow/transitions', { name: 'Back to review', fromStatusId: done.id, toStatusId: inReview.id }));
+    workflow = await call(manager.token, 'GET', '/workflow');
+  }
   const statusIds = new Map<string, string>(workflow.statuses.map((s: Json) => [s.name, s.id]));
 
   const bootstrap = await call(manager.token, 'GET', '/bootstrap');

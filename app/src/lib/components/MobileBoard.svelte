@@ -14,7 +14,7 @@
    * fetching or store logic, only a different presentation of the same state. Rendered by
    * App.svelte in place of Board.svelte when `$isMobile` is true.
    */
-  import type { Issue } from '$domain';
+  import { dedupeBoardColumns, type Issue } from '$domain';
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
   import EmptyBoard from './EmptyBoard.svelte';
@@ -47,7 +47,8 @@
   $: epicIds = new Set(epics.map((e) => e.id));
   $: hasWork = allIssues.some((i) => i.issueTypeId !== epicTypeId);
   $: trackedIssues = allIssues.filter((i) => i.issueTypeId !== epicTypeId && issueMatchesFilters(i, $issueFiltersStore));
-  $: columns = $board?.columns ?? [];
+  // A status listed in two columns would draw its cards twice (same element id); show each in just one.
+  $: columns = dedupeBoardColumns($board?.columns ?? []);
   $: doneStatusIds = new Set(
     ($workflow?.statuses ?? [])
       .filter((s) => $statusCategories.find((c) => c.id === s.categoryId)?.type === 'done')

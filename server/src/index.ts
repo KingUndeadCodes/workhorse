@@ -60,6 +60,7 @@ async function backfillBoardColumns(): Promise<void> {
   }
 }
 await backfillBoardColumns();
+await planningRepo.dedupeAllBoardColumns();
 backfillIssueAssignees();
 backfillAgentAssignments();
 backfillAgentRunIssueIds();
