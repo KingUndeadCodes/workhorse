@@ -8,7 +8,7 @@
   import EmptyBoard from './EmptyBoard.svelte';
   import { columnKind, legalColumnTarget } from '../util';
   import { board, draggedIssueId, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, sprints, statusCategories, workflow } from '../stores/workspace';
-  import { boardScope, issueFiltersStore, issueMatchesFilters, scopeIssues } from '../stores/issueFilters';
+  import { boardScope, effectiveFilters, issueMatchesFilters, scopeIssues } from '../stores/issueFilters';
   import { t } from '../i18n';
 
   /** Cell key currently under the drag cursor, for the drop-target highlight. */
@@ -230,7 +230,7 @@
   // A running sprint scopes the board to its own issues (unless switched to "all"); epics stay visible as lanes either way.
   $: activeSprint = $sprints.find((s) => s.state === 'active');
   $: scopedIssues = scopeIssues(allIssues, activeSprint, $boardScope).filter((i) => i.issueTypeId !== epicTypeId);
-  $: trackedIssues = scopedIssues.filter((i) => issueMatchesFilters(i, $issueFiltersStore));
+  $: trackedIssues = scopedIssues.filter((i) => issueMatchesFilters(i, $effectiveFilters));
   // Issues with no epic (or one that's since been deleted) have nowhere to render in the
   // swimlane-per-epic layout below otherwise — on a brand-new project with zero epics yet,
   // every issue would silently vanish from the board despite existing.

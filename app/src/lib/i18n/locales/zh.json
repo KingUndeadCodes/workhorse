@@ -91,7 +91,7 @@
     "showingAll": "显示所有问题"
   },
   "filters": {
-    "searchPlaceholder": "搜索事项…",
+    "searchPlaceholder": "搜索事项，或试试 assignee:me label:bug",
     "title": "筛选",
     "button": "筛选",
     "clear": "清除筛选",
@@ -99,7 +99,16 @@
     "sectionLabel": "标签",
     "sectionPriority": "优先级",
     "sectionType": "类型",
-    "sectionStatus": "状态"
+    "sectionStatus": "状态",
+    "viewsButton": "视图",
+    "noViews": "还没有保存的视图",
+    "saveHeading": "保存当前搜索和筛选",
+    "viewNamePlaceholder": "视图名称",
+    "saveButton": "保存",
+    "shareView": "与所有人共享",
+    "viewFailed": "无法更新视图",
+    "tokenNoMatch": "没有匹配 {token}",
+    "suggestions": "搜索建议"
   },
   "issueCard": {
     "moveToTitle": "移动到…",

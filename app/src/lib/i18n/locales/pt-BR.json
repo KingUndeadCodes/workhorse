@@ -97,7 +97,7 @@
     "showingAll": "Mostrando todas as issues"
   },
   "filters": {
-    "searchPlaceholder": "Pesquisar tarefas…",
+    "searchPlaceholder": "Pesquisar tarefas, ou tente assignee:me label:bug",
     "title": "Filtros",
     "button": "Filtros",
     "clear": "Limpar filtros",
@@ -105,7 +105,16 @@
     "sectionLabel": "Etiqueta",
     "sectionPriority": "Prioridade",
     "sectionType": "Tipo",
-    "sectionStatus": "Status"
+    "sectionStatus": "Status",
+    "viewsButton": "Visões",
+    "noViews": "Nenhuma visão salva ainda",
+    "saveHeading": "Salvar a busca e os filtros atuais",
+    "viewNamePlaceholder": "Nome da visão",
+    "saveButton": "Salvar",
+    "shareView": "Compartilhar com todos",
+    "viewFailed": "Não foi possível atualizar as visões",
+    "tokenNoMatch": "Nenhum resultado para {token}",
+    "suggestions": "Sugestões de pesquisa"
   },
   "issueCard": {
     "moveToTitle": "Mover para…",

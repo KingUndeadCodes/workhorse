@@ -17,6 +17,7 @@ import type {
   Project,
   ProjectFeatureFlags,
   SavedView,
+  FilterQuery,
   Sprint,
   StatusCategory,
   User,
@@ -40,6 +41,8 @@ import {
   completeSprint as apiCompleteSprint,
   createIssue as apiCreateIssue,
   createSprint as apiCreateSprint,
+  createSavedView as apiCreateSavedView,
+  deleteSavedView as apiDeleteSavedView,
   deleteComment as apiDeleteComment,
   deleteIssue as apiDeleteIssue,
   createProject as apiCreateProject,
@@ -426,6 +429,17 @@ export async function createSprint(name: string, goal?: string, startDate?: stri
   if (!id) return;
   const sprint = await apiCreateSprint(id, name, goal, startDate, endDate);
   sprints.update((list) => [...list, sprint]);
+}
+
+/** Saves a named search/filter as a view; shows up in the Views menu for its owner (and everyone, if shared). */
+export async function saveView(name: string, isShared: boolean, query: FilterQuery): Promise<void> {
+  const view = await apiCreateSavedView(name, isShared, query);
+  savedViews.update((list) => [...list, view]);
+}
+
+export async function removeView(id: string): Promise<void> {
+  await apiDeleteSavedView(id);
+  savedViews.update((list) => list.filter((v) => v.id !== id));
 }
 
 function replaceSprint(sprint: Sprint): void {

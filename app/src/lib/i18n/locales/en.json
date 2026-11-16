@@ -97,7 +97,7 @@
     "showingAll": "Showing all issues"
   },
   "filters": {
-    "searchPlaceholder": "Search issues…",
+    "searchPlaceholder": "Search issues, or try assignee:me label:bug",
     "title": "Filters",
     "button": "Filters",
     "clear": "Clear filters",
@@ -105,7 +105,16 @@
     "sectionLabel": "Label",
     "sectionPriority": "Priority",
     "sectionType": "Type",
-    "sectionStatus": "Status"
+    "sectionStatus": "Status",
+    "viewsButton": "Views",
+    "noViews": "No saved views yet",
+    "saveHeading": "Save current search and filters",
+    "viewNamePlaceholder": "View name",
+    "saveButton": "Save",
+    "shareView": "Share with everyone",
+    "viewFailed": "Couldn't update views",
+    "tokenNoMatch": "No match for {token}",
+    "suggestions": "Search suggestions"
   },
   "issueCard": {
     "moveToTitle": "Move to…",

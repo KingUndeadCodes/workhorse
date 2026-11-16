@@ -21,7 +21,7 @@
   import EmptyBoard from './EmptyBoard.svelte';
   import { columnKind } from '../util';
   import { board, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, sprints, statusCategories, workflow } from '../stores/workspace';
-  import { boardScope, issueFiltersStore, issueMatchesFilters, scopeIssues } from '../stores/issueFilters';
+  import { boardScope, effectiveFilters, issueMatchesFilters, scopeIssues } from '../stores/issueFilters';
   import { t } from '../i18n';
 
   /** Same curated epic colors as Board.svelte's swimlane headers, kept in sync by eye — there's no shared source for this display-only mapping. */
@@ -49,7 +49,7 @@
   $: hasWork = allIssues.some((i) => i.issueTypeId !== epicTypeId);
   $: activeSprint = $sprints.find((s) => s.state === 'active');
   $: scopedIssues = scopeIssues(allIssues, activeSprint, $boardScope).filter((i) => i.issueTypeId !== epicTypeId);
-  $: trackedIssues = scopedIssues.filter((i) => issueMatchesFilters(i, $issueFiltersStore));
+  $: trackedIssues = scopedIssues.filter((i) => issueMatchesFilters(i, $effectiveFilters));
   // A status listed in two columns would draw its cards twice (same element id); show each in just one.
   $: columns = dedupeBoardColumns($board?.columns ?? []);
   $: doneStatusIds = new Set(

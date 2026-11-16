@@ -47,6 +47,8 @@ const rows: Row[] = [
   // Planning
   ['createSprint', () => api.createSprint('p1', 'S1', 'goal', '2026-01-01', '2026-01-14'), 'POST', '/api/sprints', { projectId: 'p1', name: 'S1', goal: 'goal', startDate: '2026-01-01', endDate: '2026-01-14' }],
   ['startSprint', () => api.startSprint('s1'), 'POST', '/api/sprints/s1/start', {}],
+  ['createSavedView', () => api.createSavedView('Mine', true, { all: [] }), 'POST', '/api/views', { name: 'Mine', isShared: true, query: { all: [] } }],
+  ['deleteSavedView', () => api.deleteSavedView('v1'), 'DELETE', '/api/views/v1'],
   ['completeSprint', () => api.completeSprint('s1'), 'POST', '/api/sprints/s1/complete', {}],
   // Workflow
   ['createStatusCategory', () => api.createStatusCategory('Review', 'inProgress', '#abc'), 'POST', '/api/status-categories', { name: 'Review', type: 'inProgress', color: '#abc' }],

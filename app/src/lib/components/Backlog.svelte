@@ -21,14 +21,14 @@
     workflow,
   } from '../stores/workspace';
   import { isMobile } from '../stores/viewport';
-  import { issueFiltersStore, issueMatchesFilters } from '../stores/issueFilters';
+  import { effectiveFilters, issueMatchesFilters } from '../stores/issueFilters';
   import { t, tn } from '../i18n';
 
   let newSprintName = '';
   let creating = false;
 
   $: epicTypeId = $issueTypes.find((t) => t.name === 'Epic')?.id;
-  $: trackedIssues = $issuesStore.filter((i) => i.issueTypeId !== epicTypeId && issueMatchesFilters(i, $issueFiltersStore));
+  $: trackedIssues = $issuesStore.filter((i) => i.issueTypeId !== epicTypeId && issueMatchesFilters(i, $effectiveFilters));
   $: doneStatusIds = new Set(
     ($workflow?.statuses ?? [])
       .filter((s) => $statusCategories.find((c) => c.id === s.categoryId)?.type === 'done')

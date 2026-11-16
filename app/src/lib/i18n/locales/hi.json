@@ -92,7 +92,7 @@
     "showingAll": "सभी इश्यू दिखा रहे हैं"
   },
   "filters": {
-    "searchPlaceholder": "इश्यू खोजें…",
+    "searchPlaceholder": "इश्यू खोजें, या आज़माएँ assignee:me label:bug",
     "title": "फ़िल्टर",
     "button": "फ़िल्टर",
     "clear": "फ़िल्टर साफ़ करें",
@@ -100,7 +100,16 @@
     "sectionLabel": "लेबल",
     "sectionPriority": "प्राथमिकता",
     "sectionType": "प्रकार",
-    "sectionStatus": "स्थिति"
+    "sectionStatus": "स्थिति",
+    "viewsButton": "व्यू",
+    "noViews": "अभी कोई सहेजा गया व्यू नहीं",
+    "saveHeading": "मौजूदा खोज और फ़िल्टर सहेजें",
+    "viewNamePlaceholder": "व्यू का नाम",
+    "saveButton": "सहेजें",
+    "shareView": "सबके साथ साझा करें",
+    "viewFailed": "व्यू अपडेट नहीं हो सके",
+    "tokenNoMatch": "{token} के लिए कोई मिलान नहीं",
+    "suggestions": "खोज सुझाव"
   },
   "issueCard": {
     "moveToTitle": "इसमें ले जाएँ…",

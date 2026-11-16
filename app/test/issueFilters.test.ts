@@ -1,7 +1,7 @@
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Issue } from '$domain';
-import { activeFilterCount, clearFilters, issueFiltersStore, issueMatchesFilters, scopeIssues, type IssueFilterState } from '../src/lib/stores/issueFilters';
+import { activeFilterCount, clearFilters, filtersToQuery, issueFiltersStore, issueMatchesFilters, queryToFilters, scopeIssues, type IssueFilterState } from '../src/lib/stores/issueFilters';
 
 const issue = (overrides: Partial<Issue> = {}): Issue =>
   ({ id: 'i1', key: 'PRJ-142', title: 'Fix login redirect loop', assigneeIds: ['u1'], labelIds: ['l1'], priority: 'high', issueTypeId: 'bug', statusId: 'todo', ...overrides }) as Issue;
@@ -51,6 +51,20 @@ describe('filter store', () => {
     expect(get(activeFilterCount)).toBe(0);
   });
 });
+
+describe('saved view queries', () => {
+  it('round-trips the search text and every facet', () => {
+    const f = filters({ query: 'login', assigneeIds: ['u1'], labelIds: ['l1', 'l2'], priorities: ['high'], issueTypeIds: ['bug'], statusIds: ['todo'] });
+    expect(queryToFilters(filtersToQuery(f))).toEqual(f);
+  });
+
+  it('leaves empty facets out, and ignores clauses it does not recognise', () => {
+    expect(filtersToQuery(filters({ priorities: ['low'] }))).toEqual({ all: [{ field: 'priority', op: 'in', value: ['low'] }] });
+    expect(queryToFilters({ all: [{ field: 'sprint', op: '=', value: 's1' }, { any: [] }] })).toEqual(filters());
+    expect(queryToFilters({ field: 'priority', op: 'in', value: ['low'] })).toEqual(filters());
+  });
+});
+
 describe('scopeIssues', () => {
   const inSprint = issue({ id: 'a', sprintId: 's1' });
   const elsewhere = issue({ id: 'b', sprintId: 's2' });

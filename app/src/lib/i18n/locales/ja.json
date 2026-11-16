@@ -91,7 +91,7 @@
     "showingAll": "すべてのイシューを表示中"
   },
   "filters": {
-    "searchPlaceholder": "課題を検索…",
+    "searchPlaceholder": "課題を検索、または assignee:me label:bug を試す",
     "title": "フィルター",
     "button": "フィルター",
     "clear": "フィルターをクリア",
@@ -99,7 +99,16 @@
     "sectionLabel": "ラベル",
     "sectionPriority": "優先度",
     "sectionType": "タイプ",
-    "sectionStatus": "ステータス"
+    "sectionStatus": "ステータス",
+    "viewsButton": "ビュー",
+    "noViews": "保存したビューはまだありません",
+    "saveHeading": "現在の検索とフィルターを保存",
+    "viewNamePlaceholder": "ビュー名",
+    "saveButton": "保存",
+    "shareView": "全員と共有",
+    "viewFailed": "ビューを更新できませんでした",
+    "tokenNoMatch": "{token} に一致するものがありません",
+    "suggestions": "検索候補"
   },
   "issueCard": {
     "moveToTitle": "移動先…",

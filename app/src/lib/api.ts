@@ -26,6 +26,7 @@ import type {
   Notification,
   Project,
   SavedView,
+  FilterQuery,
   Sprint,
   StatusCategory,
   User,
@@ -272,6 +273,12 @@ export function createSprint(projectId: string, name: string, goal?: string, sta
 }
 export function startSprint(id: string): Promise<{ sprint: Sprint; event: EventEnvelope }> {
   return post(`/sprints/${id}/start`, {});
+}
+export function createSavedView(name: string, isShared: boolean, query: FilterQuery): Promise<SavedView> {
+  return post('/views', { name, isShared, query });
+}
+export function deleteSavedView(id: string): Promise<{ ok: true }> {
+  return del(`/views/${id}`);
 }
 export function completeSprint(id: string): Promise<{ sprint: Sprint; event: EventEnvelope }> {
   return post(`/sprints/${id}/complete`, {});

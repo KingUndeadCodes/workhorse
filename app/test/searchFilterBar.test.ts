@@ -30,16 +30,37 @@ async function open() {
   await view.settle();
   return view;
 }
-const optionLabels = (view: ReturnType<typeof render>) => view.qa('.filter-option').map((o) => o.textContent?.replace(/\s+/g, ' ').trim());
+/** An option's visible name, without the initials an avatar without a picture draws. */
+const nameOf = (o: Element) => {
+  const copy = o.cloneNode(true) as Element;
+  copy.querySelectorAll('.avatar').forEach((a) => a.remove());
+  return copy.textContent?.replace(/\s+/g, ' ').trim();
+};
+const optionLabels = (view: ReturnType<typeof render>) => view.qa('.filter-option').map(nameOf);
 const sectionLabels = (view: ReturnType<typeof render>) => view.qa('.filter-section-label').map((s) => s.textContent?.trim());
 /** The checkbox whose label is exactly `text` (ignoring case and spacing), so "high" is not mistaken for "highest". */
 const checkbox = (view: ReturnType<typeof render>, text: string) => {
   const want = text.toLowerCase();
   const labels = view.qa<HTMLLabelElement>('.filter-option');
-  const label = labels.find((o) => o.textContent?.replace(/\s+/g, ' ').trim().toLowerCase() === want);
-  if (!label) throw new Error(`no filter option "${text}" among ${JSON.stringify(labels.map((l) => l.textContent?.trim()))}`);
+  const label = labels.find((o) => nameOf(o)?.toLowerCase() === want);
+  if (!label) throw new Error(`no filter option "${text}" among ${JSON.stringify(labels.map(nameOf))}`);
   return label.querySelector<HTMLInputElement>('input')!;
 };
+
+describe('people in the filter panel', () => {
+  it('shows each person\'s picture, or their initials when they have none, like the search suggestions', async () => {
+    ws.users.set([
+      { id: 'u1', kind: 'human', displayName: 'Ada Lovelace', email: 'a@x', avatarUrl: 'https://img.test/ada.png' },
+      { id: 'u2', kind: 'human', displayName: 'Grace Hopper', email: 'g@x' },
+    ] as never);
+    const view = await open();
+    const rows = view.qa('.filter-option').filter((o) => o.querySelector('.avatar'));
+    expect(rows).toHaveLength(2);
+    expect(rows[0].querySelector('img')?.getAttribute('src')).toBe('https://img.test/ada.png');
+    expect(rows[1].querySelector('.avatar')?.textContent?.trim()).toBe('GH');
+    view.destroy();
+  });
+});
 
 describe('search', () => {
   it('writes what is typed into the shared filter state', async () => {

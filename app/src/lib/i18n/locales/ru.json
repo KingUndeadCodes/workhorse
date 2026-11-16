@@ -94,7 +94,7 @@
     "showingAll": "Показаны все задачи"
   },
   "filters": {
-    "searchPlaceholder": "Поиск задач…",
+    "searchPlaceholder": "Поиск задач или попробуйте assignee:me label:bug",
     "title": "Фильтры",
     "button": "Фильтры",
     "clear": "Сбросить фильтры",
@@ -102,7 +102,16 @@
     "sectionLabel": "Метка",
     "sectionPriority": "Приоритет",
     "sectionType": "Тип",
-    "sectionStatus": "Статус"
+    "sectionStatus": "Статус",
+    "viewsButton": "Виды",
+    "noViews": "Сохранённых видов пока нет",
+    "saveHeading": "Сохранить текущий поиск и фильтры",
+    "viewNamePlaceholder": "Название вида",
+    "saveButton": "Сохранить",
+    "shareView": "Поделиться со всеми",
+    "viewFailed": "Не удалось обновить виды",
+    "tokenNoMatch": "Нет совпадений для {token}",
+    "suggestions": "Подсказки для поиска"
   },
   "issueCard": {
     "moveToTitle": "Переместить в…",
