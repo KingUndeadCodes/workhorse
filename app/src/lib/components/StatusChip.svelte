@@ -16,7 +16,7 @@
 <style>
   .status-chip {
     display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; max-width: 110px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-    font-size: 10.5px; font-weight: 600; color: var(--text-2); background: var(--surface-sunken); border-radius: 99px; padding: 2px 8px;
+    font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); background: var(--surface-sunken); border-radius: var(--r-pill); padding: 2px 8px;
   }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); flex: 0 0 auto; }
 </style>

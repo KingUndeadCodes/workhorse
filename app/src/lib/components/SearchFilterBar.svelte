@@ -38,7 +38,11 @@
     issueFiltersStore.update((f) => ({ ...f, statusIds: toggle(f.statusIds, id) }));
   }
 
-  /** Desktop's popover only — the BottomSheet handles its own dismissal on mobile. */
+  /**
+   * Closes the panel on a click outside the whole control. Attached to the wrapper around the Filters button and the panel (not
+   * the panel alone): otherwise a click on the button counts as "outside", closes the panel, and then the button's own toggle
+   * opens it again, so the button could never close it. The BottomSheet handles its own dismissal on a phone.
+   */
   function closeOnClickOutside(node: HTMLElement, close: () => void) {
     function handleClick(event: MouseEvent) {
       if (!node.contains(event.target as Node)) close();
@@ -53,7 +57,7 @@
     <Icon name="search" size={14} />
     <input type="text" placeholder={$t('filters.searchPlaceholder')} aria-label={$t('filters.searchPlaceholder')} bind:value={$issueFiltersStore.query} />
   </div>
-  <div class="filter-control">
+  <div class="filter-control" use:closeOnClickOutside={() => (showFilterPanel = false)}>
     <button type="button" class="filter-btn" class:active={$activeFilterCount > 0} on:click={() => (showFilterPanel = !showFilterPanel)}>
       <Icon name="lines" size={13} />
       {$t('filters.button')}
@@ -65,7 +69,7 @@
         {@render filterSections()}
       </BottomSheet>
     {:else if showFilterPanel}
-      <div class="filter-popover" use:closeOnClickOutside={() => (showFilterPanel = false)}>
+      <div class="filter-popover">
         {@render filterSections()}
       </div>
     {/if}
@@ -136,46 +140,46 @@
   .search-filter-bar { display: flex; gap: 8px; padding: 12px 20px 0; }
   .search-field {
     flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 32px;
-    box-sizing: border-box; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0 10px;
+    box-sizing: border-box; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 0 10px;
     color: var(--text-3);
   }
   .search-field:focus-within { border-color: var(--accent); }
   .search-field input {
-    flex: 1; min-width: 0; height: 100%; font: inherit; font-size: 12.5px; color: var(--text); background: none;
+    flex: 1; min-width: 0; height: 100%; font: inherit; font-size: var(--fs-sm); color: var(--text); background: none;
     border: none; outline: none; padding: 0;
   }
   .search-field input::placeholder { color: var(--text-3); }
   .filter-control { position: relative; }
   .filter-btn {
-    display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; box-sizing: border-box;
-    color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; box-sizing: border-box;
+    color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md);
     padding: 0 12px; height: 32px; white-space: nowrap;
   }
   .filter-btn:hover, .filter-btn.active { color: var(--text); border-color: var(--border-strong); }
   .filter-count {
     display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px;
-    padding: 0 4px; border-radius: 99px; font-size: 10px; font-weight: 700; color: var(--accent-on); background: var(--accent);
+    padding: 0 4px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; color: var(--accent-on); background: var(--accent);
   }
   .filter-popover {
     position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 220px; max-width: 260px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-lg);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-lg);
     padding: 10px; max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
   }
   .filter-section { display: flex; flex-direction: column; gap: 2px; }
-  .filter-section-label { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 3px; }
-  .filter-option { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); padding: 5px 6px; border-radius: 5px; cursor: pointer; }
+  .filter-section-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 3px; }
+  .filter-option { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text); padding: 5px 6px; border-radius: var(--r-sm); cursor: pointer; }
   .filter-option:hover { background: var(--surface-2); }
-  .ldot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; }
-  .clear-link { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--accent-strong); padding: 4px 6px; }
+  .ldot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
+  .clear-link { align-self: flex-start; font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); padding: 4px 6px; }
 
   @media (max-width: 767px) {
     .search-filter-bar { padding: 10px 12px 0; gap: 6px; }
     .search-field { max-width: none; height: 40px; }
-    .search-field input { font-size: 16px; }
+    .search-field input { font-size: var(--fs-lg); }
     .filter-btn { padding: 0 12px; height: 40px; }
-    .filter-option { padding: 11px 8px; font-size: 14px; }
+    .filter-option { padding: 11px 8px; font-size: var(--fs-lg); }
     .filter-option input[type="checkbox"] { width: 18px; height: 18px; }
-    .filter-section-label { font-size: 11px; }
-    .clear-link { font-size: 13px; padding: 8px 6px; }
+    .filter-section-label { font-size: var(--fs-xs); }
+    .clear-link { font-size: var(--fs-md); padding: 8px 6px; }
   }
 </style>

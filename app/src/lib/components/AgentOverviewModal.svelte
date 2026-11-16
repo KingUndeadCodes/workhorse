@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { fade, fly } from 'svelte/transition';
+  import { dur } from '../motion';
   import Icon from './Icon.svelte';
   import Avatar from './Avatar.svelte';
   import { agentRuns, currentView, fieldDefinitions, settingsJumpTab, users, workflow } from '../stores/workspace';
@@ -20,8 +22,8 @@
   }
 </script>
 
-<div class="backdrop" role="button" tabindex="0" on:click={onClose} on:keydown={(e) => e.key === 'Escape' && onClose()}>
-  <div class="modal" on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-modal="true" aria-label={agent.name} tabindex="-1">
+<div class="backdrop" transition:fade|global={{ duration: dur(150) }} role="button" tabindex="0" on:click={onClose} on:keydown={(e) => e.key === 'Escape' && onClose()}>
+  <div class="modal" transition:fly|global={{ y: 12, duration: dur(180) }} on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-modal="true" aria-label={agent.name} tabindex="-1">
     <div class="modal-head">
       <span class="avatar-ring"><Avatar userId={agent.userId} name={agent.name} kind="agent" size={36} /></span>
       <div class="head-info">
@@ -90,58 +92,53 @@
 </div>
 
 <style>
-  .backdrop { position: fixed; inset: 0; background: rgba(10, 12, 18, 0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
-  .modal { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 20px; }
+  .backdrop { position: fixed; inset: 0; background: var(--backdrop); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .modal { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); padding: 20px; }
 
   .modal-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
   .avatar-ring { display: flex; padding: 3px; border-radius: 50%; background: var(--agent-accent-soft); flex: 0 0 auto; }
   .head-info { flex: 1; min-width: 0; }
-  .agent-name { display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--text); }
-  .agent-description { font-size: 12.5px; color: var(--text-3); margin: 4px 0 0; line-height: 1.5; }
+  .agent-name { display: flex; align-items: center; font-size: var(--fs-lg); font-weight: 700; color: var(--text); }
+  .agent-description { font-size: var(--fs-sm); color: var(--text-3); margin: 4px 0 0; line-height: 1.5; }
   .ai-badge {
-    display: inline-flex; align-items: center; font-size: 9px; font-weight: 700; letter-spacing: .03em;
-    color: var(--agent-accent); background: var(--agent-accent-soft); border-radius: 4px; padding: 1px 5px; margin-left: 6px;
+    display: inline-flex; align-items: center; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em;
+    color: var(--agent-accent); background: var(--agent-accent-soft); border-radius: var(--r-sm); padding: 1px 5px; margin-left: 6px;
   }
   .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); margin-left: 8px; flex: 0 0 auto; }
   .status-dot.enabled { background: var(--success); }
-  .icon-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 7px; color: var(--text-2); flex: 0 0 auto; }
-  .icon-btn:hover { background: var(--surface-2); }
 
-  .subsection-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 16px 0 8px; }
+  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 16px 0 8px; }
   .subsection-label:first-of-type { margin-top: 0; }
   .usage-label { display: flex; align-items: center; justify-content: space-between; }
-  .total-tokens { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: none; letter-spacing: normal; }
+  .total-tokens { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); text-transform: none; letter-spacing: normal; }
 
   .capability-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-bottom: 12px; }
   .capability { display: flex; flex-direction: column; gap: 2px; }
-  .capability-label { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
-  .capability-value { font-size: 12.5px; color: var(--text); }
+  .capability-label { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+  .capability-value { font-size: var(--fs-sm); color: var(--text); }
 
   .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
-  .tag-chip { font-size: 11px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; }
+  .tag-chip { font-size: var(--fs-xs); color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 9px; }
 
-  .no-activity { font-size: 12px; color: var(--text-3); font-style: italic; margin: 0; }
+  .no-activity { font-size: var(--fs-sm); color: var(--text-3); font-style: italic; margin: 0; }
   .run-list { display: flex; flex-direction: column; gap: 4px; }
-  .run-row { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 5px 0; }
-  .run-status { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-radius: 5px; padding: 2px 7px; flex: 0 0 auto; }
+  .run-row { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); padding: 5px 0; }
+  .run-status { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-radius: var(--r-sm); padding: 2px 7px; flex: 0 0 auto; }
   .run-status.status-applied { color: var(--success); background: var(--success-soft); }
   .run-status.status-rejected { color: var(--text-3); background: var(--surface); }
   .run-status.status-failed { color: var(--critical); background: var(--critical-soft); }
   .run-status.status-pending, .run-status.status-awaitingApproval { color: var(--warning); background: var(--warning-soft); }
   .run-summary { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .run-tokens { font-size: 11px; color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
-  .run-time { font-size: 11px; color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
+  .run-tokens { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
+  .run-time { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
 
   .actions { display: flex; justify-content: flex-end; margin-top: 18px; }
-  .btn { font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 7px; }
-  .btn.ghost { color: var(--text-2); background: var(--surface-2); }
 
   @media (max-width: 640px) {
     .backdrop { align-items: flex-end; }
-    .modal { width: 100%; max-height: calc(100vh - 60px); border-radius: 16px 16px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
-    .agent-name { font-size: 15px; }
+    .modal { width: 100%; max-height: calc(100vh - 60px); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+    .agent-name { font-size: var(--fs-lg); }
     .capability-grid { grid-template-columns: 1fr; }
     .run-row { flex-wrap: wrap; }
-    .btn { padding: 11px 16px; font-size: 13.5px; }
   }
 </style>

@@ -69,34 +69,19 @@
 </div>
 
 <style>
-  /* This is an unauthenticated screen and must not depend on anything the authenticated app can
-     mutate — not the shared --bg/--text/etc tokens (which an in-app theme pick can override via
-     [data-theme]), not the shared i18n locale store. Every color here is local to this
-     component, driven purely by prefers-color-scheme; every string above is a literal, always
-     in English. See LandingPage.svelte/PolicyPage.svelte for the same treatment. */
+  /* The sign-in screen uses the app's own tokens, so it matches whatever theme the person chose (or their system's) and
+     the same primary color as the rest of the product. The --lp-* names below are just short local aliases. Every string
+     above is a literal, always in English: this screen doesn't depend on the i18n store. */
   .auth-screen {
-    --lp-bg: #F5F5F5;
-    --lp-surface: #FFFFFF;
-    --lp-surface-2: #FAFAFA;
-    --lp-border: #DDDDDD;
-    --lp-text: #1F1F1F;
-    --lp-text-2: #5A5A5A;
-    --lp-accent: #46484D;
-    --lp-accent-on: #FFFFFF;
-    --lp-critical: #D6455A;
-  }
-  @media (prefers-color-scheme: dark) {
-    .auth-screen {
-      --lp-bg: #161616;
-      --lp-surface: #1E1E1E;
-      --lp-surface-2: #232323;
-      --lp-border: #333333;
-      --lp-text: #EDEDED;
-      --lp-text-2: #B0B0B0;
-      --lp-accent: #9AA0A6;
-      --lp-accent-on: #101114;
-      --lp-critical: #E8677C;
-    }
+    --lp-bg: var(--bg);
+    --lp-surface: var(--surface);
+    --lp-surface-2: var(--surface-2);
+    --lp-border: var(--border);
+    --lp-text: var(--text);
+    --lp-text-2: var(--text-2);
+    --lp-accent: var(--primary);
+    --lp-accent-on: var(--primary-on);
+    --lp-critical: var(--critical);
   }
   .auth-screen {
     height: 100vh;
@@ -126,13 +111,13 @@
     display: flex;
     flex-direction: column;
     gap: 7px;
-    font-size: 14px;
+    font-size: var(--fs-lg);
     color: var(--lp-text-2);
   }
   input {
-    font-size: 15px;
+    font-size: var(--fs-lg);
     padding: 12px 14px;
-    border-radius: 9px;
+    border-radius: var(--r-md);
     border: 1px solid var(--lp-border);
     background: var(--lp-surface-2);
     color: var(--lp-text);
@@ -144,18 +129,18 @@
     outline-offset: 1px;
   }
   .error {
-    font-size: 13.5px;
+    font-size: var(--fs-md);
     color: var(--lp-critical);
     margin: 0;
   }
   button.primary {
     margin-top: 6px;
     padding: 13px 0;
-    border-radius: 9px;
+    border-radius: var(--r-md);
     border: none;
     background: var(--lp-accent);
     color: var(--lp-accent-on);
-    font-size: 15px;
+    font-size: var(--fs-lg);
     font-weight: 600;
     cursor: pointer;
   }
@@ -167,7 +152,7 @@
     background: none;
     border: none;
     color: var(--lp-text-2);
-    font-size: 14px;
+    font-size: var(--fs-lg);
     cursor: pointer;
     padding: 0;
   }
@@ -181,10 +166,10 @@
 
   @media (max-width: 480px) {
     .auth-card { padding: 24px 20px; gap: 16px; }
-    h1 { font-size: 18px; }
-    label { font-size: 13px; }
+    h1 { font-size: var(--fs-xl); }
+    label { font-size: var(--fs-md); }
     input { padding: 11px 12px; }
-    button.primary { padding: 12px 0; font-size: 14px; }
-    button.link { padding: 12px 0; font-size: 14px; }
+    button.primary { padding: 12px 0; font-size: var(--fs-lg); }
+    button.link { padding: 12px 0; font-size: var(--fs-lg); }
   }
 </style>

@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { fade, fly } from 'svelte/transition';
+  import { dur } from '../motion';
   import { tick } from 'svelte';
   import Avatar from './Avatar.svelte';
   import Icon from './Icon.svelte';
+  import Chip from './ui/Chip.svelte';
   import type { NotificationWithContext } from '../api';
   import {
     hasMoreNotifications,
@@ -164,7 +167,7 @@
     {#if $unreadCount > 0}<span class="badge">{$unreadCount > 99 ? '99+' : $unreadCount}</span>{/if}
   </button>
   {#if open}
-    <div class="panel" bind:this={panelEl} tabindex="-1" role="menu" aria-label={$t('notifications.bellTitle')} on:keydown={handlePanelKeydown}>
+    <div class="panel" transition:fly={{ y: 6, duration: dur(150) }} bind:this={panelEl} tabindex="-1" role="menu" aria-label={$t('notifications.bellTitle')} on:keydown={handlePanelKeydown}>
       <div class="panel-head">
         <div class="head-title">
           <span class="panel-title">{$t('notifications.bellTitle')}</span>
@@ -187,6 +190,7 @@
             <div class="section-label">{$t(`notifications.groups.${section.bucket}`)}</div>
             {#each section.rows as { n, index } (n.id)}
               {@const actor = n.actorId ? usersById.get(n.actorId) : undefined}
+              <!-- svelte-ignore a11y_click_events_have_key_events: Enter on the focused row is handled by the panel's roving-focus keydown handler (handlePanelKeydown), not per row. -->
               <div
                 id="notif-row-{index}"
                 class="notif-row"
@@ -214,7 +218,7 @@
                   </div>
                   {#if n.statusName}
                     <div class="status-line">
-                      {#if n.fromStatusName}<span class="chip">{n.fromStatusName}</span><span class="status-arrow"><Icon name="chevron" size={10} /></span>{/if}<span class="chip to">{n.statusName}</span>
+                      {#if n.fromStatusName}<Chip>{n.fromStatusName}</Chip><span class="status-arrow"><Icon name="chevron" size={10} /></span>{/if}<Chip tone="info">{n.statusName}</Chip>
                     </div>
                   {/if}
                   {#if n.commentPreview}<blockquote class="notif-quote">{n.commentPreview}</blockquote>{/if}
@@ -246,19 +250,19 @@
      the group rather than the last member of it. */
   .bell-btn {
     position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
-    border-radius: 7px; color: var(--text-2);
+    border-radius: var(--r-md); color: var(--text-2);
   }
   .bell-btn:hover { background: var(--surface-sunken); color: var(--text); }
   .badge {
     position: absolute; top: 3px; right: 3px; min-width: 15px; height: 15px; padding: 0 3px;
     display: flex; align-items: center; justify-content: center;
     font-size: 9.5px; font-weight: 700; line-height: 1; color: #fff;
-    background: var(--critical, #dc2626); border-radius: 99px; border: 1.5px solid var(--surface);
+    background: var(--critical, #dc2626); border-radius: var(--r-pill); border: 1.5px solid var(--surface);
   }
 
   .panel {
     position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: 400px; max-width: 92vw;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
     box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden;
   }
   /* Focused programmatically the instant the panel opens (see `toggle`'s doc comment) purely
@@ -268,17 +272,17 @@
 
   .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
   .head-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .panel-title { font-size: 14px; font-weight: 700; color: var(--text); }
-  .count-pill { font-size: 11px; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
-  .mark-all-btn { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-2); padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+  .panel-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text); }
+  .count-pill { font-size: var(--fs-xs); font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); padding: 2px 8px; border-radius: var(--r-pill); white-space: nowrap; }
+  .mark-all-btn { display: flex; align-items: center; gap: 5px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); padding: 5px 8px; border-radius: var(--r-md); white-space: nowrap; }
   .mark-all-btn:hover { background: var(--surface-sunken); color: var(--text); }
 
   .panel-list { max-height: min(520px, 72vh); overflow-y: auto; display: flex; flex-direction: column; }
-  .panel-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 16px; text-align: center; font-size: 12.5px; color: var(--text-3); }
+  .panel-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 16px; text-align: center; font-size: var(--fs-sm); color: var(--text-3); }
   .empty-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-sunken); color: var(--text-3); }
   .section-label {
     position: sticky; top: 0; z-index: 1; padding: 8px 16px 6px; background: var(--surface-2);
-    font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
+    font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
     border-bottom: 1px solid var(--border);
   }
 
@@ -289,9 +293,7 @@
   .section-label + .notif-row { border-top: none; }
   .notif-row:hover { background: var(--surface-sunken); }
   .notif-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--surface-sunken); }
-  /* Unread reads at a glance from across the panel: a tinted row with an accent bar down its edge, as well as the dot. */
-  .notif-row.unread { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
-  .notif-row.unread:hover, .notif-row.unread:focus-visible { filter: brightness(0.97); }
+  /* Unread is the dot plus the brighter text below; no tint or edge stripe on top of that. */
 
   .notif-avatar { position: relative; flex: 0 0 34px; width: 34px; height: 34px; }
   .actor-fallback { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--surface-sunken); color: var(--text-3); }
@@ -309,31 +311,29 @@
   .kind-mentioned { color: var(--warning); }
 
   .notif-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .notif-line { font-size: 13px; line-height: 1.4; color: var(--text-2); }
+  .notif-line { font-size: var(--fs-md); line-height: 1.4; color: var(--text-2); }
   .notif-actor { font-weight: 600; color: var(--text-2); }
   .notif-row.unread .notif-actor { color: var(--text); }
   .notif-row.unread .notif-line { color: var(--text); }
-  .notif-issue { display: flex; align-items: baseline; gap: 7px; min-width: 0; font-size: 12px; }
-  .issue-key { flex: 0 0 auto; font-size: 11px; font-weight: 500; color: var(--text-3); }
+  .notif-issue { display: flex; align-items: baseline; gap: 7px; min-width: 0; font-size: var(--fs-sm); }
+  .issue-key { flex: 0 0 auto; font-size: var(--fs-xs); font-weight: 500; color: var(--text-3); }
   .issue-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 500; }
   .issue-deleted { color: var(--text-3); font-style: italic; }
 
   .status-line { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
-  .chip { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 99px; color: var(--text-2); background: var(--surface-sunken); border: 1px solid var(--border); }
-  .chip.to { color: var(--info); background: var(--info-soft); border-color: transparent; }
   .status-arrow { display: flex; color: var(--text-3); }
   .status-arrow :global(svg) { transform: rotate(-90deg); }
 
   /* The comment itself, set off as a quotation, two lines at most. */
   .notif-quote {
     margin: 3px 0 0; padding: 2px 0 2px 9px; border-left: 2px solid var(--border-strong);
-    font-size: 12px; line-height: 1.45; color: var(--text-2);
+    font-size: var(--fs-sm); line-height: 1.45; color: var(--text-2);
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
     overflow-wrap: anywhere;
   }
-  .notif-time { margin-top: 2px; font-size: 11px; color: var(--text-3); }
+  .notif-time { margin-top: 2px; font-size: var(--fs-xs); color: var(--text-3); }
   .unread-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 6px; }
-  .load-more-btn { font-size: 12px; font-weight: 600; color: var(--accent-strong); padding: 12px; text-align: center; border-top: 1px solid var(--border); }
+  .load-more-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); padding: 12px; text-align: center; border-top: 1px solid var(--border); }
   .load-more-btn:hover { background: var(--surface-sunken); }
 
   @media (max-width: 768px) {

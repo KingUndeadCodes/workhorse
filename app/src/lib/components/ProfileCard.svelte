@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { fade, fly } from 'svelte/transition';
+  import { dur } from '../motion';
   import { onMount, tick } from 'svelte';
   import Avatar from './Avatar.svelte';
   import Icon from './Icon.svelte';
@@ -121,9 +123,10 @@
 <svelte:window on:resize={place} />
 
 {#if $profileCard && person}
-  {#if $isMobile}<div class="backdrop" aria-hidden="true"></div>{/if}
+  {#if $isMobile}<div class="backdrop" aria-hidden="true" transition:fade|global={{ duration: dur(150) }}></div>{/if}
   <div
     class="card"
+    transition:fly|global={{ y: $isMobile ? 40 : 6, duration: dur(160) }}
     class:sheet={$isMobile}
     bind:this={cardEl}
     role="dialog"
@@ -165,28 +168,28 @@
 <style>
   .card {
     position: fixed; z-index: 60; box-sizing: border-box; padding: 16px;
-    background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg);
+    background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
   }
   .card:focus { outline: none; }
   .head { display: flex; align-items: center; gap: 12px; }
   .who { min-width: 0; }
-  .name { font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .name { font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
   .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
-  .badge { font-size: 10.5px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-2); background: var(--surface-sunken); border-radius: 99px; padding: 2px 8px; }
+  .badge { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-2); background: var(--surface-sunken); border-radius: var(--r-pill); padding: 2px 8px; }
   .badge.agent { color: var(--agent-accent); background: var(--agent-accent-soft); }
-  .about { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
-  .facts { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; }
+  .about { margin: 12px 0 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-2); }
+  .facts { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 9px; font-size: var(--fs-sm); }
   .facts > div { display: flex; justify-content: space-between; gap: 14px; }
   dt { color: var(--text-3); flex: 0 0 auto; }
   dd { margin: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; color: var(--text); }
   dd a { color: var(--accent-strong); text-decoration: none; }
   dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .mono { font-family: Mono, ui-monospace, monospace; font-size: 12px; }
+  .mono { font-family: Mono, ui-monospace, monospace; font-size: var(--fs-sm); }
 
-  .backdrop { position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .45); }
+  .backdrop { position: fixed; inset: 0; z-index: 59; background: var(--backdrop); }
   /* After the base rules on purpose: same specificity, so source order decides. */
   .card.sheet {
-    top: auto; left: 0; right: 0; bottom: 0; width: auto; border-radius: 16px 16px 0 0; border-bottom: none;
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: none;
     padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); max-height: 80vh; overflow-y: auto;
   }
   .close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--text-2); border-radius: 50%; }

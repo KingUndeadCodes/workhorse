@@ -254,7 +254,7 @@
         {:else if myConnection?.accountLogin}
           <p class="field-hint">{$t('projectSettings.linkingAsHint', { login: myConnection.accountLogin })}</p>
         {/if}
-        <button type="submit" disabled={linkingRepo || needsConnection || (usePicker && !selectedRepo)}>{linkingRepo ? $t('projectSettings.linkingRepoButton') : $t('projectSettings.linkRepoButton')}</button>
+        <button type="submit" class="btn primary" disabled={linkingRepo || needsConnection || (usePicker && !selectedRepo)}>{linkingRepo ? $t('projectSettings.linkingRepoButton') : $t('projectSettings.linkRepoButton')}</button>
       </form>
       {#if linkRepoError}<p class="error">{linkRepoError}</p>{/if}
     {/if}
@@ -263,48 +263,45 @@
 
 <style>
   @media (max-width: 768px) {
-    .row { padding: 11px 12px; font-size: 13.5px; }
+    .row { padding: 11px 12px; font-size: var(--fs-md); }
     .icon-btn { padding: 8px; }
     .field-row { flex-wrap: wrap; gap: 8px 12px; }
     .field-row input[type='text'] { padding: 9px 11px; max-width: none; }
     .add-form { flex-wrap: wrap; }
     .add-form input, .add-form select { padding: 9px 11px; }
-    .add-form button { padding: 10px 14px; }
     .feature-list { grid-template-columns: 1fr; }
-    .toggle { font-size: 13.5px; }
+    .toggle { font-size: var(--fs-md); }
     .toggle input[type="checkbox"] { width: 18px; height: 18px; }
   }
-  .section-hint { font-size: 12px; line-height: 1.5; color: var(--text-3); margin: 0 0 12px; max-width: 520px; }
-  .field-hint { font-size: 11px; line-height: 1.4; color: var(--text-3); margin: -4px 0 0; }
-  .subsection-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
+  .section-hint { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-3); margin: 0 0 12px; max-width: 520px; }
+  .field-hint { font-size: var(--fs-xs); line-height: 1.4; color: var(--text-3); margin: -4px 0 0; }
+  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
   .feature-list { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 8px 20px; margin-bottom: 18px; }
-  .toggle { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text); white-space: nowrap; }
+  .toggle { display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--text); white-space: nowrap; }
   .field-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .field-label { flex: 0 0 60px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .field-label { flex: 0 0 60px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
   .field-row input[type='text'] {
-    font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 7px; padding: 6px 10px; max-width: 320px; width: 100%;
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 6px 10px; max-width: 320px; width: 100%;
   }
-  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-sm); }
   .row-name { color: var(--text); font-weight: 500; }
-  .row-tag { color: var(--text-3); font-size: 11.5px; flex: 1; }
-  .icon-btn { color: var(--text-3); padding: 4px; border-radius: 6px; margin-left: auto; }
+  .row-tag { color: var(--text-3); font-size: var(--fs-xs); flex: 1; }
+  .icon-btn { color: var(--text-3); padding: 4px; border-radius: var(--r-md); margin-left: auto; }
   .icon-btn:hover { background: var(--surface); color: var(--critical); }
-  .text-btn { font-size: 12px; font-weight: 600; color: var(--accent-strong); }
+  .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); }
   .text-btn.danger { color: var(--critical); }
-  .error { color: var(--critical); font-size: 12px; margin: 0 0 8px; }
+  .error { color: var(--critical); font-size: var(--fs-sm); margin: 0 0 8px; }
   .add-form { display: flex; gap: 8px; }
   .add-form.column { flex-direction: column; align-items: stretch; max-width: 360px; }
-  .add-form input, .add-form select { font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; flex: 1; }
-  .add-form button { font-size: 12px; font-weight: 600; color: var(--accent-on); background: var(--accent); padding: 7px 12px; border-radius: 7px; white-space: nowrap; }
-  .add-form button:disabled { opacity: .5; cursor: default; }
+  .add-form input, .add-form select { font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 7px 9px; flex: 1; }
   .field-row.top { align-items: flex-start; }
   .field-row.top .field-label { padding-top: 5px; }
   .swatch-groups { display: flex; flex-direction: column; gap: 12px; }
   .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; }
   .swatch {
     width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    color: #fff; transition: transform .1s ease;
+    color: #fff; transition: transform var(--dur-1) ease;
   }
   .swatch:hover { transform: scale(1.12); }
   .swatch :global(svg) { opacity: 0; }

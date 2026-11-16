@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LoadingShell from './lib/components/LoadingShell.svelte';
   import Login from './lib/components/Login.svelte';
   import LandingPage from './lib/components/LandingPage.svelte';
   import PrivacyPolicy from './lib/components/PrivacyPolicy.svelte';
@@ -90,18 +91,10 @@
     </div>
   </div>
 {:else if !$loaded}
-  <div class="status-screen">
-    <div class="status-card">
-      <div class="status-title">{$t('app.loadingWorkspace')}</div>
-    </div>
-  </div>
+  <LoadingShell />
 {:else}
   {#await shellLoad}
-    <div class="status-screen">
-      <div class="status-card">
-        <div class="status-title">{$t('app.loadingWorkspace')}</div>
-      </div>
-    </div>
+    <LoadingShell />
   {:then shell}
     {#if shell}<svelte:component this={shell.default} />{/if}
   {:catch}

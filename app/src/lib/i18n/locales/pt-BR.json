@@ -45,7 +45,8 @@
     "statsTitle": "Estatísticas",
     "workspaceSettingsTitle": "Configurações",
     "accountSettings": "Perfil",
-    "logOut": "Sair"
+    "logOut": "Sair",
+    "switchProject": "Trocar de projeto"
   },
   "sidebar": {
     "myIssuesLabel": "Minhas tarefas",
@@ -79,6 +80,16 @@
       "dropped": "{title} movida para {column}.",
       "cancelled": "Movimentação cancelada.",
       "hint": "As setas movem o foco, Espaço pega ou solta um cartão e Enter o abre."
+    },
+    "emptyProject": {
+      "title": "{name} ainda não tem tarefas",
+      "body": "Crie a primeira tarefa para começar a planejar e acompanhar o trabalho neste projeto.",
+      "cta": "Criar a primeira tarefa"
+    },
+    "noMatches": {
+      "title": "Nenhuma tarefa corresponde à sua busca",
+      "body": "Tente outra busca, ou limpe a busca e os filtros para ver tudo novamente.",
+      "cta": "Limpar busca e filtros"
     }
   },
   "filters": {
@@ -146,7 +157,8 @@
     "actorAutomationRule": "Uma regra de automação",
     "actorSystem": "O sistema",
     "commentPlaceholder": "Adicione um comentário… (markdown compatível)",
-    "commentSubmitLabel": "Comentar"
+    "commentSubmitLabel": "Comentar",
+    "panelLabel": "Detalhes da tarefa"
   },
   "settings": {
     "tabs": {
@@ -156,9 +168,8 @@
       "workflow": "Fluxo de trabalho",
       "automations": "Automações",
       "agents": "Agentes",
-      "git": "Git",
+      "git": "Conexões",
       "webhooks": "Webhooks",
-      "accessibility": "Acessibilidade",
       "features": "Recursos",
       "members": "Membros",
       "profile": "Perfil"
@@ -171,7 +182,7 @@
       "themeSystem": "Seguir o navegador",
       "languageLabel": "Idioma",
       "languageHint": "Escolha o idioma em que o Workhorse é exibido.",
-      "nonEnglishDisclaimer": "Isso traduz apenas a interface do próprio aplicativo — mantenha títulos de tarefas, descrições, comentários, etiquetas e outros conteúdos em inglês para que toda a equipe possa lê-los."
+      "nonEnglishDisclaimer": "Isso traduz apenas a interface do próprio aplicativo, mantenha títulos de tarefas, descrições, comentários, etiquetas e outros conteúdos em inglês para que toda a equipe possa lê-los."
     },
     "labelNamePlaceholder": "Nome da etiqueta",
     "addLabelButton": "Adicionar etiqueta",
@@ -183,10 +194,10 @@
     "categoryNamePlaceholder": "Nome da categoria (ex.: Resolvendo divergências)",
     "addCategoryButton": "Adicionar categoria",
     "workflowLabel": "Fluxo de trabalho",
-    "workflowDesktopOnly": "O diagrama do fluxo de trabalho é uma tela de edição de arrastar e soltar feita para o mouse — abra as Configurações em um navegador de computador para editar status e transições.",
+    "workflowDesktopOnly": "O diagrama do fluxo de trabalho é uma tela de edição de arrastar e soltar feita para o mouse, abra as Configurações em um navegador de computador para editar status e transições.",
     "ruleNamePlaceholder": "Nome da regra",
     "triggerLabel": "Gatilho",
-    "conditionsLabel": "Condições (opcional — executa sempre se não houver nenhuma)",
+    "conditionsLabel": "Condições (opcional: executa sempre se não houver nenhuma)",
     "ruleConditionsPrefix": "se",
     "conditionJoiner": "e",
     "valuePlaceholder": "valor",
@@ -224,10 +235,28 @@
       "personal": "Pessoal",
       "project": "Projeto · {name}",
       "workspace": "Espaço de trabalho"
-    }
+    },
+    "descriptions": {
+      "Profile": "Seu nome, foto e senha.",
+      "Appearance": "Tema, idioma e navegação por teclado.",
+      "Project": "Nome, chave e configurações deste projeto.",
+      "ProjectGit": "Vincule este projeto a um repositório git.",
+      "Members": "Quem pode acessar este espaço de trabalho e o que pode fazer.",
+      "Labels": "Etiquetas que você pode colocar em qualquer tarefa.",
+      "Fields": "Campos extras que aparecem nas tarefas.",
+      "Workflow": "Os status pelos quais uma tarefa passa e as mudanças permitidas.",
+      "Automations": "Regras que agem nas tarefas quando algo acontece.",
+      "Agents": "Agentes de IA que podem trabalhar nas tarefas.",
+      "Git": "Conecte o GitHub para que as tarefas possam criar branches.",
+      "Webhooks": "Envie uma requisição HTTP a outro serviço quando eventos ocorrerem.",
+      "Features": "Ative ou desative partes do Workhorse para todos."
+    },
+    "emptyLabels": "Ainda não há etiquetas. Adicione uma abaixo.",
+    "emptyFields": "Ainda não há campos personalizados. Adicione um abaixo.",
+    "emptyWebhooks": "Ainda não há webhooks. Adicione uma URL de destino abaixo."
   },
   "gitConnections": {
-    "hint": "Os agentes fazem commits por procuração, usando a conta do GitHub da pessoa em nome de quem agem — por isso conecte a sua uma vez aqui. Ela não está vinculada a nenhum projeto.",
+    "hint": "Os agentes fazem commits por procuração, usando a conta do GitHub da pessoa em nome de quem agem, por isso conecte a sua uma vez aqui. Ela não está vinculada a nenhum projeto.",
     "connectedAs": "Conectado como {login}",
     "connected": "Conectado",
     "disconnect": "Desconectar",
@@ -235,7 +264,7 @@
     "connectGithub": "Conectar ao GitHub",
     "usePatInstead": "Usar um token de acesso pessoal",
     "tokenPlaceholder": "Token de acesso pessoal",
-    "tokenHint": "Um token de acesso pessoal do GitHub com escopo repo — armazenado criptografado e nunca exibido novamente.",
+    "tokenHint": "Um token de acesso pessoal do GitHub com escopo repo, armazenado criptografado e nunca exibido novamente.",
     "connecting": "Conectando…",
     "connectToken": "Conectar com token",
     "useOauthInstead": "Conectar com o GitHub",
@@ -247,15 +276,15 @@
       "project": "Projeto",
       "components": "Componentes",
       "versions": "Versões",
-      "git": "Git"
+      "git": "Repositório"
     },
     "nameLabel": "Nome",
     "keyLabel": "Chave",
-    "keyHint": "A chave é permanente — ela faz parte da chave de cada tarefa (ex.: \"{key}-142\").",
+    "keyHint": "A chave é permanente, ela faz parte da chave de cada tarefa (ex.: \"{key}-142\").",
     "colorLabel": "Cor",
     "colorSwatchLabel": "Definir a cor como {color}",
     "featuresLabel": "Recursos",
-    "featuresHint": "Desative os processos de que este projeto não precisa — nada é excluído e, ao reativar, tudo volta como estava.",
+    "featuresHint": "Desative os processos de que este projeto não precisa, nada é excluído e, ao reativar, tudo volta como estava.",
     "features": {
       "reporters": "Relatores",
       "storyPoints": "Pontos de história",
@@ -277,13 +306,13 @@
     "releaseButton": "Lançar",
     "gitHint": "Vincule este projeto a um repositório git para criar um branch de verdade para qualquer tarefa, direto do painel dela.",
     "unlinkRepoLabel": "Desvincular repositório",
-    "noGitProviderHint": "Nenhum provedor git está configurado neste servidor, então ainda não há nada para vincular — veja server/src/services/GitProvider.ts.",
+    "noGitProviderHint": "Nenhum provedor git está configurado neste servidor, então ainda não há nada para vincular, veja server/src/services/GitProvider.ts.",
     "ownerPlaceholder": "Proprietário",
     "repoPlaceholder": "Repositório",
     "defaultBranchPlaceholder": "Branch padrão (main)",
-    "connectAccountHint": "Você ainda não conectou uma conta do GitHub. As conexões pertencem a você, não a este projeto — configure a sua uma vez em Configurações → Git.",
+    "connectAccountHint": "Você ainda não conectou uma conta do GitHub. As conexões pertencem a você, não a este projeto, configure a sua uma vez em Configurações → Conexões.",
     "connectAccountButton": "Abrir configurações do Git",
-    "linkingAsHint": "O acesso é verificado com a sua conta do GitHub ({login}). As conexões são por conta — gerencie a sua em Configurações → Git.",
+    "linkingAsHint": "O acesso é verificado com a sua conta do GitHub ({login}). As conexões são por conta, gerencie a sua em Configurações → Conexões.",
     "repoSearchPlaceholder": "Pesquisar seus repositórios",
     "repoSelectPlaceholder": "Escolha um repositório",
     "reposLoading": "Carregando seus repositórios…",
@@ -320,7 +349,7 @@
     },
     "removeConfirm": "Remover {name} deste espaço de trabalho? A pessoa perderá o acesso imediatamente.",
     "invitesLabel": "Convites pendentes",
-    "invitesHint": "Pré-aprove um e-mail para que a pessoa entre com um papel específico ao se cadastrar. Nenhum e-mail é enviado — compartilhe você mesmo o link de cadastro.",
+    "invitesHint": "Pré-aprove um e-mail para que a pessoa entre com um papel específico ao se cadastrar. Nenhum e-mail é enviado, compartilhe você mesmo o link de cadastro.",
     "revokeLabel": "Revogar convite de {email}",
     "inviteEmailPlaceholder": "Endereço de e-mail",
     "inviteButton": "Convidar",
@@ -434,7 +463,7 @@
     "startSprintButton": "Iniciar sprint",
     "completeSprintButton": "Concluir sprint",
     "noIssuesInSprint": "Ainda não há tarefas nesta sprint.",
-    "nothingUnscheduled": "Nada sem planejamento — tudo está em uma sprint.",
+    "nothingUnscheduled": "Nada sem planejamento, tudo está em uma sprint.",
     "newSprintPlaceholder": "Nome da nova sprint…",
     "createSprintButton": "Criar sprint",
     "backlogLabel": "Backlog",
@@ -457,7 +486,7 @@
   },
   "agentForm": {
     "namePlaceholder": "Nome do agente",
-    "instructionsPlaceholder": "Instruções — o que este agente deve fazer com uma tarefa?",
+    "instructionsPlaceholder": "Instruções: o que este agente deve fazer com uma tarefa?",
     "runtimeLabel": "Ambiente de execução",
     "modelLabel": "Modelo",
     "contextScopeLabel": "Escopo de contexto",
@@ -512,23 +541,23 @@
     "autoApplyAll": "Aplicar tudo automaticamente",
     "requireApprovalForAll": "Exigir aprovação para tudo",
     "requireApprovalFor": "Exigir aprovação apenas para…",
-    "budgetLabel": "Orçamento (opcional — em branco = ilimitado)",
+    "budgetLabel": "Orçamento (opcional: em branco = ilimitado)",
     "maxRunsPerHour": "Máx. de execuções / hora",
     "maxRunsPerDay": "Máx. de execuções / dia",
     "maxActionsPerRun": "Máx. de ações / execução",
     "maxSpendPerDay": "Gasto máx. / dia",
-    "ignoreSelfEvents": "Ignorar os eventos do próprio agente (recomendado — evita que ele se acione novamente)"
+    "ignoreSelfEvents": "Ignorar os eventos do próprio agente (recomendado, evita que ele se acione novamente)"
   },
   "agentsSettings": {
     "runtimeStatusLabel": "Status do ambiente de execução",
     "refreshRuntimeStatus": "Atualizar",
     "checkingRuntimeStatus": "Verificando…",
     "runtimeHealthy": "Acessível",
-    "runtimeUnreachable": "Inacessível — {detail}",
+    "runtimeUnreachable": "Inacessível: {detail}",
     "awaitingApproval": "Aguardando sua aprovação",
     "agentsLabel": "Agentes",
-    "hint": "Os agentes trabalham nas tarefas em nome de um colega — anexe um a uma tarefa (na seção Agentes de IA dela) e ele poderá comentar, alterar o status, reatribuir ou atualizar campos conforme avança, sempre atribuído à pessoa em nome de quem age. As Instruções dele é que realmente orientam as decisões a cada vez que é acionado.",
-    "noAgentsYet": "Ainda não há agentes — crie um abaixo para começar a automatizar o trabalho nas tarefas.",
+    "hint": "Os agentes trabalham nas tarefas em nome de um colega, anexe um a uma tarefa (na seção Agentes de IA dela) e ele poderá comentar, alterar o status, reatribuir ou atualizar campos conforme avança, sempre atribuído à pessoa em nome de quem age. As Instruções dele é que realmente orientam as decisões a cada vez que é acionado.",
+    "noAgentsYet": "Ainda não há agentes, crie um abaixo para começar a automatizar o trabalho nas tarefas.",
     "approveButton": "Aprovar",
     "rejectButton": "Rejeitar",
     "newAgentSectionLabel": "Novo agente",
@@ -583,7 +612,7 @@
   "workflowDiagram": {
     "newStatusPlaceholder": "Nome do novo status",
     "addStatusButton": "Adicionar status",
-    "dragHint": "Arraste da borda de um status até outro para conectá-los. Selecione um status ou uma transição e pressione Delete/Backspace para removê-lo — os status To Do e Done não podem ser excluídos.",
+    "dragHint": "Arraste da borda de um status até outro para conectá-los. Selecione um status ou uma transição e pressione Delete/Backspace para removê-lo, os status To Do e Done não podem ser excluídos.",
     "editStatusTitle": "Editar status",
     "nameLabel": "Nome",
     "colorLabel": "Cor (hex, opcional)",
@@ -762,6 +791,84 @@
       "clonedBy": "É clonada por",
       "clones": "Clona",
       "relatesTo": "Relaciona-se com"
+    }
+  },
+  "automations": {
+    "newRule": "Nova regra",
+    "startFrom": "Começar de um modelo",
+    "nameLabel": "Nome",
+    "when": "Quando",
+    "if": "Se",
+    "then": "Então",
+    "optional": "(opcional)",
+    "fieldLabel": "Campo",
+    "opLabel": "Comparação",
+    "actionLabel": "Ação",
+    "addCondition": "Adicionar condição",
+    "addAction": "Adicionar ação",
+    "saveRule": "Salvar regra",
+    "emptyTitle": "Ainda não há regras de automação",
+    "emptyBody": "Uma regra espera que algo aconteça em uma tarefa e então age. Comece de um modelo ou crie a sua.",
+    "anyEvent": "algo acontece em uma tarefa",
+    "or": "ou",
+    "enableLabel": "Ativar {name}",
+    "trigger": {
+      "issue": {
+        "created": "uma tarefa é criada",
+        "statusChanged": "o status de uma tarefa muda",
+        "resolved": "uma tarefa é resolvida",
+        "reopened": "uma tarefa é reaberta",
+        "assigneesChanged": "os responsáveis de uma tarefa mudam",
+        "priorityChanged": "a prioridade de uma tarefa muda",
+        "labelsChanged": "as etiquetas de uma tarefa mudam",
+        "dueDateChanged": "o prazo de uma tarefa muda",
+        "updated": "uma tarefa é atualizada"
+      },
+      "comment": {
+        "created": "um comentário é adicionado",
+        "mentioned": "alguém é mencionado em um comentário"
+      }
+    },
+    "field": {
+      "statusId": "status",
+      "priority": "prioridade",
+      "issueTypeId": "tipo",
+      "assigneeIds": "responsável",
+      "labelIds": "etiqueta"
+    },
+    "op": {
+      "eq": "é",
+      "ne": "não é",
+      "in": "é um de",
+      "notIn": "não é nenhum de",
+      "gt": "é maior que",
+      "lt": "é menor que",
+      "contains": "contém",
+      "isEmpty": "está vazio"
+    },
+    "action": {
+      "transitionStatus": "Mover para o status",
+      "assignTo": "Atribuir a",
+      "addComment": "Adicionar um comentário",
+      "setField": "Definir um campo",
+      "readRepoFile": "Ler um arquivo do repositório",
+      "writeRepoFile": "Escrever um arquivo do repositório"
+    },
+    "templates": {
+      "welcome": {
+        "name": "Dar boas-vindas a novas tarefas",
+        "hint": "Comenta em cada nova tarefa.",
+        "body": "Obrigado por relatar. Vamos analisar em breve."
+      },
+      "reopened": {
+        "name": "Nota ao reabrir",
+        "hint": "Comenta quando uma tarefa é reaberta.",
+        "body": "Esta tarefa foi reaberta. Revise os detalhes novamente."
+      },
+      "urgent": {
+        "name": "Escalar tarefas urgentes",
+        "hint": "Atribui a alguém as tarefas de prioridade máxima."
+      }
     }
   }
 }

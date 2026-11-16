@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { fade, fly } from 'svelte/transition';
+  import { dur } from '../motion';
   /**
    * Shared chrome for a mobile bottom sheet — a backdrop plus a panel anchored to the bottom
    * edge with a drag handle, rounded top corners, and safe-area-aware padding. Extracted from
@@ -21,6 +23,7 @@
 {#if open}
   <div
     class="sheet-backdrop"
+    transition:fade={{ duration: dur(150) }}
     role="button"
     tabindex="0"
     on:click={close}
@@ -28,6 +31,7 @@
   >
     <div
       class="sheet"
+      transition:fly|global={{ y: 40, duration: dur(200) }}
       on:click|stopPropagation
       on:keydown|stopPropagation
       role="dialog"
@@ -46,14 +50,14 @@
 <style>
   .sheet-backdrop {
     display: flex; align-items: flex-end; position: fixed; inset: 0; z-index: 50;
-    background: rgba(10, 12, 18, 0.5);
+    background: var(--backdrop);
   }
   .sheet {
     width: 100%; max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; background: var(--surface);
-    border-radius: 18px 18px 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column; gap: 10px;
   }
-  .sheet-handle { width: 36px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 2px auto 4px; flex: 0 0 auto; }
-  .sheet-title { font-size: 15px; font-weight: 700; color: var(--text); padding: 0 4px; flex: 0 0 auto; }
+  .sheet-handle { width: 36px; height: 4px; border-radius: var(--r-pill); background: var(--border-strong); margin: 2px auto 4px; flex: 0 0 auto; }
+  .sheet-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text); padding: 0 4px; flex: 0 0 auto; }
   .sheet-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 </style>

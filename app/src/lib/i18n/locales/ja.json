@@ -44,7 +44,8 @@
     "statsTitle": "統計",
     "workspaceSettingsTitle": "設定",
     "accountSettings": "プロフィール",
-    "logOut": "ログアウト"
+    "logOut": "ログアウト",
+    "switchProject": "プロジェクトを切り替え"
   },
   "sidebar": {
     "myIssuesLabel": "自分の課題",
@@ -73,6 +74,16 @@
       "dropped": "「{title}」を「{column}」に移動しました。",
       "cancelled": "移動をキャンセルしました。",
       "hint": "矢印キーでフォーカスを移動し、スペースキーでカードを持ち上げたり置いたりします。Enter キーで開きます。"
+    },
+    "emptyProject": {
+      "title": "{name} にはまだ課題がありません",
+      "body": "最初の課題を作成して、このプロジェクトの計画と進捗管理を始めましょう。",
+      "cta": "最初の課題を作成"
+    },
+    "noMatches": {
+      "title": "検索に一致する課題はありません",
+      "body": "別の検索を試すか、検索とフィルターを解除してすべて表示してください。",
+      "cta": "検索とフィルターを解除"
     }
   },
   "filters": {
@@ -138,7 +149,8 @@
     "actorAutomationRule": "自動化ルール",
     "actorSystem": "システム",
     "commentPlaceholder": "コメントを追加…（Markdown対応）",
-    "commentSubmitLabel": "コメントする"
+    "commentSubmitLabel": "コメントする",
+    "panelLabel": "課題の詳細"
   },
   "settings": {
     "tabs": {
@@ -148,9 +160,8 @@
       "workflow": "ワークフロー",
       "automations": "自動化",
       "agents": "エージェント",
-      "git": "Git",
+      "git": "接続",
       "webhooks": "Webhook",
-      "accessibility": "アクセシビリティ",
       "features": "機能",
       "members": "メンバー",
       "profile": "プロフィール"
@@ -163,7 +174,7 @@
       "themeSystem": "ブラウザに合わせる",
       "languageLabel": "言語",
       "languageHint": "Workhorseの表示言語を選択してください。",
-      "nonEnglishDisclaimer": "これはアプリ自体のインターフェースのみを翻訳します — チーム全員が読めるように、課題のタイトル、説明、コメント、ラベルなどのコンテンツは英語のままにしてください。"
+      "nonEnglishDisclaimer": "これはアプリ自体のインターフェースのみを翻訳します: チーム全員が読めるように、課題のタイトル、説明、コメント、ラベルなどのコンテンツは英語のままにしてください。"
     },
     "labelNamePlaceholder": "ラベル名",
     "addLabelButton": "ラベルを追加",
@@ -178,7 +189,7 @@
     "workflowDesktopOnly": "ワークフロー図はマウス操作向けのドラッグ＆ドロップ編集キャンバスです。ステータスや遷移を編集するには、デスクトップブラウザで設定を開いてください。",
     "ruleNamePlaceholder": "ルール名",
     "triggerLabel": "トリガー",
-    "conditionsLabel": "条件（任意 — 未設定の場合は無条件で実行）",
+    "conditionsLabel": "条件（任意: 未設定の場合は無条件で実行）",
     "ruleConditionsPrefix": "もし",
     "conditionJoiner": "かつ",
     "valuePlaceholder": "値",
@@ -216,7 +227,25 @@
       "personal": "個人",
       "project": "プロジェクト · {name}",
       "workspace": "ワークスペース"
-    }
+    },
+    "descriptions": {
+      "Profile": "名前、写真、パスワード。",
+      "Appearance": "テーマ、言語、キーボード操作。",
+      "Project": "このプロジェクトの名前、キー、設定。",
+      "ProjectGit": "このプロジェクトを git リポジトリに関連付けます。",
+      "Members": "このワークスペースにアクセスできる人と、その権限。",
+      "Labels": "どの課題にも付けられるラベル。",
+      "Fields": "課題に表示される追加フィールド。",
+      "Workflow": "課題が経由するステータスと、許可される遷移。",
+      "Automations": "何かが起きたときに課題へ作用するルール。",
+      "Agents": "課題に取り組める AI エージェント。",
+      "Git": "GitHub を接続して、課題からブランチを作成できるようにします。",
+      "Webhooks": "イベント発生時に別のサービスへ HTTP リクエストを送信します。",
+      "Features": "Workhorse の機能を全員に対してオン・オフします。"
+    },
+    "emptyLabels": "ラベルはまだありません。下から追加してください。",
+    "emptyFields": "カスタムフィールドはまだありません。下から追加してください。",
+    "emptyWebhooks": "Webhook はまだありません。下にエンドポイント URL を追加してください。"
   },
   "gitConnections": {
     "hint": "エージェントは代理でコミットします。その際、操作している本人の GitHub アカウントが使われるため、ここで一度だけ自分のアカウントを接続してください。プロジェクトには紐づきません。",
@@ -227,7 +256,7 @@
     "connectGithub": "GitHub に接続",
     "usePatInstead": "代わりに個人アクセストークンを使う",
     "tokenPlaceholder": "個人アクセストークン",
-    "tokenHint": "repo スコープを持つ GitHub の個人アクセストークン — 暗号化して保存され、二度と表示されません。",
+    "tokenHint": "repo スコープを持つ GitHub の個人アクセストークン, 暗号化して保存され、二度と表示されません。",
     "connecting": "接続中…",
     "connectToken": "トークンで接続",
     "useOauthInstead": "代わりに GitHub で接続する",
@@ -239,15 +268,15 @@
       "project": "プロジェクト",
       "components": "コンポーネント",
       "versions": "バージョン",
-      "git": "Git"
+      "git": "リポジトリ"
     },
     "nameLabel": "名前",
     "keyLabel": "キー",
-    "keyHint": "キーは変更できません — 各課題のキーに組み込まれています（例: 「{key}-142」）。",
+    "keyHint": "キーは変更できません: 各課題のキーに組み込まれています（例: 「{key}-142」）。",
     "colorLabel": "カラー",
     "colorSwatchLabel": "カラーを {color} に設定",
     "featuresLabel": "機能",
-    "featuresHint": "このプロジェクトに不要な機能はオフにできます — 何も削除されず、再度有効にすればすぐに戻ります。",
+    "featuresHint": "このプロジェクトに不要な機能はオフにできます: 何も削除されず、再度有効にすればすぐに戻ります。",
     "features": {
       "reporters": "報告者",
       "storyPoints": "ストーリーポイント",
@@ -269,13 +298,13 @@
     "releaseButton": "リリース",
     "gitHint": "このプロジェクトをgitリポジトリにリンクすると、任意のチケットのドロワーから直接実際のブランチを作成できます。",
     "unlinkRepoLabel": "リポジトリのリンクを解除",
-    "noGitProviderHint": "このサーバーにはgitプロバイダーが設定されていないため、リンクできるものがまだありません — server/src/services/GitProvider.tsを参照してください。",
+    "noGitProviderHint": "このサーバーにはgitプロバイダーが設定されていないため、リンクできるものがまだありません: server/src/services/GitProvider.tsを参照してください。",
     "ownerPlaceholder": "オーナー",
     "repoPlaceholder": "リポジトリ",
     "defaultBranchPlaceholder": "デフォルトブランチ（main）",
-    "connectAccountHint": "GitHub アカウントがまだ接続されていません。接続はプロジェクトではなくあなた個人のものです — 設定 → Git で一度設定してください。",
+    "connectAccountHint": "GitHub アカウントがまだ接続されていません。接続はプロジェクトではなくあなた個人のものです: 設定 → 接続 で一度設定してください。",
     "connectAccountButton": "Git 設定を開く",
-    "linkingAsHint": "アクセスはあなたの GitHub アカウント ({login}) で確認されます。接続はアカウント単位です — 設定 → Git で管理できます。",
+    "linkingAsHint": "アクセスはあなたの GitHub アカウント ({login}) で確認されます。接続はアカウント単位です, 設定 → 接続 で管理できます。",
     "repoSearchPlaceholder": "リポジトリを検索",
     "repoSelectPlaceholder": "リポジトリを選択",
     "reposLoading": "リポジトリを読み込み中…",
@@ -312,7 +341,7 @@
     },
     "removeConfirm": "{name} をこのワークスペースから削除しますか？すぐにアクセスできなくなります。",
     "invitesLabel": "保留中の招待",
-    "invitesHint": "サインアップ時に特定のロールで参加できるよう、メールアドレスを事前に承認します。メールは送信されません — サインアップリンクは自分で共有してください。",
+    "invitesHint": "サインアップ時に特定のロールで参加できるよう、メールアドレスを事前に承認します。メールは送信されません: サインアップリンクは自分で共有してください。",
     "revokeLabel": "{email} への招待を取り消す",
     "inviteEmailPlaceholder": "メールアドレス",
     "inviteButton": "招待",
@@ -422,7 +451,7 @@
     "startSprintButton": "スプリントを開始",
     "completeSprintButton": "スプリントを完了",
     "noIssuesInSprint": "このスプリントにはまだ課題がありません。",
-    "nothingUnscheduled": "未スケジュールの課題はありません — すべてスプリントに含まれています。",
+    "nothingUnscheduled": "未スケジュールの課題はありません: すべてスプリントに含まれています。",
     "newSprintPlaceholder": "新しいスプリント名…",
     "createSprintButton": "スプリントを作成",
     "backlogLabel": "バックログ",
@@ -444,7 +473,7 @@
   },
   "agentForm": {
     "namePlaceholder": "エージェント名",
-    "instructionsPlaceholder": "指示 — このエージェントはチケットに対して何をすべきですか？",
+    "instructionsPlaceholder": "指示: このエージェントはチケットに対して何をすべきですか？",
     "runtimeLabel": "ランタイム",
     "modelLabel": "モデル",
     "contextScopeLabel": "コンテキストの範囲",
@@ -499,23 +528,23 @@
     "autoApplyAll": "すべて自動的に適用",
     "requireApprovalForAll": "すべてに承認が必要",
     "requireApprovalFor": "次のみ承認が必要…",
-    "budgetLabel": "予算（任意 — 空欄は無制限）",
+    "budgetLabel": "予算（任意: 空欄は無制限）",
     "maxRunsPerHour": "最大実行回数/時間",
     "maxRunsPerDay": "最大実行回数/日",
     "maxActionsPerRun": "実行あたりの最大アクション数",
     "maxSpendPerDay": "最大支出/日",
-    "ignoreSelfEvents": "このエージェント自身のイベントを無視する（推奨 — 自己再トリガーを防ぎます）"
+    "ignoreSelfEvents": "このエージェント自身のイベントを無視する（推奨: 自己再トリガーを防ぎます）"
   },
   "agentsSettings": {
     "runtimeStatusLabel": "ランタイムの状態",
     "refreshRuntimeStatus": "更新",
     "checkingRuntimeStatus": "確認中…",
     "runtimeHealthy": "到達可能",
-    "runtimeUnreachable": "到達不能 — {detail}",
+    "runtimeUnreachable": "到達不能: {detail}",
     "awaitingApproval": "あなたの承認待ち",
     "agentsLabel": "エージェント",
-    "hint": "エージェントはチームメンバーに代わってチケットを処理します — 課題にエージェントを割り当てると（課題の「AIエージェント」セクションから）、進行に応じてコメント、ステータス変更、再割り当て、フィールドの更新を行うことができ、常に代理している本人の名前で記録されます。エージェントの指示が、実行のたびにその判断を決定します。",
-    "noAgentsYet": "まだエージェントがありません — 下で作成して、チケット作業の自動化を始めましょう。",
+    "hint": "エージェントはチームメンバーに代わってチケットを処理します: 課題にエージェントを割り当てると（課題の「AIエージェント」セクションから）、進行に応じてコメント、ステータス変更、再割り当て、フィールドの更新を行うことができ、常に代理している本人の名前で記録されます。エージェントの指示が、実行のたびにその判断を決定します。",
+    "noAgentsYet": "まだエージェントがありません: 下で作成して、チケット作業の自動化を始めましょう。",
     "approveButton": "承認",
     "rejectButton": "却下",
     "newAgentSectionLabel": "新しいエージェント",
@@ -535,7 +564,7 @@
     "aiBadge": "AI"
   },
   "featuresSettings": {
-    "hint": "ワークスペースで使わないオプションのモジュールをオフにします。オフにしたモジュールはどこでも非表示になり、動作しなくなります — エージェントは実行されず、自動化とWebhookも発火しません。何も削除されないため、再びオンにするとすべて元に戻ります。",
+    "hint": "ワークスペースで使わないオプションのモジュールをオフにします。オフにしたモジュールはどこでも非表示になり、動作しなくなります: エージェントは実行されず、自動化とWebhookも発火しません。何も削除されないため、再びオンにするとすべて元に戻ります。",
     "failed": "機能を更新できませんでした",
     "coreNote": "ボード、バックログ、課題、コメントは常にオンです。",
     "agents": {
@@ -570,7 +599,7 @@
   "workflowDiagram": {
     "newStatusPlaceholder": "新しいステータス名",
     "addStatusButton": "ステータスを追加",
-    "dragHint": "あるステータスの端から別のステータスへドラッグして接続します。ステータスまたは遷移を選択してDelete/Backspaceキーを押すと削除できます — 「To Do」と「Done」のステータスは削除できません。",
+    "dragHint": "あるステータスの端から別のステータスへドラッグして接続します。ステータスまたは遷移を選択してDelete/Backspaceキーを押すと削除できます: 「To Do」と「Done」のステータスは削除できません。",
     "editStatusTitle": "ステータスを編集",
     "nameLabel": "名前",
     "colorLabel": "カラー（16進数、任意）",
@@ -750,6 +779,84 @@
       "clonedBy": "次に複製されている",
       "clones": "次の複製",
       "relatesTo": "次に関連"
+    }
+  },
+  "automations": {
+    "newRule": "新しいルール",
+    "startFrom": "テンプレートから始める",
+    "nameLabel": "名前",
+    "when": "いつ",
+    "if": "もし",
+    "then": "実行",
+    "optional": "(任意)",
+    "fieldLabel": "項目",
+    "opLabel": "比較",
+    "actionLabel": "アクション",
+    "addCondition": "条件を追加",
+    "addAction": "アクションを追加",
+    "saveRule": "ルールを保存",
+    "emptyTitle": "自動化ルールはまだありません",
+    "emptyBody": "ルールは課題で何かが起きるのを待ち、その後に処理を実行します。テンプレートから始めるか、自分で作成してください。",
+    "anyEvent": "課題で何かが起きたとき",
+    "or": "または",
+    "enableLabel": "{name} を有効にする",
+    "trigger": {
+      "issue": {
+        "created": "課題が作成されたとき",
+        "statusChanged": "課題のステータスが変わったとき",
+        "resolved": "課題が解決されたとき",
+        "reopened": "課題が再オープンされたとき",
+        "assigneesChanged": "課題の担当者が変わったとき",
+        "priorityChanged": "課題の優先度が変わったとき",
+        "labelsChanged": "課題のラベルが変わったとき",
+        "dueDateChanged": "課題の期限が変わったとき",
+        "updated": "課題が更新されたとき"
+      },
+      "comment": {
+        "created": "コメントが追加されたとき",
+        "mentioned": "コメントで誰かがメンションされたとき"
+      }
+    },
+    "field": {
+      "statusId": "ステータス",
+      "priority": "優先度",
+      "issueTypeId": "種類",
+      "assigneeIds": "担当者",
+      "labelIds": "ラベル"
+    },
+    "op": {
+      "eq": "が次と等しい",
+      "ne": "が次と等しくない",
+      "in": "が次のいずれか",
+      "notIn": "が次のいずれでもない",
+      "gt": "が次より大きい",
+      "lt": "が次より小さい",
+      "contains": "を含む",
+      "isEmpty": "が空"
+    },
+    "action": {
+      "transitionStatus": "ステータスへ移動",
+      "assignTo": "担当者に設定",
+      "addComment": "コメントを追加",
+      "setField": "項目を設定",
+      "readRepoFile": "リポジトリのファイルを読む",
+      "writeRepoFile": "リポジトリにファイルを書く"
+    },
+    "templates": {
+      "welcome": {
+        "name": "新しい課題を歓迎",
+        "hint": "新しい課題すべてにコメントします。",
+        "body": "ご報告ありがとうございます。まもなく確認します。"
+      },
+      "reopened": {
+        "name": "再オープン時のメモ",
+        "hint": "課題が再オープンされたらコメントします。",
+        "body": "この課題は再オープンされました。詳細をもう一度確認してください。"
+      },
+      "urgent": {
+        "name": "緊急の課題をエスカレート",
+        "hint": "最優先の課題を誰かに割り当てます。"
+      }
     }
   }
 }

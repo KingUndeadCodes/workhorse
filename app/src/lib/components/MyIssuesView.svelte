@@ -51,9 +51,9 @@
 <style>
   .my-issues-view { flex: 1; overflow-y: auto; padding: 28px 32px; max-width: 720px; }
   .header { margin-bottom: 22px; }
-  h1 { font-size: 19px; font-weight: 700; color: var(--text); margin: 0; }
+  h1 { font-size: var(--fs-xl); font-weight: 700; color: var(--text); margin: 0; }
   .list { display: flex; flex-direction: column; gap: 8px; }
-  .empty { font-size: 12.5px; color: var(--text-3); margin: 0; }
+  .empty { font-size: var(--fs-sm); color: var(--text-3); margin: 0; }
 
   @media (max-width: 767px) {
     .my-issues-view { padding: 16px; }

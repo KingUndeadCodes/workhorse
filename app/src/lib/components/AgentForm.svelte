@@ -173,17 +173,17 @@
   <div class="approval-choices">
     <label class="radio-option">
       <input type="radio" name="approval-{initial.name}" value="autoApplyAll" checked={approvalMode === 'autoApplyAll'} on:change={() => (approvalMode = 'autoApplyAll')} />
-      <span class="radio-dot" />
+      <span class="radio-dot"></span>
       <span>{$t('agentForm.autoApplyAll')}</span>
     </label>
     <label class="radio-option">
       <input type="radio" name="approval-{initial.name}" value="requireApprovalForAll" checked={approvalMode === 'requireApprovalForAll'} on:change={() => (approvalMode = 'requireApprovalForAll')} />
-      <span class="radio-dot" />
+      <span class="radio-dot"></span>
       <span>{$t('agentForm.requireApprovalForAll')}</span>
     </label>
     <label class="radio-option">
       <input type="radio" name="approval-{initial.name}" value="requireApprovalFor" checked={approvalMode === 'requireApprovalFor'} on:change={() => (approvalMode = 'requireApprovalFor')} />
-      <span class="radio-dot" />
+      <span class="radio-dot"></span>
       <span>{$t('agentForm.requireApprovalFor')}</span>
     </label>
     {#if approvalMode === 'requireApprovalFor'}
@@ -225,21 +225,21 @@
 <style>
   .agent-form { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
   .agent-form > input {
-    font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface); border: 1px solid var(--border);
-    border-radius: 7px; padding: 7px 9px;
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 7px 9px;
   }
   .agent-form-label {
-    display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 600;
+    display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-xs); font-weight: 600;
     letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-top: 4px;
   }
   .agent-form-label select, .agent-form-label input {
-    font: inherit; font-size: 12.5px; text-transform: none; font-weight: 400; color: var(--text);
-    background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px;
+    font: inherit; font-size: var(--fs-sm); text-transform: none; font-weight: 400; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 7px 9px;
   }
   /* Sub-label between two chip-grids of the same field (e.g. "Reacts to"'s issue events vs
      comment events) — same visual language as .agent-form-label but smaller/unindented, since
      it's a subdivision of the field above it rather than a new field of its own. */
-  .chip-group-label { font-size: 10px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-3); margin: 2px 0 -2px; }
+  .chip-group-label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-3); margin: 2px 0 -2px; }
 
   .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip-grid.nested { margin: 2px 0 0 4px; }
@@ -248,70 +248,65 @@
      "checked" indicator, toggled by the sibling-state :has() below. */
   .chip-option {
     position: relative; display: inline-flex; align-items: center; gap: 5px;
-    padding: 5px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface);
-    color: var(--text-2); font-size: 12px; line-height: 1.2; cursor: pointer; user-select: none;
-    transition: background .12s, border-color .12s, color .12s;
+    padding: 5px 10px; border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-2); font-size: var(--fs-sm); line-height: 1.2; cursor: pointer; user-select: none;
+    transition: background var(--dur-1), border-color var(--dur-1), color var(--dur-1);
   }
   .chip-option:hover { border-color: var(--border-strong); color: var(--text); }
   .chip-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
   .chip-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .chip-option:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 500; }
-  .chip-option :global(svg) { opacity: 0; transform: scale(.6); transition: opacity .12s, transform .12s; color: var(--accent-strong); margin-left: -2px; }
+  .chip-option :global(svg) { opacity: 0; transform: scale(.6); transition: opacity var(--dur-1), transform var(--dur-1); color: var(--accent-strong); margin-left: -2px; }
   .chip-option:has(input:checked) :global(svg) { opacity: 1; transform: scale(1); margin-left: 0; }
 
   .approval-choices { display: flex; flex-direction: column; gap: 4px; }
-  .radio-option { position: relative; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); padding: 3px 0; cursor: pointer; }
+  .radio-option { position: relative; display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text); padding: 3px 0; cursor: pointer; }
   .radio-option input[type="radio"] { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
   .radio-dot {
     flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--border-strong);
-    background: var(--surface); position: relative; transition: border-color .12s;
+    background: var(--surface); position: relative; transition: border-color var(--dur-1);
   }
   .radio-dot::after {
     content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent);
-    transform: scale(0); transition: transform .12s;
+    transform: scale(0); transition: transform var(--dur-1);
   }
   .radio-option:has(input:checked) .radio-dot { border-color: var(--accent); }
   .radio-option:has(input:checked) .radio-dot::after { transform: scale(1); }
   .radio-option:has(input:focus-visible) .radio-dot { outline: 2px solid var(--accent); outline-offset: 2px; }
   .budget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .budget-field { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-3); }
+  .budget-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-xs); color: var(--text-3); }
   .budget-field input {
-    font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface); border: 1px solid var(--border);
-    border-radius: 7px; padding: 6px 8px;
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 6px 8px;
   }
-  .toggle-option { position: relative; display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; }
+  .toggle-option { position: relative; display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); cursor: pointer; }
   .toggle-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
   .toggle-box {
-    flex: 0 0 auto; width: 15px; height: 15px; border-radius: 4px; border: 1px solid var(--border-strong);
+    flex: 0 0 auto; width: 15px; height: 15px; border-radius: var(--r-sm); border: 1px solid var(--border-strong);
     background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--accent-on);
-    transition: background .12s, border-color .12s;
+    transition: background var(--dur-1), border-color var(--dur-1);
   }
-  .toggle-box :global(svg) { opacity: 0; transform: scale(.6); transition: opacity .12s, transform .12s; }
+  .toggle-box :global(svg) { opacity: 0; transform: scale(.6); transition: opacity var(--dur-1), transform var(--dur-1); }
   .toggle-option:has(input:checked) .toggle-box { background: var(--accent); border-color: var(--accent); }
   .toggle-option:has(input:checked) .toggle-box :global(svg) { opacity: 1; transform: scale(1); }
   .toggle-option:has(input:focus-visible) .toggle-box { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ignore-self-toggle { margin-top: 2px; color: var(--text-2); }
   .form-actions { display: flex; gap: 8px; margin-top: 6px; }
-  .btn { font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 7px; }
-  .btn.primary { color: var(--accent-on); background: var(--accent); }
-  .btn.primary:disabled { opacity: .5; cursor: default; }
-  .btn.ghost { color: var(--text-2); background: var(--surface-2); }
 
   @media (max-width: 767px) {
     .agent-form { max-width: none; gap: 12px; }
-    .agent-form > input { padding: 10px 12px; font-size: 16px; }
-    .agent-form-label select, .agent-form-label input { padding: 10px 12px; font-size: 16px; }
+    .agent-form > input { padding: 10px 12px; font-size: var(--fs-lg); }
+    .agent-form-label select, .agent-form-label input { padding: 10px 12px; font-size: var(--fs-lg); }
     .chip-grid { gap: 10px; }
-    .chip-option { padding: 7px 13px; font-size: 13.5px; }
-    .radio-option { font-size: 13.5px; gap: 10px; }
+    .chip-option { padding: 7px 13px; font-size: var(--fs-md); }
+    .radio-option { font-size: var(--fs-md); gap: 10px; }
     .radio-dot { width: 17px; height: 17px; }
-    .toggle-option { font-size: 13.5px; gap: 9px; }
+    .toggle-option { font-size: var(--fs-md); gap: 9px; }
     .toggle-box { width: 18px; height: 18px; }
     /* Two number-input columns were fine at desktop width; a phone-portrait budget field needs
        its full label visible next to the input, which the 1fr/1fr split didn't leave room for. */
     .budget-grid { grid-template-columns: 1fr; gap: 12px; }
-    .budget-field input { padding: 9px 11px; font-size: 16px; }
+    .budget-field input { padding: 9px 11px; font-size: var(--fs-lg); }
     .form-actions { gap: 10px; }
-    .btn { padding: 10px 16px; font-size: 13.5px; }
   }
 </style>

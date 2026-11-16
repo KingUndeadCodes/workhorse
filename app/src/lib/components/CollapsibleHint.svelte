@@ -7,12 +7,13 @@
   /** Names this hint in storage, so whether it's folded is remembered across visits. */
   export let storageKey: string;
 
-  const STORAGE_PREFIX = 'anvil.hint.';
+  const STORAGE_PREFIX = 'workhorse-hint-';
+  const LEGACY_STORAGE_PREFIX = 'anvil.hint.';
   const textId = `hint-text-${storageKey}`;
 
   function readCollapsed(): boolean {
     try {
-      return localStorage.getItem(STORAGE_PREFIX + storageKey) === 'collapsed';
+      return (localStorage.getItem(STORAGE_PREFIX + storageKey) ?? localStorage.getItem(LEGACY_STORAGE_PREFIX + storageKey)) === 'collapsed';
     } catch {
       return false; // storage blocked (private window, site data cleared): just start open
     }
@@ -62,12 +63,12 @@
 
 <style>
   .hint-wrap { max-width: 560px; margin: 0 0 16px; }
-  .hint { font-size: 12px; line-height: 1.5; color: var(--text-3); margin: 0; }
+  .hint { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-3); margin: 0; }
   .hint.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
-  .hint-toggle { margin-top: 2px; padding: 4px 0; font-size: 12px; font-weight: 600; color: var(--accent-strong); }
+  .hint-toggle { margin-top: 2px; padding: 4px 0; font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); }
   .hint-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   @media (max-width: 768px) {
-    .hint-toggle { display: flex; align-items: center; min-height: 44px; padding: 0; margin-top: 0; font-size: 12.5px; }
+    .hint-toggle { display: flex; align-items: center; min-height: 44px; padding: 0; margin-top: 0; font-size: var(--fs-sm); }
   }
 </style>

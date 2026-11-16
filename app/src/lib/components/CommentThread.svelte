@@ -243,7 +243,7 @@
 {/if}
 
 <style>
-  .profile-link { display: inline-flex; align-items: center; gap: inherit; cursor: pointer; border-radius: 6px; }
+  .profile-link { display: inline-flex; align-items: center; gap: inherit; cursor: pointer; border-radius: var(--r-md); }
   .profile-link:hover { text-decoration: underline; text-decoration-color: var(--text-3); text-underline-offset: 3px; }
   .profile-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .comment { display: flex; gap: 9px; margin-top: 14px; margin-left: calc(var(--depth) * 22px); }
@@ -253,87 +253,40 @@
   .comment > .profile-link { align-self: flex-start; flex: 0 0 auto; }
   .comment-meta {
     display: flex; align-items: baseline; gap: 7px; margin-bottom: 3px;
-    width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border-radius: 4px;
+    width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r-sm);
   }
   .comment-meta:hover { background: var(--surface-2); }
   .comment-meta :global(svg:first-child) { color: var(--text-3); flex: 0 0 auto; }
-  .comment-collapsed-count { font-size: 11px; color: var(--text-3); font-style: italic; }
-  .comment-name { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .comment-collapsed-count { font-size: var(--fs-xs); color: var(--text-3); font-style: italic; }
+  .comment-name { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
   .comment-name :global(svg) { color: var(--agent-accent); }
-  .comment-time { font-size: 11px; color: var(--text-3); }
+  .comment-time { font-size: var(--fs-xs); color: var(--text-3); }
   .comment-text { margin: 0; }
-  .comment-edited { font-size: 11px; color: var(--text-3); font-style: italic; }
+  .comment-edited { font-size: var(--fs-xs); color: var(--text-3); font-style: italic; }
   .comment-actions { display: flex; gap: 12px; margin-top: 4px; }
-  .reply-btn { display: flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--text-3); }
+  .reply-btn { display: flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); }
   .reply-btn:hover { color: var(--text-2); }
   .continue-thread {
     display: flex; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 8px;
-    font-size: 11.5px; font-weight: 600; color: var(--accent-strong); border-radius: 4px;
+    font-size: var(--fs-xs); font-weight: 600; color: var(--accent-strong); border-radius: var(--r-sm);
   }
   .continue-thread:hover { background: var(--accent-soft); }
   .reply-composer, .edit-composer { margin-top: 10px; }
-  .markdown { font-size: 12.5px; color: var(--text-2); line-height: 1.65; }
-  .markdown :global(p) { margin: 0 0 8px; }
-  .markdown :global(p:last-child) { margin-bottom: 0; }
-  .markdown :global(ul), .markdown :global(ol) { margin: 0 0 8px; padding-left: 20px; }
-  .markdown :global(code) { font-family: 'Mono', ui-monospace, monospace; font-size: 11.5px; background: var(--surface-sunken); padding: 1px 4px; border-radius: 4px; font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
-  .markdown :global(pre) { background: var(--surface-sunken); border-radius: 6px; padding: 8px; overflow-x: auto; margin: 0 0 8px; }
-  .markdown :global(pre code) { background: none; padding: 0; }
-  .markdown :global(a) { color: var(--accent-strong); }
-  .markdown :global(blockquote) { border-left: 2px solid var(--border); margin: 0 0 8px; padding-left: 10px; color: var(--text-3); }
-  .markdown :global(img) { max-width: 100%; border-radius: 6px; }
-  .markdown :global(.mention) {
-    font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: 4px; padding: 0 3px;
-  }
-  .markdown :global(.mention) { cursor: pointer; }
-  /* Mentions open a profile card, so they react to the pointer: the pill's tint deepens slightly while hovered. */
-  .markdown :global(.mention) { transition: background-color .12s ease; }
-  .markdown :global(.mention:hover) { background: color-mix(in srgb, var(--accent-strong) 24%, transparent); }
-  .markdown :global(.mention-agent:hover) { background: color-mix(in srgb, var(--agent-accent) 30%, transparent); }
-  .markdown :global(.mention-agent) { color: var(--agent-accent); background: var(--agent-accent-soft); }
-  /* highlight.js token colors for fenced code blocks (see renderMarkdown in util.ts) — built
-     from the same tokens as the rest of the theme, so highlighted code follows the light/dark
-     toggle and color scheme without needing its own separate hljs theme stylesheet. */
-  .markdown :global(.hljs-comment), .markdown :global(.hljs-quote) { color: var(--text-3); font-style: italic; }
-  .markdown :global(.hljs-keyword), .markdown :global(.hljs-selector-tag), .markdown :global(.hljs-literal),
-  .markdown :global(.hljs-subst), .markdown :global(.hljs-tag), .markdown :global(.hljs-name) { color: var(--accent-strong); font-weight: 600; }
-  .markdown :global(.hljs-string), .markdown :global(.hljs-doctag), .markdown :global(.hljs-regexp),
-  .markdown :global(.hljs-addition) { color: var(--success); }
-  .markdown :global(.hljs-number), .markdown :global(.hljs-symbol), .markdown :global(.hljs-deletion) { color: var(--warning); }
-  .markdown :global(.hljs-title), .markdown :global(.hljs-section), .markdown :global(.hljs-selector-id) { color: var(--info); font-weight: 600; }
-  .markdown :global(.hljs-type), .markdown :global(.hljs-built_in), .markdown :global(.hljs-builtin-name),
-  .markdown :global(.hljs-class .hljs-title) { color: var(--epic-c); }
-  .markdown :global(.hljs-attribute), .markdown :global(.hljs-variable), .markdown :global(.hljs-template-variable) { color: var(--critical); }
-  .markdown :global(.hljs-attr) { color: var(--info); }
-  .markdown :global(.hljs-meta) { color: var(--text-3); }
-  .markdown :global(.hljs-emphasis) { font-style: italic; }
-  .markdown :global(.hljs-strong) { font-weight: 700; }
-  /* Line-number gutter added by the lineNumbers action (highlightjs-line-numbers.js) — turns
-     a highlighted <code class="hljs"> into a <table class="hljs-ln">, one <tr> per line. The
-     library itself only injects structural CSS (border-collapse, td padding); all the actual
-     color/spacing here is ours, on the same tokens as the syntax colors above. */
-  .markdown :global(.hljs-ln) { width: 100%; }
-  .markdown :global(.hljs-ln-numbers) {
-    text-align: right; vertical-align: top; width: 1%; white-space: nowrap; user-select: none;
-    color: var(--text-3); border-right: 1px solid var(--border); padding-right: 8px;
-  }
-  .markdown :global(.hljs-ln-code) { vertical-align: top; padding-left: 10px; }
 
   @media (max-width: 640px) {
     /* Nesting still needs to read as nesting, but 22px/level eats too much of a ~375px
        viewport by depth 3-4, squeezing body text into a sliver — tighter per-level indent
        than desktop, capped the same way via --depth. */
     .comment { gap: 8px; margin-left: calc(var(--depth) * 12px); }
-    .comment-name { font-size: 13.5px; }
-    .comment-time, .comment-collapsed-count, .comment-edited { font-size: 12px; }
-    .markdown { font-size: 13.5px; }
+    .comment-name { font-size: var(--fs-md); }
+    .comment-time, .comment-collapsed-count, .comment-edited { font-size: var(--fs-sm); }
     /* The whole meta row is the collapse toggle — give it real tap height instead of
        hugging the text, same idea as the reply/edit/delete row below. */
     .comment-meta { padding: 6px 4px; margin: 0 0 2px -4px; }
     /* Reply/Edit/Delete were a row of small text links sized for a mouse — widened gap and
        padding so adjacent actions don't get mistapped on a touchscreen. */
     .comment-actions { gap: 18px; }
-    .reply-btn { font-size: 12.5px; padding: 8px 2px; }
-    .continue-thread { padding: 8px 10px; font-size: 12.5px; }
+    .reply-btn { font-size: var(--fs-sm); padding: 8px 2px; }
+    .continue-thread { padding: 8px 10px; font-size: var(--fs-sm); }
   }
 </style>

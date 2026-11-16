@@ -53,7 +53,7 @@
 <div class="landing">
   <header class="nav">
     <div class="nav-inner">
-      <div class="brand"><Icon name="anvil" size={26} />Workhorse</div>
+      <div class="brand"><Icon name="logo" size={26} />Workhorse</div>
       <button type="button" class="login-link" on:click={onLogin}>Log in</button>
     </div>
   </header>
@@ -62,7 +62,7 @@
     <section class="hero">
       <span class="eyebrow">Boards · Sprints · AI agents</span>
       <h1>Project management that <span class="muted">keeps up with your team</span></h1>
-      <p class="subtitle">Plan sprints, move work across the board, and let AI agents pick up tickets and work them — with you approving every step that matters. Self-hosted, so your data stays yours.</p>
+      <p class="subtitle">Plan sprints, move work across the board, and let AI agents pick up tickets and work them, with you approving every step that matters. Self-hosted, so your data stays yours.</p>
     </section>
 
     <div class="showcase-slot" bind:this={showcaseSlot} aria-hidden={Showcase ? undefined : 'true'}>
@@ -112,12 +112,9 @@
   /* Holds the showcase's place until its chunk arrives, at about its scroll-story height (6 scenes x 78vh, minus its
      -48px pull-up), so nothing below it jumps when it mounts. */
   .showcase-slot { width: 100%; display: flex; flex-direction: column; align-items: center; min-height: calc(6 * 78vh - 48px); }
-  /* This page is shown to unauthenticated visitors and must render purely off the browser's
-     own prefers-color-scheme — it deliberately does NOT use the app's shared --bg/--text/etc
-     tokens (app.css's :root), since those are mutated at runtime by an explicit [data-theme]
-     choice persisted in localStorage. A returning visitor whose stored in-app theme happens to
-     be "dark" should still see this page follow their current OS/browser preference, not
-     whatever they last picked while logged in. Every color below is local to this component. */
+  /* This page keeps its own marketing palette (the --lp-* tokens below, local to this component) rather than the app's
+     tokens, but it follows the same theme rules as the app: an explicit light/dark choice (data-theme on <html>,
+     set from Settings and applied before first paint) wins, otherwise the browser's prefers-color-scheme. */
   .landing {
     --lp-bg: #F5F5F5;
     --lp-surface: #FFFFFF;
@@ -145,7 +142,7 @@
     --lp-shadow-lg: 0 32px 64px -16px rgba(12,43,78,.30), 0 12px 24px -8px rgba(12,43,78,.16), 0 2px 6px rgba(12,43,78,.08);
   }
   @media (prefers-color-scheme: dark) {
-    .landing {
+    :global(:root:not([data-theme="light"])) .landing {
       --lp-bg: #161616;
       --lp-surface: #1E1E1E;
       --lp-surface-2: #232323;
@@ -166,6 +163,27 @@
       /* Black on a near-black page barely shows, so the dark version is heavier and adds a 1px light edge for definition. */
       --lp-shadow-lg: 0 32px 80px -12px rgba(0,0,0,.85), 0 12px 28px -8px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.06);
     }
+  }
+  :global(:root[data-theme="dark"]) .landing {
+    --lp-bg: #161616;
+    --lp-surface: #1E1E1E;
+    --lp-surface-2: #232323;
+    --lp-surface-sunken: #121212;
+    --lp-border: #333333;
+    --lp-border-strong: #444444;
+    --lp-text: #EDEDED;
+    --lp-text-2: #B0B0B0;
+    --lp-text-3: #7A7A7A;
+    --lp-accent: #9AA0A6;
+    --lp-accent-strong: #C2C7CC;
+    --lp-accent-soft: rgba(154,160,166,.14);
+    --lp-accent-on: #101114;
+    --lp-info: #6FA8E4; --lp-info-soft: rgba(111,168,228,.15);
+    --lp-success: #4FBE7C; --lp-success-soft: rgba(79,190,124,.15);
+    --lp-warning: #E0A53D; --lp-warning-soft: rgba(224,165,61,.15);
+    --lp-critical: #E8677C; --lp-critical-soft: rgba(232,103,124,.15);
+    /* Black on a near-black page barely shows, so the dark version is heavier and adds a 1px light edge for definition. */
+    --lp-shadow-lg: 0 32px 80px -12px rgba(0,0,0,.85), 0 12px 28px -8px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.06);
   }
   .landing {
     height: 100vh;
@@ -259,11 +277,12 @@
   .github-link { gap: 7px; font-size: 15px; font-weight: 600; color: var(--lp-text-2); }
   /* github.svg is a fixed black fill, not currentColor — invisible-ish against the dark-mode
      footer otherwise, so it's inverted the same way this page already branches every other
-     color on prefers-color-scheme (see the :root-level custom properties above). */
+     color on the theme (see the custom properties above). */
   .github-icon { display: block; }
   @media (prefers-color-scheme: dark) {
-    .github-icon { filter: invert(1); }
+    :global(:root:not([data-theme="light"])) .github-icon { filter: invert(1); }
   }
+  :global(:root[data-theme="dark"]) .github-icon { filter: invert(1); }
   .footer-sep { color: var(--lp-text-2); font-size: 12px; }
 
   @media (max-width: 860px) {

@@ -66,9 +66,11 @@ import {
 import { t } from '../i18n';
 import { legalColumnTarget, openBlockerKeys, removeCommentSubtree } from '../util';
 import { currentUser, setCurrentUser } from './auth';
+import { pushToast } from './toast';
 
 /** Key used to persist which project was last active, so a reload lands back on it. */
-const CURRENT_PROJECT_STORAGE_KEY = 'anvil.currentProjectId';
+const CURRENT_PROJECT_STORAGE_KEY = 'workhorse-current-project';
+const LEGACY_CURRENT_PROJECT_STORAGE_KEY = 'anvil.currentProjectId';
 
 /** Whether {@link initWorkspace} has completed successfully. */
 export const loaded = writable(false);
@@ -83,7 +85,7 @@ export const currentView = writable<'board' | 'backlog' | 'settings' | 'stats' |
  * type below can be shared: 'Git' is the workspace-level GitHub connections tab, the project's own repo link
  * is 'ProjectGit'.
  */
-export const SETTINGS_TABS = ['Profile', 'Appearance', 'Accessibility', 'Project', 'ProjectGit', 'Members', 'Labels', 'Fields', 'Workflow', 'Automations', 'Agents', 'Git', 'Webhooks', 'Features'] as const;
+export const SETTINGS_TABS = ['Profile', 'Appearance', 'Project', 'ProjectGit', 'Members', 'Labels', 'Fields', 'Workflow', 'Automations', 'Agents', 'Git', 'Webhooks', 'Features'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 /**
@@ -160,7 +162,7 @@ export async function initWorkspace(): Promise<void> {
   const token = ++latestLoadToken;
   try {
     const previousProjectId = get(currentProjectId);
-    const persistedProjectId = localStorage.getItem(CURRENT_PROJECT_STORAGE_KEY) ?? undefined;
+    const persistedProjectId = (localStorage.getItem(CURRENT_PROJECT_STORAGE_KEY) ?? localStorage.getItem(LEGACY_CURRENT_PROJECT_STORAGE_KEY)) ?? undefined;
     const data = await fetchBootstrap(persistedProjectId);
     if (token !== latestLoadToken) return; // a switchProject/initWorkspace call started after this one superseded it
     workspace.set(data.workspace);
@@ -312,16 +314,12 @@ export async function moveIssueToStatus(issueId: string, toStatusId: string): Pr
   if (blockers?.length && get(doneStatusIds).has(toStatusId)) reportStatusChangeError(get(t)('linkedIssues.stillBlocked', { keys: blockers.join(', ') }));
 }
 
-/** A short-lived message for a status change that was refused — shown by App.svelte. Moves are started from drag-and-drop and menus that don't await anything, so without this a refusal would vanish as an unhandled rejection. */
-export const statusChangeError = writable<string | null>(null);
 /** The issue currently being dragged, so a column can tell during `dragover` (when the drag payload is unreadable) whether it would accept it. */
 export const draggedIssueId = writable<string | null>(null);
 
-let statusErrorTimer: ReturnType<typeof setTimeout> | undefined;
+/** A refused status change, shown as a toast. Moves start from drag-and-drop and menus that don't await anything, so without this a refusal would vanish as an unhandled rejection. */
 function reportStatusChangeError(message: string): void {
-  statusChangeError.set(message);
-  clearTimeout(statusErrorTimer);
-  statusErrorTimer = setTimeout(() => statusChangeError.set(null), 8000);
+  pushToast(message, 'error');
 }
 
 /** {@link moveIssueToStatus}, but a refusal becomes a visible notice instead of a rejection. Resolves to whether the issue moved. */

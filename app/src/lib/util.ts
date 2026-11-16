@@ -61,6 +61,24 @@ export function avatarColor(userId: string): string {
   return PROJECT_COLORS[hashString(userId) % PROJECT_COLORS.length];
 }
 
+/** What kind of step a board column is, from the category of its first status; drives the column's dot color. */
+export function columnKind(statusIds: string[], workflow: Workflow | null, categories: { id: string; type: 'todo' | 'inProgress' | 'done' }[]): 'todo' | 'inProgress' | 'done' {
+  const status = workflow?.statuses.find((x) => x.id === statusIds[0]);
+  return categories.find((c) => c.id === status?.categoryId)?.type ?? 'todo';
+}
+
+/** White or near-black, whichever reads better on a `#RRGGBB` background (WCAG relative luminance). */
+export function readableTextOn(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return '#fff';
+  const channel = (i: number) => {
+    const c = parseInt(m[1].slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+  return luminance > 0.18 ? '#1A1A1A' : '#fff';
+}
+
 /** A user's plain display name — callers that render this as visible text should pair it with
  * an <Icon name="robot"> when `user.kind === 'agent'` (see CommentThread/IssueDrawer/etc.)
  * rather than baking a text marker in here; this stays plain since it also feeds non-visual
@@ -179,14 +197,14 @@ export function formatBucketLabel(iso: string, window: StatsWindow, localeId = '
 
 export type StoryPointValue = (typeof STORY_POINT_VALUES)[number];
 
-/** Background/text colors per story point value, matching the standard estimation cheat-sheet gradient (light → red as size grows). */
+/** Background/text colors per story point value: neutral grays for small sizes, warming to the warning and critical colors as size grows. Built from theme tokens so it reads correctly in light and dark. */
 const STORY_POINT_COLORS: Record<StoryPointValue, { bg: string; text: string }> = {
-  1: { bg: '#F5F1FC', text: '#4A4458' },
-  2: { bg: '#E4E4E8', text: '#3A3A42' },
-  3: { bg: '#D3D3D8', text: '#2E2E33' },
-  5: { bg: '#F0A94E', text: '#3A2400' },
-  8: { bg: '#EF8B62', text: '#3A1400' },
-  13: { bg: '#E85D5D', text: '#FFFFFF' },
+  1: { bg: 'color-mix(in srgb, var(--text) 6%, var(--surface))', text: 'var(--text-2)' },
+  2: { bg: 'color-mix(in srgb, var(--text) 11%, var(--surface))', text: 'var(--text)' },
+  3: { bg: 'color-mix(in srgb, var(--text) 17%, var(--surface))', text: 'var(--text)' },
+  5: { bg: 'color-mix(in srgb, var(--warning) 32%, var(--surface))', text: 'var(--text)' },
+  8: { bg: 'color-mix(in srgb, var(--critical) 30%, var(--surface))', text: 'var(--text)' },
+  13: { bg: 'var(--critical)', text: 'var(--bg)' },
 };
 
 export function storyPointColor(points: number): { bg: string; text: string } {

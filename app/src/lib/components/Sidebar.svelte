@@ -47,7 +47,7 @@
 </script>
 
 <aside class="sidebar">
-  <div class="brand"><Icon name="anvil" size={22} />{$t('topBar.workhorseBrand')}</div>
+  <div class="brand"><Icon name="logo" size={22} />{$t('topBar.workhorseBrand')}</div>
 
   <button class="workspace" on:click={openMembers}>
     <div class="workspace-dot"></div>
@@ -76,8 +76,8 @@
         <input class="proj-new-input" type="text" placeholder={$t('sidebar.newProjectPlaceholder')} aria-label={$t('sidebar.newProjectPlaceholder')} bind:value={newProjectName} />
         <input class="proj-new-input" type="text" placeholder={$t('sidebar.newProjectKeyPlaceholder')} aria-label={$t('sidebar.newProjectKeyPlaceholder')} bind:value={newProjectKey} />
         <div class="proj-new-actions">
-          <button type="submit" class="proj-new-btn" disabled={creatingProject}>{creatingProject ? '…' : $t('common.create')}</button>
-          <button type="button" class="proj-new-btn ghost" on:click={() => (showNewProjectForm = false)}>{$t('common.cancel')}</button>
+          <button type="submit" class="btn primary small" disabled={creatingProject}>{creatingProject ? '…' : $t('common.create')}</button>
+          <button type="button" class="btn small" on:click={() => (showNewProjectForm = false)}>{$t('common.cancel')}</button>
         </div>
         {#if newProjectError}<p class="proj-new-error">{newProjectError}</p>{/if}
       </form>
@@ -91,6 +91,8 @@
 
 <style>
   .sidebar {
+    /* A hover tint lighter than the selected row's fill, so the two never look alike. */
+    --sidebar-hover: color-mix(in srgb, var(--sidebar-text) 6%, transparent);
     width: 224px;
     flex: 0 0 224px;
     background: var(--sidebar-bg);
@@ -106,15 +108,15 @@
     gap: 9px;
     padding: 18px 18px 16px;
     font-weight: 700;
-    font-size: 15px;
+    font-size: var(--fs-lg);
     color: var(--sidebar-text);
   }
   .brand :global(svg) { color: var(--accent); }
   .workspace {
     margin: 0 12px 14px;
     padding: 8px 10px;
-    border-radius: 8px;
-    background: var(--sidebar-active-bg);
+    border-radius: var(--r-md);
+    background: var(--sidebar-hover);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -122,41 +124,39 @@
     width: calc(100% - 24px);
     text-align: left;
   }
-  .workspace:hover { border-color: var(--accent); }
+  .workspace:hover { background: var(--sidebar-active-bg); }
   .workspace-text { overflow: hidden; }
-  .workspace-dot { width: 18px; height: 18px; border-radius: 5px; background: linear-gradient(140deg, var(--accent), var(--accent-strong)); flex: 0 0 18px; }
-  .workspace-name { font-size: 12.5px; font-weight: 600; color: var(--sidebar-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .workspace-sub { font-size: 11px; color: var(--sidebar-text-dim); }
+  .workspace-dot { width: 18px; height: 18px; border-radius: var(--r-sm); background: var(--accent); flex: 0 0 18px; }
+  .workspace-name { font-size: var(--fs-sm); font-weight: 600; color: var(--sidebar-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .workspace-sub { font-size: var(--fs-xs); color: var(--sidebar-text-dim); }
   .nav { padding: 4px 10px; display: flex; flex-direction: column; gap: 1px; }
   .nav-item {
-    display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px;
-    font-size: 12.5px; font-weight: 500; color: var(--sidebar-text); width: 100%; text-align: left;
+    display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--r-md);
+    font-size: var(--fs-sm); font-weight: 500; color: var(--sidebar-text); width: 100%; text-align: left;
   }
-  .nav-item:hover { background: var(--sidebar-active-bg); color: var(--sidebar-text); }
+  .nav-item:hover { background: var(--sidebar-hover); }
   .nav-item.active { background: var(--sidebar-active-bg); color: var(--sidebar-text); font-weight: 600; }
   .section-label {
-    font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
     color: var(--sidebar-text-dim); padding: 16px 14px 6px;
   }
   .proj-item {
-    display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 7px; font-size: 12.5px;
+    display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: var(--r-md); font-size: var(--fs-sm);
     color: var(--sidebar-text); width: 100%; text-align: left; background: none; border: none;
   }
-  .proj-item:hover { background: var(--sidebar-active-bg); }
+  .proj-item:hover { background: var(--sidebar-hover); }
   .proj-item.active { background: var(--sidebar-active-bg); color: var(--sidebar-text); font-weight: 600; }
-  .proj-dot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; }
+  .proj-dot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
   .proj-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .proj-add { color: var(--sidebar-text-dim); }
   .proj-new-form { display: flex; flex-direction: column; gap: 6px; padding: 6px 10px; }
   .proj-new-input {
-    font: inherit; font-size: 12px; color: var(--sidebar-text); background: var(--sidebar-active-bg); border: 1px solid var(--sidebar-border);
-    border-radius: 6px; padding: 6px 8px;
+    font: inherit; font-size: var(--fs-sm); color: var(--sidebar-text); background: var(--sidebar-active-bg); border: 1px solid var(--sidebar-border);
+    border-radius: var(--r-md); padding: 6px 8px;
   }
   .proj-new-actions { display: flex; gap: 6px; }
-  .proj-new-btn { font-size: 11.5px; font-weight: 600; color: var(--accent-on); background: var(--accent); border-radius: 6px; padding: 5px 10px; flex: 1; }
-  .proj-new-btn.ghost { color: var(--sidebar-text); background: var(--sidebar-active-bg); }
-  .proj-new-btn:disabled { opacity: .5; }
-  .proj-new-error { font-size: 11px; color: var(--critical); margin: 0; }
+  .proj-new-actions .btn { flex: 1; }
+  .proj-new-error { font-size: var(--fs-xs); color: var(--critical); margin: 0; }
 
   /* Below 768px, MobileNav's bottom tab bar replaces this Sidebar outright (Board/Backlog are
      one tap away there, Projects/Settings live in its sheets) — so the old hamburger-triggered

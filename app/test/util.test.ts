@@ -112,7 +112,7 @@ describe('time formatting', () => {
 
 describe('story points', () => {
   it('colors known sizes and falls back to theme tokens for others', () => {
-    expect(storyPointColor(13)).toEqual({ bg: '#E85D5D', text: '#FFFFFF' });
+    expect(storyPointColor(13)).toEqual({ bg: 'var(--critical)', text: 'var(--bg)' });
     expect(storyPointColor(4)).toEqual({ bg: 'var(--surface-2)', text: 'var(--text-2)' });
   });
 
@@ -333,5 +333,14 @@ describe('issue links', () => {
     const result = openBlockerKeys(links, issues, new Set(['s-done']));
     expect(result.get('B')).toEqual(['P-1', 'P-4']);
     expect(result.has('D')).toBe(false);
+  });
+});
+
+describe('readableTextOn', () => {
+  it('picks white on dark backgrounds and near-black on light ones', async () => {
+    const { readableTextOn } = await import('../src/lib/util');
+    expect(readableTextOn('#137A6E')).toBe('#fff');
+    expect(readableTextOn('#C9A227')).toBe('#1A1A1A');
+    expect(readableTextOn('not-a-color')).toBe('#fff');
   });
 });

@@ -1,11 +1,15 @@
 <script lang="ts">
+  import { fade, fly } from 'svelte/transition';
+  import { dur } from '../motion';
   import Icon from './Icon.svelte';
   import Avatar from './Avatar.svelte';
   import NewIssueModal from './NewIssueModal.svelte';
   import NotificationBell from './NotificationBell.svelte';
+  import Popover from './ui/Popover.svelte';
   import { currentUser, logout } from '../stores/auth';
-  import { currentView, featureFlags, issuesStore, selectedIssueId, settingsJumpTab, sprints, workspaceFeatures } from '../stores/workspace';
+  import { currentProjectId, currentView, featureFlags, issuesStore, projects, selectedIssueId, settingsJumpTab, sprints, switchProject, workspaceFeatures } from '../stores/workspace';
   import { goToNewLabel, goToNewSprint } from '../actions/quickCreate';
+  import { isMobile } from '../stores/viewport';
   import { t } from '../i18n';
 
   const allTabs: { labelKey: string; view: 'board' | 'backlog' }[] = [
@@ -14,9 +18,10 @@
   ];
   $: tabs = $featureFlags.sprints ? allTabs : allTabs.filter((tab) => tab.view !== 'backlog');
 
+  // The crumb names where you are: the project (the brand is already in the sidebar), then its running sprint.
+  $: currentProject = $projects.find((p) => p.id === $currentProjectId);
   $: activeSprint = $sprints.find((s) => s.state === 'active');
-  // Only shows the ticket pill while a ticket is actually the thing on screen — not while
-  // parked on Settings or the Workspace view with a stale selection left over.
+  // A ticket is only on screen in Board/Backlog — not while parked on Settings or the Workspace view with a stale selection left over.
   $: viewingIssue = $currentView === 'board' || $currentView === 'backlog';
   $: selectedIssue = viewingIssue && $selectedIssueId ? $issuesStore.find((i) => i.id === $selectedIssueId) : undefined;
 
@@ -27,101 +32,96 @@
   }
 
   let showNewIssue = false;
-  let showUserMenu = false;
-  let showNewMenu = false;
-  let userMenuWrap: HTMLDivElement;
-  let newMenuWrap: HTMLDivElement;
+  let userOpen = false;
+  let newOpen = false;
+  let projectOpen = false;
 
-  function toggleUserMenu() {
-    showUserMenu = !showUserMenu;
-    showNewMenu = false;
-  }
-
-  function toggleNewMenu() {
-    showNewMenu = !showNewMenu;
-    showUserMenu = false;
-  }
-
-  /** Closes either menu on any click outside it, without needing a full-screen backdrop. */
-  function handleWindowClick(e: MouseEvent) {
-    if (showUserMenu && userMenuWrap && !userMenuWrap.contains(e.target as Node)) showUserMenu = false;
-    if (showNewMenu && newMenuWrap && !newMenuWrap.contains(e.target as Node)) showNewMenu = false;
+  async function pickProject(id: string) {
+    $selectedIssueId = null;
+    if (id !== $currentProjectId) await switchProject(id);
   }
 
   function handleLogout() {
-    showUserMenu = false;
+    userOpen = false;
     logout();
   }
 
   /** Your profile lives in Settings (Personal → Profile) — the avatar menu is just the shortcut people expect to it. */
   function openProfile() {
-    showUserMenu = false;
+    userOpen = false;
     settingsJumpTab.set('Profile');
     $currentView = 'settings';
     $selectedIssueId = null;
   }
 
   function newIssue() {
-    showNewMenu = false;
+    newOpen = false;
     showNewIssue = true;
   }
 
   function newSprint() {
-    showNewMenu = false;
+    newOpen = false;
     goToNewSprint();
   }
 
   function newLabel() {
-    showNewMenu = false;
+    newOpen = false;
     goToNewLabel();
   }
 </script>
 
-<svelte:window on:click={handleWindowClick} />
-
 <header class="topbar">
   <div class="crumb-tabs">
-    <div class="crumb"><b>{$t('topBar.workhorseBrand')}</b><span>/</span><span>{activeSprint?.name ?? $t('topBar.noActiveSprint')}</span></div>
-    <div class="mobile-brand"><Icon name="anvil" size={18} />{$t('topBar.workhorseBrand')}</div>
+    <div class="crumb">
+      <Popover bind:open={projectOpen} fixed label={$t('topBar.switchProject')} let:close>
+        <button slot="trigger" let:toggle type="button" data-popover-trigger class="crumb-trigger" aria-haspopup="true" aria-expanded={projectOpen} on:click={toggle}>
+          <b>{currentProject?.name ?? $t('topBar.workhorseBrand')}</b><Icon name="chevdown" size={10} />
+        </button>
+        {#each $projects as p (p.id)}
+          <button type="button" class="dropdown-item project-item" on:click={() => { void pickProject(p.id); close(); }}>
+            <span class="project-dot" style="background:{p.color}"></span>
+            <span class="project-name">{p.name}</span>
+            {#if p.id === $currentProjectId}<Icon name="check" size={12} />{/if}
+          </button>
+        {/each}
+      </Popover>
+      <span>/</span><span>{activeSprint?.name ?? $t('topBar.noActiveSprint')}</span>
+    </div>
+    <div class="mobile-brand"><Icon name="logo" size={18} />{$t('topBar.workhorseBrand')}</div>
     <div class="view-tabs">
       {#each tabs as tab}
-        <button class="view-tab" class:active={tab.view === $currentView && !selectedIssue} on:click={() => goToView(tab.view)}>{$t(tab.labelKey)}</button>
+        <button class="view-tab" class:active={tab.view === $currentView && !(selectedIssue && $isMobile)} on:click={() => goToView(tab.view)}>{$t(tab.labelKey)}</button>
       {/each}
     </div>
-    {#if selectedIssue}
-      <span class="issue-pill mono"><Icon name="chevron" size={10} />{selectedIssue.key}</span>
-    {/if}
   </div>
   <div class="topbar-right">
-    <div class="new-menu-wrap" bind:this={newMenuWrap}>
-      <button class="new-issue-btn" on:click={toggleNewMenu}><Icon name="plus" size={13} /><span class="new-issue-label">{$t('topBar.newButton')}</span></button>
-      {#if showNewMenu}
-        <div class="dropdown">
-          <button class="dropdown-item" on:click={newIssue}>{$t('topBar.newIssue')}</button>
-          {#if $featureFlags.sprints}<button class="dropdown-item" on:click={newSprint}>{$t('topBar.newSprint')}</button>{/if}
-          <div class="dropdown-sep"></div>
-          {#if $featureFlags.labels}<button class="dropdown-item" on:click={newLabel}>{$t('topBar.newLabel')}</button>{/if}
-        </div>
-      {/if}
+    <div class="new-menu-wrap">
+    <Popover bind:open={newOpen} align="end" let:close>
+      <button slot="trigger" let:toggle type="button" data-popover-trigger class="new-issue-btn" aria-haspopup="true" aria-expanded={newOpen} on:click={toggle}><Icon name="plus" size={13} /><span class="new-issue-label">{$t('topBar.newButton')}</span></button>
+      <button class="dropdown-item" on:click={newIssue}>{$t('topBar.newIssue')}</button>
+      {#if $featureFlags.sprints}<button class="dropdown-item" on:click={newSprint}>{$t('topBar.newSprint')}</button>{/if}
+      <div class="dropdown-sep"></div>
+      {#if $featureFlags.labels}<button class="dropdown-item" on:click={newLabel}>{$t('topBar.newLabel')}</button>{/if}
+    </Popover>
     </div>
-    {#if $workspaceFeatures.insights}<button class="icon-btn stats-btn" title={$t('topBar.statsTitle')} aria-label={$t('topBar.statsTitle')} on:click={() => ($currentView = 'stats')}><Icon name="columns" /></button>{/if}
-    <button class="icon-btn workspace-settings-btn" title={$t('topBar.workspaceSettingsTitle')} aria-label={$t('topBar.workspaceSettingsTitle')} on:click={() => ($currentView = 'settings')}><Icon name="gear" /></button>
+    <div class="action-group">
+      {#if $workspaceFeatures.insights}<button class="icon-btn stats-btn" title={$t('topBar.statsTitle')} aria-label={$t('topBar.statsTitle')} on:click={() => ($currentView = 'stats')}><Icon name="bars" /></button>{/if}
+      <button class="icon-btn workspace-settings-btn" title={$t('topBar.workspaceSettingsTitle')} aria-label={$t('topBar.workspaceSettingsTitle')} on:click={() => ($currentView = 'settings')}><Icon name="gear" /></button>
+    </div>
     {#if $currentUser}<NotificationBell />{/if}
     {#if $currentUser}
-      <div class="user-menu-wrap" bind:this={userMenuWrap}>
-        <button class="avatar-btn" on:click={toggleUserMenu}>
+      <div class="user-menu-wrap">
+      <Popover bind:open={userOpen} align="end" let:close>
+        <button slot="trigger" let:toggle type="button" data-popover-trigger class="avatar-btn" aria-haspopup="true" aria-expanded={userOpen} aria-label={$t('topBar.accountSettings')} on:click={toggle}>
           <Avatar userId={$currentUser.id} name={$currentUser.displayName} avatarUrl={$currentUser.avatarUrl} size={28} />
         </button>
-        {#if showUserMenu}
-          <div class="dropdown">
-            <div class="user-menu-info">
-              <div class="user-menu-name">{$currentUser.displayName}</div>
-              <div class="user-menu-email">{$currentUser.email}</div>
-            </div>
-            <button class="dropdown-item" on:click={openProfile}>{$t('topBar.accountSettings')}</button>
-            <button class="dropdown-item" on:click={handleLogout}>{$t('topBar.logOut')}</button>
-          </div>
-        {/if}
+        <div class="user-menu-info">
+          <div class="user-menu-name">{$currentUser.displayName}</div>
+          <div class="user-menu-email">{$currentUser.email}</div>
+        </div>
+        <button class="dropdown-item" on:click={openProfile}>{$t('topBar.accountSettings')}</button>
+        <button class="dropdown-item" on:click={handleLogout}>{$t('topBar.logOut')}</button>
+      </Popover>
       </div>
     {/if}
   </div>
@@ -147,44 +147,39 @@
      needed for navigation) — flex-shrink/min-width:0 make it the one that gives up space and
      clips first as the bar narrows, instead of both pieces shrinking together and neither
      staying legible. */
-  .crumb { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); white-space: nowrap; flex-shrink: 1; min-width: 0; overflow: hidden; }
+  .crumb { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text-2); white-space: nowrap; flex-shrink: 1; min-width: 0; overflow: hidden; }
   .crumb b { color: var(--text); font-weight: 600; }
   .mobile-brand { display: none; }
-  .view-tabs { display: flex; align-items: center; gap: 2px; background: var(--surface-sunken); border-radius: 8px; padding: 3px; flex-shrink: 0; }
-  .view-tab { padding: 5px 12px; font-size: 12.5px; font-weight: 500; color: var(--text-2); border-radius: 6px; }
+  .view-tabs { display: flex; align-items: center; gap: 2px; background: var(--surface-sunken); border-radius: var(--r-md); padding: 3px; flex-shrink: 0; }
+  .view-tab { padding: 5px 12px; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); border-radius: var(--r-md); }
   .view-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
-  .issue-pill {
-    display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--accent-strong);
-    background: var(--accent-soft); padding: 5px 10px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
-  }
-  .issue-pill :global(svg) { transform: rotate(-90deg); }
-  .topbar-right { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
-  .icon-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; color: var(--text-2); }
-  .icon-btn:hover { background: var(--surface-sunken); color: var(--text); }
+  .topbar-right { display: flex; align-items: center; gap: var(--sp-2); flex: 0 0 auto; }
   /* --component-create-button-bg/-fg come from ui.config.json's colorSchemes.*.components
      ("create-button" entry) — see index.html — and fall back to the normal accent colors when a
      scheme doesn't override them. Hover uses a brightness filter rather than a second configured
      color (--accent-strong's role for the default case), since it has to work regardless of
      which color source is live. */
   .new-issue-btn {
-    display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--component-create-button-fg, var(--accent-on));
-    background: var(--component-create-button-bg, var(--accent)); padding: 7px 12px; border-radius: 7px; white-space: nowrap;
-    transition: filter .1s ease;
+    display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--component-create-button-fg, var(--accent-on));
+    background: var(--component-create-button-bg, var(--accent)); padding: 7px 12px; border-radius: var(--r-md); white-space: nowrap;
+    transition: filter var(--dur-1) ease;
   }
   .new-issue-btn:hover { filter: brightness(0.92); }
-  .new-menu-wrap, .user-menu-wrap { position: relative; }
   .avatar-btn { display: flex; border-radius: 50%; }
   .avatar-btn:hover { opacity: 0.85; }
-  .dropdown {
-    position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; min-width: 170px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    box-shadow: var(--shadow-lg); padding: 6px; display: flex; flex-direction: column;
-  }
+  .crumb-trigger { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; margin: 0 -2px; border-radius: var(--r-sm); color: var(--text); font-size: inherit; }
+  .crumb-trigger:hover, .crumb-trigger[aria-expanded='true'] { background: var(--surface-sunken); }
+  .crumb-trigger :global(svg) { color: var(--text-3); }
+  .project-item { display: flex; align-items: center; gap: 8px; min-width: 180px; }
+  .project-dot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
+  .project-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Stats and Settings sit together, set off from the create button and the personal controls by a hairline. */
+  .action-group { display: flex; align-items: center; gap: 2px; padding-left: var(--sp-2); border-left: 1px solid var(--border); }
   .dropdown-sep { height: 1px; background: var(--border); margin: 4px 2px; }
   .user-menu-info { padding: 8px 10px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
-  .user-menu-name { font-size: 12.5px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .user-menu-email { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dropdown-item { width: 100%; text-align: left; font-size: 12.5px; color: var(--text-2); padding: 7px 10px; border-radius: 6px; }
+  .user-menu-name { font-size: var(--fs-sm); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-menu-email { font-size: var(--fs-xs); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dropdown-item { width: 100%; text-align: left; font-size: var(--fs-sm); color: var(--text-2); padding: 7px 10px; border-radius: var(--r-md); }
   .dropdown-item:hover { background: var(--surface-sunken); color: var(--text); }
   @media (max-width: 768px) {
     .topbar { padding: 0 10px; gap: 8px; height: 58px; }
@@ -192,18 +187,17 @@
        — Board/Backlog/Projects/Settings are all one tap away there instead of a second tap
        through a menu, so the icon-only project/workspace settings buttons (now reachable from
        MobileNav's More sheet) stay hidden on mobile too. */
-    .stats-btn, .workspace-settings-btn { display: none; }
+    .action-group { display: none; }
     .crumb { display: none; }
     /* Nothing else occupies the bar's left side on mobile (crumb hidden, tabs hidden below) —
        shows the wordmark instead of leaving it blank, same identity Sidebar's .brand carries
        on desktop. */
-    .mobile-brand { display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .mobile-brand { display: flex; align-items: center; gap: 7px; font-size: var(--fs-lg); font-weight: 700; color: var(--text); white-space: nowrap; }
     .mobile-brand :global(svg) { color: var(--accent); }
     .crumb-tabs { min-width: 0; overflow: hidden; }
     /* The sidebar's own nav already covers Board/Backlog on mobile — drop the duplicate
        tabs here so the space goes to the issue-key pill instead, which can't go anywhere else. */
     .view-tabs { display: none; }
-    .issue-pill { overflow: hidden; text-overflow: ellipsis; font-size: 13px; padding: 6px 11px; }
     /* MobileNav's own "New" tab already creates an issue one tap away — this dropdown's other
        options (Sprint/Label/Component/Version) are just shortcuts to creation forms that already
        live in Backlog/Settings/Project settings, all reachable from MobileNav's More sheet, so

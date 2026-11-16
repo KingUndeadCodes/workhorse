@@ -50,8 +50,8 @@
 <style>
   .status-node {
     display: flex; align-items: center; gap: 6px; padding: 10px 12px; min-width: 140px;
-    background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px;
-    font-size: 12.5px; font-weight: 600; color: var(--text); box-shadow: var(--shadow);
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r-md);
+    font-size: var(--fs-sm); font-weight: 600; color: var(--text); box-shadow: var(--shadow);
     cursor: pointer;
   }
   .status-node:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
@@ -60,10 +60,10 @@
   .status-node.held { border-style: dashed; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
   .held-badge {
     font-size: 9px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
-    color: var(--accent); background: var(--accent-soft); padding: 1px 5px; border-radius: 99px; flex: 0 0 auto;
+    color: var(--accent); background: var(--accent-soft); padding: 1px 5px; border-radius: var(--r-pill); flex: 0 0 auto;
   }
   .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lock { display: flex; align-items: center; color: var(--text-3); flex: 0 0 auto; }
-  .edit-btn { display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 5px; color: var(--text-3); flex: 0 0 auto; }
+  .edit-btn { display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: var(--r-sm); color: var(--text-3); flex: 0 0 auto; }
   .edit-btn:hover { background: var(--surface-sunken); color: var(--accent-strong); }
 </style>

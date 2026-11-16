@@ -1,11 +1,13 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
   import Avatar from './Avatar.svelte';
+  import Select from './ui/Select.svelte';
   import LinkedIssues from './LinkedIssues.svelte';
   import MarkdownEditor from './MarkdownEditor.svelte';
   import CommentThread from './CommentThread.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import AgentOverviewModal from './AgentOverviewModal.svelte';
+  import { tick } from 'svelte';
   import { isMobile } from '../stores/viewport';
   import { currentUser } from '../stores/auth';
   import {
@@ -161,7 +163,10 @@
 
   /** Closes the drawer by clearing the selection. */
   function close() {
+    const id = $selectedIssueId;
     $selectedIssueId = null;
+    // Beside the board, closing should leave you where you were: back on the card that was open.
+    if (id && !$isMobile) void tick().then(() => document.getElementById(`issue-card-${id}`)?.focus({ preventScroll: true }));
   }
 
   async function handleStatusChange(e: Event) {
@@ -249,9 +254,9 @@
     editingDescription = false;
   }
 
-  function handlePriorityChange(e: Event) {
+  function handlePriorityChange(value: string) {
     if (!issue) return;
-    updateIssue(issue.id, { priority: (e.target as HTMLSelectElement).value as typeof issue.priority });
+    updateIssue(issue.id, { priority: value as typeof issue.priority });
   }
 
   let showAssigneePicker = false;
@@ -364,15 +369,13 @@
     branch = null;
   }
 
-  function handleSprintChange(e: Event) {
+  function handleSprintChange(value: string) {
     if (!issue) return;
-    const value = (e.target as HTMLSelectElement).value;
     updateIssue(issue.id, { sprintId: value || null } as Partial<Issue>);
   }
 
-  function handlePointsChange(e: Event) {
+  function handlePointsChange(value: string) {
     if (!issue) return;
-    const value = (e.target as HTMLSelectElement).value;
     updateIssue(issue.id, { storyPoints: value ? Number(value) : null });
   }
 
@@ -382,9 +385,9 @@
     updateIssue(issue.id, { dueDate: value || null } as Partial<Issue>);
   }
 
-  function handleFieldChange(fieldId: string, e: Event) {
+  function handleFieldChange(fieldId: string, value: string) {
     if (!issue) return;
-    setIssueField(issue.id, fieldId, (e.target as HTMLSelectElement).value);
+    setIssueField(issue.id, fieldId, value);
   }
 
   async function submitWorklog() {
@@ -525,32 +528,35 @@
         {#if $featureFlags.priority}
           <div class="field">
             <span class="field-label">{$t('issueDrawer.priorityLabel')}</span>
-            <select class="field-select" value={issue.priority} on:change={handlePriorityChange}>
-              {#each ['highest', 'high', 'medium', 'low', 'lowest'] as p}<option value={p}>{$t(`common.priority.${p}`)}</option>{/each}
-            </select>
+            <Select
+              ariaLabel={$t('issueDrawer.priorityLabel')}
+              value={issue.priority}
+              options={['highest', 'high', 'medium', 'low', 'lowest'].map((p) => ({ value: p, label: $t(`common.priority.${p}`) }))}
+              onChange={handlePriorityChange}
+            />
           </div>
         {/if}
         {#if $featureFlags.storyPoints}
           <div class="field">
             <span class="field-label">{$t('issueDrawer.storyPointsLabel')}</span>
-            <select
-              class="field-select points-select"
-              style={issue.storyPoints ? `background:${storyPointColor(issue.storyPoints).bg};color:${storyPointColor(issue.storyPoints).text}` : ''}
-              value={issue.storyPoints ?? ''}
-              on:change={handlePointsChange}
-            >
-              <option value="">—</option>
-              {#each STORY_POINT_VALUES as p}<option value={p}>{p}</option>{/each}
-            </select>
+            <Select
+              ariaLabel={$t('issueDrawer.storyPointsLabel')}
+              value={issue.storyPoints ? String(issue.storyPoints) : ''}
+              options={[{ value: '', label: '—' }, ...STORY_POINT_VALUES.map((p) => ({ value: String(p), label: String(p) }))]}
+              tone={issue.storyPoints ? `background:${storyPointColor(issue.storyPoints).bg};color:${storyPointColor(issue.storyPoints).text};font-weight:700` : ''}
+              onChange={handlePointsChange}
+            />
           </div>
         {/if}
         {#if $featureFlags.sprints}
           <div class="field">
             <span class="field-label">{$t('issueDrawer.sprintLabel')}</span>
-            <select class="field-select" value={issue.sprintId ?? ''} on:change={handleSprintChange}>
-              <option value="">{$t('issueDrawer.noSprint')}</option>
-              {#each $sprints as s (s.id)}<option value={s.id}>{s.name} ({$t(`backlog.sprintStates.${s.state}`)})</option>{/each}
-            </select>
+            <Select
+              ariaLabel={$t('issueDrawer.sprintLabel')}
+              value={issue.sprintId ?? ''}
+              options={[{ value: '', label: $t('issueDrawer.noSprint') }, ...$sprints.map((sp) => ({ value: sp.id, label: `${sp.name} (${$t(`backlog.sprintStates.${sp.state}`)})` }))]}
+              onChange={handleSprintChange}
+            />
           </div>
         {/if}
         {#if $featureFlags.dueDates}
@@ -564,10 +570,12 @@
           <div class="field">
             <span class="field-label">{fd.name}</span>
             {#if fd.type === 'select'}
-              <select class="field-select" value={current?.value ?? ''} on:change={(e) => handleFieldChange(fd.id, e)}>
-                <option value="">—</option>
-                {#each fd.options ?? [] as opt (opt.id)}<option value={opt.id}>{opt.label}</option>{/each}
-              </select>
+              <Select
+                ariaLabel={fd.name}
+                value={String(current?.value ?? '')}
+                options={[{ value: '', label: '—' }, ...(fd.options ?? []).map((opt) => ({ value: opt.id, label: opt.label }))]}
+                onChange={(v) => handleFieldChange(fd.id, v)}
+              />
             {/if}
           </div>
         {/each}
@@ -823,7 +831,7 @@
 {/if}
 
 <style>
-  .profile-link { display: inline-flex; align-items: center; gap: inherit; cursor: pointer; border-radius: 6px; }
+  .profile-link { display: inline-flex; align-items: center; gap: inherit; cursor: pointer; border-radius: var(--r-md); }
   .profile-link:hover { text-decoration: underline; text-decoration-color: var(--text-3); text-underline-offset: 3px; }
   .profile-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .drawer {
@@ -831,108 +839,106 @@
     display: flex; flex-direction: column; height: 100%; overflow: hidden;
   }
   .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 10px; border-bottom: 1px solid var(--border); flex: 0 0 auto; }
-  .crumb { font-size: 11.5px; color: var(--text-3); }
+  .crumb { font-size: var(--fs-xs); color: var(--text-3); }
   .crumb b { color: var(--text-2); font-weight: 600; }
-  .icon-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; color: var(--text-2); }
-  .icon-btn:hover { background: var(--surface-sunken); color: var(--text); }
   .drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 32px; }
   .key-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .type-icon { width: 18px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; background: var(--success-soft); color: var(--success); }
+  .type-icon { width: 18px; height: 18px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; background: var(--success-soft); color: var(--success); }
   .type-icon.bug { background: var(--critical-soft); color: var(--critical); }
   .type-icon.task { background: var(--info-soft); color: var(--info); }
-  .key { font-size: 12.5px; color: var(--text-2); }
+  .key { font-size: var(--fs-sm); color: var(--text-2); }
   .status-pill {
     position: relative; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
-    padding: 5px 10px; border-radius: 99px;
-    font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; background: var(--surface-2); color: var(--text-2);
+    padding: 5px 10px; border-radius: var(--r-pill);
+    font-size: var(--fs-xs); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; background: var(--surface-2); color: var(--text-2);
   }
   .status-pill.inprogress { background: var(--info-soft); color: var(--info); }
   .status-pill.done { background: var(--success-soft); color: var(--success); }
   .status-pill-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; cursor: pointer; appearance: none; }
   .title-input {
     width: 100%; font: inherit; font-size: 16.5px; font-weight: 700; line-height: 1.35; margin: 0 0 16px;
-    color: var(--text); background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; margin-left: -6px;
+    color: var(--text); background: none; border: 1px solid transparent; border-radius: var(--r-md); padding: 4px 6px; margin-left: -6px;
   }
   .title-input:hover, .title-input:focus { border-color: var(--border); outline: none; background: var(--surface-2); }
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-bottom: 18px; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field-label { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); }
-  .field-value { font-size: 12.5px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 6px; text-transform: capitalize; }
-  .field-select, .field-input {
-    font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 0 6px; text-transform: capitalize;
+  /* Property rows: the label on the left, the value on the right, so a column of fields reads like a list, not a form. */
+  .field-grid { display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; }
+  .field { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 34px; }
+  .field-label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); }
+  .field-value { font-size: var(--fs-sm); font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 6px; text-transform: capitalize; }
+  .field-input {
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 0 6px; text-transform: capitalize;
     box-sizing: border-box; height: 30px; width: 100%; line-height: normal;
   }
   .field-input[type="date"] { text-transform: uppercase; }
-  .points-select { font-weight: 700; border-color: transparent; }
   .points-warning {
-    display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--warning);
-    background: var(--warning-soft); border-radius: 7px; padding: 8px 10px; margin: -8px 0 18px;
+    display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--warning);
+    background: var(--warning-soft); border-radius: var(--r-md); padding: 8px 10px; margin: -8px 0 18px;
   }
   .assignee-field { position: relative; }
   .assignee-control { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .assignee-chip {
-    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px 3px 5px;
+    display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 8px 3px 5px;
   }
   .chip-remove { display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-3); cursor: pointer; padding: 0; }
   .chip-remove:hover { color: var(--text); }
   .assignee-add {
-    font-size: 12px; color: var(--text-3); background: var(--surface-2); border: 1px dashed var(--border);
-    border-radius: 999px; padding: 3px 10px; cursor: pointer;
+    font-size: var(--fs-sm); color: var(--text-3); background: var(--surface-2); border: 1px dashed var(--border);
+    border-radius: var(--r-pill); padding: 3px 10px; cursor: pointer;
   }
   .assignee-add:hover { color: var(--text); border-color: var(--text-3); }
   .assignee-popover {
     position: absolute; top: calc(100% + 4px); left: 0; z-index: 10; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-height: 220px; overflow-y: auto; min-width: 200px;
+    border-radius: var(--r-md); padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-height: 220px; overflow-y: auto; min-width: 200px;
   }
-  .assignee-option { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); padding: 5px 6px; border-radius: 5px; cursor: pointer; }
+  .assignee-option { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text); padding: 5px 6px; border-radius: var(--r-sm); cursor: pointer; }
   .assignee-option:hover { background: var(--surface-2); }
   .agents-section { position: relative; }
   /* Mobile equivalent of .assignee-popover/.assignee-option — same checkbox-list content, sized
      for a BottomSheet's touch rows instead of a mouse-hover popover. */
   .sheet-picker-list { display: flex; flex-direction: column; gap: 2px; }
-  .sheet-picker-option { display: flex; align-items: center; gap: 10px; padding: 11px 8px; border-radius: 10px; font-size: 14px; color: var(--text); }
+  .sheet-picker-option { display: flex; align-items: center; gap: 10px; padding: 11px 8px; border-radius: var(--r-md); font-size: var(--fs-lg); color: var(--text); }
   .sheet-picker-option:active { background: var(--surface-sunken); }
   .sheet-picker-option input[type="checkbox"] { width: 18px; height: 18px; flex: 0 0 auto; }
   .sheet-picker-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .branch-row { display: inline-flex; align-items: center; gap: 6px; }
   .branch-link {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--accent-strong);
-    background: var(--accent-soft); border-radius: 7px; padding: 5px 10px;
+    display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong);
+    background: var(--accent-soft); border-radius: var(--r-md); padding: 5px 10px;
   }
   .branch-link:hover { text-decoration: underline; }
   .agent-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .agent-chip {
-    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px 3px 5px;
+    display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 8px 3px 5px;
   }
   .chip-name { display: inline-flex; align-items: center; gap: 5px; font: inherit; color: inherit; cursor: pointer; }
   .chip-name:hover { color: var(--accent-strong); }
   .chip-run {
-    font-size: 10.5px; font-weight: 600; color: var(--text-3); background: none; border: 1px solid var(--border);
-    border-radius: 999px; padding: 1px 7px; cursor: pointer;
+    font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); background: none; border: 1px solid var(--border);
+    border-radius: var(--r-pill); padding: 1px 7px; cursor: pointer;
   }
   .chip-run:hover:not(:disabled) { color: var(--text); border-color: var(--text-3); }
   .chip-run:disabled { opacity: .5; cursor: default; }
-  .agents-empty { font-size: 12px; color: var(--text-3); font-style: italic; }
-  .agents-hint { font-size: 12px; color: var(--text-3); margin: 0 0 8px; }
+  .agents-empty { font-size: var(--fs-sm); color: var(--text-3); font-style: italic; }
+  .agents-hint { font-size: var(--fs-sm); color: var(--text-3); margin: 0 0 8px; }
   .agent-picker-option { gap: 6px; }
-  .section-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 0 0 8px; }
+  .section-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 0 0 8px; }
   .section { margin-bottom: 20px; }
   .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
   .tabs button {
-    font-size: 12px; font-weight: 600; color: var(--text-3); padding: 6px 4px 8px; margin-right: 14px;
+    font-size: var(--fs-sm); font-weight: 600; color: var(--text-3); padding: 6px 4px 8px; margin-right: 14px;
     border-bottom: 2px solid transparent; cursor: pointer;
   }
   .tabs button:hover { color: var(--text-2); }
   .tabs button.active { color: var(--text); border-bottom-color: var(--accent); }
-  .activity-empty { font-size: 12px; color: var(--text-3); }
+  .activity-empty { font-size: var(--fs-sm); color: var(--text-3); }
   .activity-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow-y: auto; }
-  .activity-list li { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+  .activity-list li { font-size: var(--fs-sm); color: var(--text-2); line-height: 1.5; }
   .activity-row {
     display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; font: inherit; color: inherit;
-    padding: 4px 2px; border-radius: 4px; cursor: pointer;
+    padding: 4px 2px; border-radius: var(--r-sm); cursor: pointer;
   }
   .activity-row:hover { background: var(--surface-2); }
   .activity-system-avatar {
@@ -942,107 +948,61 @@
   .activity-actor { font-weight: 600; color: var(--text); }
   .activity-desc { flex: 1; }
   .activity-time { color: var(--text-3); }
-  .activity-detail { margin: 2px 2px 6px 24px; padding: 8px 10px; background: var(--surface-2); border-radius: 6px; font-size: 12px; color: var(--text-2); }
+  .activity-detail { margin: 2px 2px 6px 24px; padding: 8px 10px; background: var(--surface-2); border-radius: var(--r-md); font-size: var(--fs-sm); color: var(--text-2); }
   .activity-detail-body { margin-top: 6px; }
   .activity-group-list { list-style: none; margin: 2px 0 6px 24px; padding: 0 0 0 10px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 1px; }
-  .activity-child { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 3px 4px; border-radius: 4px; text-align: left; font: inherit; color: inherit; }
+  .activity-child { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 3px 4px; border-radius: var(--r-sm); text-align: left; font: inherit; color: inherit; }
   .activity-child.clickable { cursor: pointer; }
   .activity-child.clickable:hover { background: var(--surface-2); }
   .activity-child-time { flex: 0 0 auto; min-width: 58px; color: var(--text-3); font-variant-numeric: tabular-nums; }
   .desc-view {
     display: block; width: 100%; text-align: left; font: inherit; background: var(--surface-2); border: 1px solid transparent;
-    border-radius: 8px; padding: 8px; cursor: text; min-height: 40px;
+    border-radius: var(--r-md); padding: 8px; cursor: text; min-height: 40px;
   }
   .desc-view:hover { border-color: var(--border); }
-  .desc-placeholder { font-size: 12.5px; color: var(--text-3); }
-  .markdown { font-size: 12.5px; color: var(--text-2); line-height: 1.65; }
-  .markdown :global(p) { margin: 0 0 8px; }
-  .markdown :global(p:last-child) { margin-bottom: 0; }
-  .markdown :global(ul), .markdown :global(ol) { margin: 0 0 8px; padding-left: 20px; }
-  .markdown :global(code) { font-family: 'Mono', ui-monospace, monospace; font-size: 11.5px; background: var(--surface-sunken); padding: 1px 4px; border-radius: 4px; font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
-  .markdown :global(pre) { background: var(--surface-sunken); border-radius: 6px; padding: 8px; overflow-x: auto; margin: 0 0 8px; }
-  .markdown :global(pre code) { background: none; padding: 0; }
-  .markdown :global(a) { color: var(--accent-strong); }
-  .markdown :global(blockquote) { border-left: 2px solid var(--border); margin: 0 0 8px; padding-left: 10px; color: var(--text-3); }
-  .markdown :global(img) { max-width: 100%; border-radius: 6px; }
-  .markdown :global(.mention) {
-    cursor: pointer;
-    font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: 4px; padding: 0 3px;
-  }
-  .markdown :global(.mention-agent) { color: var(--agent-accent); background: var(--agent-accent-soft); }
-  /* Mentions open a profile card, so they react to the pointer: the pill's tint deepens slightly while hovered. */
-  .markdown :global(.mention) { transition: background-color .12s ease; }
-  .markdown :global(.mention:hover) { background: color-mix(in srgb, var(--accent-strong) 24%, transparent); }
-  .markdown :global(.mention-agent:hover) { background: color-mix(in srgb, var(--agent-accent) 30%, transparent); }
-  /* highlight.js token colors for fenced code blocks (see renderMarkdown in util.ts) — built
-     from the same tokens as the rest of the theme, so highlighted code follows the light/dark
-     toggle and color scheme without needing its own separate hljs theme stylesheet. */
-  .markdown :global(.hljs-comment), .markdown :global(.hljs-quote) { color: var(--text-3); font-style: italic; }
-  .markdown :global(.hljs-keyword), .markdown :global(.hljs-selector-tag), .markdown :global(.hljs-literal),
-  .markdown :global(.hljs-subst), .markdown :global(.hljs-tag), .markdown :global(.hljs-name) { color: var(--accent-strong); font-weight: 600; }
-  .markdown :global(.hljs-string), .markdown :global(.hljs-doctag), .markdown :global(.hljs-regexp),
-  .markdown :global(.hljs-addition) { color: var(--success); }
-  .markdown :global(.hljs-number), .markdown :global(.hljs-symbol), .markdown :global(.hljs-deletion) { color: var(--warning); }
-  .markdown :global(.hljs-title), .markdown :global(.hljs-section), .markdown :global(.hljs-selector-id) { color: var(--info); font-weight: 600; }
-  .markdown :global(.hljs-type), .markdown :global(.hljs-built_in), .markdown :global(.hljs-builtin-name),
-  .markdown :global(.hljs-class .hljs-title) { color: var(--epic-c); }
-  .markdown :global(.hljs-attribute), .markdown :global(.hljs-variable), .markdown :global(.hljs-template-variable) { color: var(--critical); }
-  .markdown :global(.hljs-attr) { color: var(--info); }
-  .markdown :global(.hljs-meta) { color: var(--text-3); }
-  .markdown :global(.hljs-emphasis) { font-style: italic; }
-  .markdown :global(.hljs-strong) { font-weight: 700; }
-  /* Line-number gutter added by the lineNumbers action (highlightjs-line-numbers.js) — turns
-     a highlighted <code class="hljs"> into a <table class="hljs-ln">, one <tr> per line. The
-     library itself only injects structural CSS (border-collapse, td padding); all the actual
-     color/spacing here is ours, on the same tokens as the syntax colors above. */
-  .markdown :global(.hljs-ln) { width: 100%; }
-  .markdown :global(.hljs-ln-numbers) {
-    text-align: right; vertical-align: top; width: 1%; white-space: nowrap; user-select: none;
-    color: var(--text-3); border-right: 1px solid var(--border); padding-right: 8px;
-  }
-  .markdown :global(.hljs-ln-code) { vertical-align: top; padding-left: 10px; }
-  .advanced-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); padding: 4px 0; }
+  .desc-placeholder { font-size: var(--fs-sm); color: var(--text-3); }
+  .advanced-toggle { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); padding: 4px 0; }
   .advanced-toggle:hover { color: var(--text); }
   .advanced-body { margin-top: 14px; display: flex; flex-direction: column; gap: 20px; }
   .subsection { display: flex; flex-direction: column; }
   .time-track { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .time-bar { flex: 1; height: 7px; border-radius: 99px; background: var(--surface-sunken); overflow: hidden; }
-  .time-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-  .time-label { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+  .time-bar { flex: 1; height: 7px; border-radius: var(--r-pill); background: var(--surface-sunken); overflow: hidden; }
+  .time-bar > span { display: block; height: 100%; background: var(--accent); border-radius: var(--r-pill); }
+  .time-label { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
   .new-comment { margin-top: 4px; }
   .inline-form { display: flex; gap: 6px; margin-top: 6px; }
   .inline-input {
-    font: inherit; font-size: 12px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 5px 7px; flex: 1; min-width: 0;
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 5px 7px; flex: 1; min-width: 0;
   }
   .inline-input.small { flex: 0 0 60px; }
-  .inline-btn { font-size: 12px; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: 6px; padding: 5px 10px; flex: 0 0 auto; }
+  .inline-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: var(--r-md); padding: 5px 10px; flex: 0 0 auto; }
 
   @media (max-width: 767px) {
     .drawer-body { padding: 14px 14px 28px; }
-    .field-grid { grid-template-columns: 1fr; gap: 14px; }
+    .field-grid { gap: 10px; }
+    .field { grid-template-columns: 1fr; gap: 4px; }
     .assignee-field { grid-column: auto; }
     .drawer-head { padding: 12px 14px 10px; }
-    .icon-btn { width: 44px; height: 44px; }
-    .title-input { font-size: 17px; }
+    .title-input { font-size: var(--fs-xl); }
     /* Selects/inputs go from a cramped 30px desktop row to a real ~40px tap target; app.css
        separately forces their font-size to 16px here to stop iOS auto-zoom-on-focus. */
-    .field-select, .field-input { height: 40px; padding: 0 10px; }
+    .field-input { height: 40px; padding: 0 10px; }
     /* A date value ("MM/DD/YYYY") is short and fixed-width — letting it stretch to the full
        grid column (like Priority/Sprint's longer option text legitimately needs to) just reads
        as an oversized field for what it holds, so it gets its own narrower cap instead. */
     .field-input[type="date"] { max-width: 165px; padding: 0 8px; }
-    .field-label { font-size: 11px; }
+    .field-label { font-size: var(--fs-xs); }
     /* The visible label is a span (see the markup comment), so it's untouched by app.css's
        forced 16px select font-size — free to size for readability/touch instead of inheriting
        the zoom-prevention font size. Nudged up slightly from desktop's 11.5px/5px-10px, in line
        with this drawer's other mobile chips (assignee-chip, due-chip), not blown up like the
        old `<select>`-as-pill was. */
-    .status-pill { padding: 7px 13px; font-size: 12.5px; }
-    .assignee-chip, .agent-chip { padding: 5px 10px 5px 6px; font-size: 13px; }
-    .assignee-add { padding: 6px 12px; font-size: 13px; }
+    .status-pill { padding: 7px 13px; font-size: var(--fs-sm); }
+    .assignee-chip, .agent-chip { padding: 5px 10px 5px 6px; font-size: var(--fs-md); }
+    .assignee-add { padding: 6px 12px; font-size: var(--fs-md); }
     .chip-remove :global(svg) { width: 13px; height: 13px; }
-    .tabs button { padding: 9px 4px 10px; font-size: 13px; margin-right: 18px; }
+    .tabs button { padding: 9px 4px 10px; font-size: var(--fs-md); margin-right: 18px; }
     .activity-row { padding: 8px 4px; min-height: 44px; }
     .activity-child { padding: 6px 4px; }
     .desc-view { padding: 11px; }

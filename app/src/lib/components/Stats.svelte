@@ -74,28 +74,28 @@
 <style>
   .stats-view { flex: 1; overflow-y: auto; padding: 28px 32px; max-width: 720px; }
   .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
-  h1 { font-size: 19px; font-weight: 700; color: var(--text); margin: 0; }
+  h1 { font-size: var(--fs-xl); font-weight: 700; color: var(--text); margin: 0; }
 
-  .window-switcher { display: flex; align-items: center; gap: 2px; background: var(--surface-sunken); border-radius: 8px; padding: 3px; flex-shrink: 0; }
-  .view-tab { padding: 5px 12px; font-size: 12.5px; font-weight: 500; color: var(--text-2); border-radius: 6px; }
+  .window-switcher { display: flex; align-items: center; gap: 2px; background: var(--surface-sunken); border-radius: var(--r-md); padding: 3px; flex-shrink: 0; }
+  .view-tab { padding: 5px 12px; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); border-radius: var(--r-md); }
   .view-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
 
   .status-card { padding: 24px 0; }
-  .status-title { font-size: 13px; color: var(--text-2); }
+  .status-title { font-size: var(--fs-md); color: var(--text-2); }
 
-  .subsection-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 24px 0 10px; }
+  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 24px 0 10px; }
   .subsection-label:first-of-type { margin-top: 0; }
   .usage-label { display: flex; align-items: center; justify-content: space-between; }
-  .total-seconds { font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: none; letter-spacing: normal; }
+  .total-seconds { font-size: var(--fs-sm); font-weight: 600; color: var(--text-3); text-transform: none; letter-spacing: normal; }
 
-  .no-activity { font-size: 12px; color: var(--text-3); font-style: italic; margin: 0; }
+  .no-activity { font-size: var(--fs-sm); color: var(--text-3); font-style: italic; margin: 0; }
 
   .bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 8px 0; }
   .bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; }
   /* A visible baseline the whole chart sits on — without it, 29 near-invisible zero-height
      tracks next to one tall bar just reads as blank space with a stray bar in it, not a chart. */
-  .bar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; background: var(--surface-sunken); border-radius: 3px 3px 0 0; border-bottom: 2px solid var(--border); overflow: hidden; }
-  .bar-fill { display: block; width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 1px; }
+  .bar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; background: var(--surface-sunken); border-radius: var(--r-sm) var(--r-sm) 0 0; border-bottom: 2px solid var(--border); overflow: hidden; }
+  .bar-fill { display: block; width: 100%; background: var(--accent); border-radius: var(--r-sm) var(--r-sm) 0 0; min-height: 1px; }
   /* Rotated so a 6-character label ("Aug 16") needs far less horizontal room than its own
      ~24px-wide column — upright text at this bar count overflowed into neighboring columns. */
   .bar-label {
@@ -104,17 +104,17 @@
   }
 
   .ticket-list { display: flex; flex-direction: column; gap: 4px; }
-  .ticket-row { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 6px 0; }
+  .ticket-row { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); padding: 6px 0; }
   .ticket-key { color: var(--text-3); flex: 0 0 auto; }
   .ticket-title { color: var(--text-2); flex: 1 1 auto; min-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ticket-bar { width: 96px; height: 6px; border-radius: 99px; background: var(--surface-sunken); overflow: hidden; flex: 0 0 auto; }
-  .ticket-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .ticket-bar { width: 96px; height: 6px; border-radius: var(--r-pill); background: var(--surface-sunken); overflow: hidden; flex: 0 0 auto; }
+  .ticket-bar > span { display: block; height: 100%; border-radius: var(--r-pill); background: var(--accent); }
   .ticket-count { color: var(--text-3); flex: 0 0 auto; width: 2em; text-align: right; }
 
   @media (max-width: 767px) {
     .stats-view { padding: 16px; }
     .header { margin-bottom: 16px; }
-    h1 { font-size: 17px; }
+    h1 { font-size: var(--fs-xl); }
     .bar-chart { height: 90px; }
     .bar-label { display: none; }
     .ticket-title { min-width: 60px; }

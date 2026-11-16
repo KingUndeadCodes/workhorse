@@ -4,7 +4,8 @@
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
   import KeyboardNavHint from './KeyboardNavHint.svelte';
-  import { legalColumnTarget } from '../util';
+  import EmptyBoard from './EmptyBoard.svelte';
+  import { columnKind, legalColumnTarget } from '../util';
   import { board, draggedIssueId, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, statusCategories, workflow } from '../stores/workspace';
   import { issueFiltersStore, issueMatchesFilters } from '../stores/issueFilters';
   import { t } from '../i18n';
@@ -164,13 +165,12 @@
   }
 
   /** Display-only grouping color, not domain data — falls back to the accent for any epic beyond the ones we have a curated color for. */
-  const epicColors: Record<string, string> = {
-    epic_checkout: 'var(--epic-a)',
-    epic_fraud: 'var(--epic-b)',
-    epic_platform: 'var(--epic-c)',
-  };
+  const EPIC_PALETTE = ['var(--epic-a)', 'var(--epic-b)', 'var(--epic-c)', 'var(--info)', 'var(--success)', 'var(--warning)'];
   function colorForEpic(epicId: string): string {
-    return epicColors[epicId] ?? 'var(--accent)';
+    // A stable pick per epic id, so any epic gets a color and it doesn't change between renders.
+    let hash = 0;
+    for (let i = 0; i < epicId.length; i++) hash = (hash * 31 + epicId.charCodeAt(i)) >>> 0;
+    return EPIC_PALETTE[hash % EPIC_PALETTE.length];
   }
 
   /**
@@ -223,6 +223,10 @@
   // swimlane-per-epic layout below otherwise — on a brand-new project with zero epics yet,
   // every issue would silently vanish from the board despite existing.
   $: ungroupedIssues = trackedIssues.filter((i) => !i.parentId || !epicIds.has(i.parentId));
+  // Nothing to lay out: say why instead of drawing empty lanes. No issues at all (epics aside) is a new project; issues
+  // that exist but are all filtered out is a different message with a way back.
+  $: hasWork = allIssues.some((i) => i.issueTypeId !== epicTypeId);
+  $: emptyMode = !hasWork && epics.length === 0 ? ('project' as const) : hasWork && trackedIssues.length === 0 ? ('filtered' as const) : null;
   $: columns = $board?.columns ?? [];
   $: columnCounts = columns.map((col) => issuesInColumn(trackedIssues, col.statusIds).length);
   $: doneStatusIds = new Set(
@@ -253,7 +257,7 @@
       {#each columns as col, i}
         <div class="col-head">
           <div class="col-head-title">
-            <span class="col-dot" class:todo={i === 0} class:progress={i === 1} class:review={i === 2} class:done={i === 3}></span>
+            <span class="col-dot" class:inProgress={columnKind(col.statusIds, $workflow, $statusCategories) === 'inProgress'} class:done={columnKind(col.statusIds, $workflow, $statusCategories) === 'done'}></span>
             <span class="col-name">{col.name}</span>
             {#if !col.wipLimit}<span class="col-count">{columnCounts[i]}</span>{/if}
           </div>
@@ -264,6 +268,9 @@
       {/each}
     </div>
 
+    {#if emptyMode}
+      <EmptyBoard mode={emptyMode} />
+    {:else}
     <!-- Also shown when there are no epics at all (even with zero ungrouped issues) — without
          that, a project with no epics and no issues yet rendered a totally blank board: column
          headers with nothing underneath, no "No issues" placeholder, nothing to click into. -->
@@ -277,11 +284,15 @@
           {#each columns as col, ci}
             {@const cellIssues = issuesInColumn(ungroupedIssues, col.statusIds)}
             {@const key = cellKey('no-epic', col.id)}
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex: tabindex is only ever -1 (never in the Tab order): it makes an empty cell a target the arrow-key navigation can move a held card into. -->
             <div
               id="nav-cell-0-{ci}"
+              role="group"
+              aria-label={col.name}
               class="cell"
               class:drag-over={dragOverCell === key}
               class:drop-blocked={$draggedIssueId && !acceptsDrop(col.statusIds)}
+              class:dragging={!!$draggedIssueId}
               class:nav-cell={cellIssues.length === 0}
               tabindex={cellIssues.length === 0 ? -1 : undefined}
               on:dragover={(e) => { if (acceptsDrop(col.statusIds)) { e.preventDefault(); dragOverCell = key; } }}
@@ -290,7 +301,7 @@
             >
               <span class="cell-label">{col.name}</span>
               {#if cellIssues.length === 0}
-                <div class="cell-empty">{$t('board.noIssues')}</div>
+                <div class="cell-empty"><span>{$t('board.noIssues')}</span></div>
               {:else}
                 <div class="cell-list" role="list" aria-label="{col.name} — {$t('board.noEpic')}">
                   {#each cellIssues as issue (issue.id)}
@@ -332,11 +343,15 @@
           {#each columns as col, ci}
             {@const cellIssues = issuesInColumn(epicTrackedIssues, col.statusIds)}
             {@const key = cellKey(epic.id, col.id)}
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex: tabindex is only ever -1 (never in the Tab order): it makes an empty cell a target the arrow-key navigation can move a held card into. -->
             <div
               id="nav-cell-{si}-{ci}"
+              role="group"
+              aria-label={col.name}
               class="cell"
               class:drag-over={dragOverCell === key}
               class:drop-blocked={$draggedIssueId && !acceptsDrop(col.statusIds)}
+              class:dragging={!!$draggedIssueId}
               class:nav-cell={cellIssues.length === 0}
               tabindex={cellIssues.length === 0 ? -1 : undefined}
               on:dragover={(e) => { if (acceptsDrop(col.statusIds)) { e.preventDefault(); dragOverCell = key; } }}
@@ -345,7 +360,7 @@
             >
               <span class="cell-label">{col.name}</span>
               {#if cellIssues.length === 0}
-                <div class="cell-empty">{$t('board.noIssues')}</div>
+                <div class="cell-empty"><span>{$t('board.noIssues')}</span></div>
               {:else}
                 <div class="cell-list" role="list" aria-label="{col.name} — {epic.title}">
                   {#each cellIssues as issue (issue.id)}
@@ -369,6 +384,7 @@
         </div>
       </div>
     {/each}
+    {/if}
   </div>
 </div>
 
@@ -393,25 +409,26 @@
   .col-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; }
   .col-head-title { display: flex; align-items: center; gap: 7px; }
   .col-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
-  .col-dot.progress { background: var(--info); }
-  .col-dot.review { background: var(--warning); }
+  .col-dot.inProgress { background: var(--info); }
   .col-dot.done { background: var(--success); }
-  .col-name { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
-  .col-count { font-size: 11px; color: var(--text-3); }
-  .wip-badge { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--success-soft); color: var(--success); }
+  .col-name { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+  .col-count { font-size: var(--fs-xs); color: var(--text-3); }
+  .wip-badge { font-size: var(--fs-xs); font-weight: 600; padding: 1px 7px; border-radius: var(--r-pill); background: var(--success-soft); color: var(--success); }
   .wip-badge.at-limit { background: var(--warning-soft); color: var(--warning); }
 
   .swimlane { margin-bottom: 6px; }
   .swimlane-head { display: flex; align-items: center; gap: 10px; padding: 12px 6px 8px; margin-top: 8px; }
-  .epic-dot { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 9px; }
-  .epic-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
-  .epic-progress { font-size: 11px; color: var(--text-3); }
-  .epic-bar { width: 64px; height: 4px; border-radius: 99px; background: var(--surface-sunken); overflow: hidden; }
-  .epic-bar > span { display: block; height: 100%; border-radius: 99px; }
+  .epic-dot { width: 9px; height: 9px; border-radius: var(--r-sm); flex: 0 0 9px; }
+  .epic-name { font-size: var(--fs-sm); font-weight: 700; color: var(--text); }
+  .epic-progress { font-size: var(--fs-xs); color: var(--text-3); }
+  .epic-bar { width: 64px; height: 4px; border-radius: var(--r-pill); background: var(--surface-sunken); overflow: hidden; }
+  .epic-bar > span { display: block; height: 100%; border-radius: var(--r-pill); }
   .swimlane-body { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(200px, 1fr)); gap: 14px; }
+  /* No panel behind the cards: the column header already says where you are, and a box around boxes made every board
+     look busy. The cell is just a drop zone; it only draws itself while something is dragged over it. */
   .cell {
-    background: var(--surface-sunken); border-radius: 10px; padding: 8px; min-height: 56px;
-    display: flex; flex-direction: column; gap: 8px; transition: background .1s ease;
+    border-radius: var(--r-md); padding: 0; min-height: 56px;
+    display: flex; flex-direction: column; gap: 8px; transition: background var(--dur-1) ease;
   }
   .cell-list { display: flex; flex-direction: column; gap: 8px; }
   .cell.drop-blocked { opacity: .45; }
@@ -419,7 +436,11 @@
   /* Empty cells are always focusable (tabindex="-1") so a held card can be walked into a column
      with nothing in it yet. */
   .cell.nav-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); }
-  .cell-empty { display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 11.5px; min-height: 40px; border: 1px dashed var(--border); border-radius: 8px; }
+  .cell-empty { display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: var(--fs-xs); min-height: 40px; border-radius: var(--r-md); }
+  /* An empty cell is plain space until a card is being dragged, then it shows where it can land. */
+  .cell-empty > span { opacity: 0; transition: opacity var(--dur-1) ease; }
+  .cell.dragging .cell-empty { border: 1px dashed var(--border); }
+  .cell.dragging .cell-empty > span { opacity: 1; }
   .cell-label { display: none; }
 
   /* Below this width, four side-by-side 200px-min columns simply can't fit — a horizontal-
@@ -431,10 +452,10 @@
     .board-inner { min-width: 0; }
     .board-head { display: none; }
     .swimlane-body { grid-template-columns: 1fr; gap: 12px; }
-    .cell-label { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 2px; }
-    .cell { padding: 10px; gap: 10px; }
+    .cell-label { display: block; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 2px; }
+    .cell { padding: 0; gap: 10px; }
     .swimlane-head { padding: 14px 4px 10px; gap: 12px; }
-    .epic-name { font-size: 13.5px; }
-    .epic-progress { font-size: 12px; }
+    .epic-name { font-size: var(--fs-md); }
+    .epic-progress { font-size: var(--fs-sm); }
   }
 </style>

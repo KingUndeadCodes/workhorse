@@ -124,9 +124,8 @@
     </button>
   {/each}
 
-  <button type="button" class="nav-btn create-btn" on:click={() => (showNewCreate = true)}>
+  <button type="button" class="nav-btn create-btn" aria-label={$t('mobileNav.newTab')} on:click={() => (showNewCreate = true)}>
     <span class="create-circle"><Icon name="plus" size={18} /></span>
-    <span>{$t('mobileNav.newTab')}</span>
   </button>
 
   <button type="button" class="nav-btn" class:active={showProjects} on:click={() => (showProjects = true)}>
@@ -140,7 +139,7 @@
     class:active={showMore || $currentView === 'settings' || $currentView === 'stats' || $currentView === 'myIssues'}
     on:click={() => (showMore = true)}
   >
-    <Icon name="gear" size={19} />
+    <Icon name="ellipsis" size={19} />
     <span>{$t('mobileNav.moreTab')}</span>
   </button>
 </nav>
@@ -210,12 +209,12 @@
       <span class="sheet-row-label">{$t('sidebar.myIssuesLabel')}</span>
     </button>
     <button type="button" class="sheet-row" on:click={goToMembers}>
-      <Icon name="bars" size={15} />
+      <Icon name="list" size={15} />
       <span class="sheet-row-label">{$workspace?.name ?? ''} · {$tn('common.members', memberCount)}</span>
     </button>
     {#if $workspaceFeatures.insights}
       <button type="button" class="sheet-row" on:click={() => goTo('stats')}>
-      <Icon name="columns" size={15} />
+      <Icon name="bars" size={15} />
       <span class="sheet-row-label">{$t('mobileNav.statsRow')}</span>
     </button>
     {/if}
@@ -224,7 +223,7 @@
       <span class="sheet-row-label">{$t('mobileNav.workspaceSettingsRow')}</span>
     </button>
     <button type="button" class="sheet-row danger" on:click={handleLogout}>
-      <Icon name="x" size={15} />
+      <Icon name="logout" size={15} />
       <span class="sheet-row-label">{$t('mobileNav.logOutRow')}</span>
     </button>
   </div>
@@ -252,50 +251,50 @@
     }
     .nav-btn {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; padding: 8px 2px 7px; color: var(--text-3); font-size: 10.5px; font-weight: 600;
+      gap: 3px; padding: 8px 2px 7px; color: var(--text-3); font-size: var(--fs-xs); font-weight: 600;
       min-height: 54px;
     }
     .nav-btn.active { color: var(--accent-strong); }
     .nav-btn :global(svg) { color: inherit; }
     .create-btn { color: var(--text-2); }
+    /* The one button without a label: just the blue circle, centered in the bar (its accessible name is the aria-label). */
     .create-circle {
-      width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      background: var(--component-create-button-bg, var(--accent)); color: var(--component-create-button-fg, var(--accent-on));
-      margin-bottom: 1px;
+      width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: var(--primary); color: var(--primary-on);
     }
 
     .sheet-list { display: flex; flex-direction: column; gap: 2px; }
     .sheet-row {
       display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
-      padding: 13px 10px; border-radius: 10px; font-size: 14.5px; font-weight: 500; color: var(--text);
+      padding: 13px 10px; border-radius: var(--r-md); font-size: var(--fs-lg); font-weight: 500; color: var(--text);
     }
     .sheet-row:active { background: var(--surface-sunken); }
     .sheet-row.active { color: var(--accent-strong); font-weight: 600; background: var(--accent-soft); }
     .sheet-row.danger { color: var(--critical); }
     .sheet-row-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sheet-row :global(svg) { flex: 0 0 auto; }
-    .proj-dot { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 9px; }
+    .proj-dot { width: 9px; height: 9px; border-radius: var(--r-sm); flex: 0 0 9px; }
     .add-row { color: var(--text-3); }
 
-    .more-user-row { display: flex; align-items: center; gap: 12px; padding: 6px 10px 10px; border-bottom: 1px solid var(--border); }
+    .more-user-row { display: flex; align-items: center; gap: 12px; margin-top: -4px; padding: 0 10px 12px; border-bottom: 1px solid var(--border); }
     .more-user-avatar {
       width: 40px; height: 40px; border-radius: 50%; flex: 0 0 40px; display: flex; align-items: center; justify-content: center;
-      background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: 15px;
+      background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: var(--fs-lg);
     }
     .more-user-info { min-width: 0; }
-    .more-user-name { font-size: 14.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .more-user-email { font-size: 12.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .more-user-name { font-size: var(--fs-lg); font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .more-user-email { font-size: var(--fs-sm); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .new-project-form { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 2px; }
     .new-project-input {
-      font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 9px; padding: 10px 12px;
+      font: inherit; font-size: var(--fs-lg); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 10px 12px;
     }
     .new-project-actions { display: flex; gap: 8px; }
-    .sheet-btn { flex: 1; font-size: 13.5px; font-weight: 600; padding: 10px 0; border-radius: 9px; }
+    .sheet-btn { flex: 1; font-size: var(--fs-md); font-weight: 600; padding: 10px 0; border-radius: var(--r-md); }
     .sheet-btn.ghost { color: var(--text-2); background: var(--surface-sunken); }
-    .sheet-btn.primary { color: var(--accent-on); background: var(--accent); }
+    .sheet-btn.primary { color: var(--primary-on); background: var(--primary); }
     .sheet-btn.primary:disabled { opacity: .5; }
-    .new-project-error { font-size: 12px; color: var(--critical); margin: 0; }
+    .new-project-error { font-size: var(--fs-sm); color: var(--critical); margin: 0; }
   }
 </style>

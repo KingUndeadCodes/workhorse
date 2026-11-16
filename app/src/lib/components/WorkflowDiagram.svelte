@@ -471,19 +471,19 @@
 
 <style>
   .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-  .hint { font-size: 11.5px; color: var(--text-3); }
-  .delete-error { font-size: 11.5px; color: var(--critical); margin: -6px 0 10px; }
+  .hint { font-size: var(--fs-xs); color: var(--text-3); }
+  .delete-error { font-size: var(--fs-xs); color: var(--critical); margin: -6px 0 10px; }
   .inline-form { display: flex; gap: 6px; }
   .inline-input, .inline-select {
-    font: inherit; font-size: 12px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 5px 7px;
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 5px 7px;
   }
-  .inline-btn { font-size: 12px; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: 6px; padding: 5px 10px; white-space: nowrap; }
+  .inline-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: var(--r-md); padding: 5px 10px; white-space: nowrap; }
   .inline-btn.ghost { color: var(--text-2); background: var(--surface-2); }
   .inline-btn:disabled { opacity: .5; }
 
   .flow-wrap {
-    position: relative; height: 420px; border: 1px solid var(--border); border-radius: 10px;
+    position: relative; height: 420px; border: 1px solid var(--border); border-radius: var(--r-md);
     background: var(--surface-sunken); margin-bottom: 16px; overflow: hidden;
   }
   .flow-wrap :global(.svelte-flow__attribution) { display: none; }
@@ -514,29 +514,29 @@
     --xy-minimap-background-color: var(--surface-sunken);
   }
   .flow-wrap :global(.svelte-flow__edge-textbg) { fill: var(--surface-sunken); }
-  .flow-wrap :global(.svelte-flow__controls) { box-shadow: none; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .flow-wrap :global(.svelte-flow__controls) { box-shadow: none; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
   .flow-wrap :global(.svelte-flow__controls-button) { border: none; border-bottom: 1px solid var(--border); }
 
   .edit-panel {
     position: fixed; right: 32px; bottom: 32px; width: 220px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; box-shadow: var(--shadow-lg); padding: 14px; display: flex; flex-direction: column; gap: 10px; z-index: 30;
+    border-radius: var(--r-md); box-shadow: var(--shadow-lg); padding: 14px; display: flex; flex-direction: column; gap: 10px; z-index: 30;
   }
-  .edit-title { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
-  .field { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
-  .field input { font: inherit; font-size: 12.5px; text-transform: none; font-weight: 400; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+  .edit-title { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
+  .field input { font: inherit; font-size: var(--fs-sm); text-transform: none; font-weight: 400; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 6px 8px; }
   .edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
 
-  .subsection-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
+  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
   .list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
-  .row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: var(--surface-2); font-size: 12.5px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-md); background: var(--surface-2); font-size: var(--fs-sm); }
   .row-name { font-weight: 600; color: var(--text); flex: 1; }
-  .row-tag { color: var(--text-3); font-size: 11.5px; }
-  .icon-btn.small { width: 20px; height: 20px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 5px; color: var(--text-3); }
+  .row-tag { color: var(--text-3); font-size: var(--fs-xs); }
+  .icon-btn.small { width: 20px; height: 20px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: var(--r-sm); color: var(--text-3); }
   .icon-btn.small:hover { background: var(--surface-sunken); color: var(--critical); }
   .add-form { display: flex; gap: 6px; }
   .add-form input, .add-form select {
-    font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 6px 8px; flex: 1; min-width: 0;
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 6px 8px; flex: 1; min-width: 0;
   }
-  .add-form button { font-size: 12px; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: 6px; padding: 6px 12px; flex: 0 0 auto; }
+  .add-form button { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: var(--r-md); padding: 6px 12px; flex: 0 0 auto; }
 </style>

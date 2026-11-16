@@ -17,7 +17,7 @@
     <button type="button" class="link back-link" on:click={onBack}>← Back</button>
     <h1>{title}</h1>
     {#if showPlaceholderNotice}
-      <p class="placeholder-notice">This is placeholder text, not a real policy — replace it before launch.</p>
+      <p class="placeholder-notice">This is placeholder text, not a real policy. Replace it before launch.</p>
     {/if}
     {#each sections as s}
       <section>
@@ -29,9 +29,7 @@
 </div>
 
 <style>
-  /* Same rationale as LandingPage.svelte: this page is shown to unauthenticated visitors and
-     must follow the browser's prefers-color-scheme directly, never the app's shared --bg/--text
-     tokens (which a returning visitor's stored in-app theme choice can mutate via [data-theme]). */
+  /* Same theme rules as LandingPage.svelte: an explicit data-theme wins, otherwise prefers-color-scheme. */
   .policy-page {
     --lp-bg: #F5F5F5;
     --lp-text: #1F1F1F;
@@ -41,7 +39,7 @@
     --lp-warning-soft: #FBF0DD;
   }
   @media (prefers-color-scheme: dark) {
-    .policy-page {
+    :global(:root:not([data-theme="light"])) .policy-page {
       --lp-bg: #161616;
       --lp-text: #EDEDED;
       --lp-text-2: #B0B0B0;
@@ -49,6 +47,14 @@
       --lp-warning: #E0A53D;
       --lp-warning-soft: rgba(224,165,61,.15);
     }
+  }
+  :global(:root[data-theme="dark"]) .policy-page {
+    --lp-bg: #161616;
+    --lp-text: #EDEDED;
+    --lp-text-2: #B0B0B0;
+    --lp-accent: #9AA0A6;
+    --lp-warning: #E0A53D;
+    --lp-warning-soft: rgba(224,165,61,.15);
   }
   .policy-page {
     height: 100vh;

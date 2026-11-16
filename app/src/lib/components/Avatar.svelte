@@ -5,7 +5,7 @@
   // shipped AgentRuntime is Ollama-backed (see server/src/services/AgentRuntime.ts). Which
   // file renders is the inverse of the app theme — the *dark* mark needs a light background
   // to read, and vice versa — so it follows the theme store, not the agent's own identity.
-  import { avatarColor, initials } from '../util';
+  import { avatarColor, initials, readableTextOn } from '../util';
   import { resolvedTheme } from '../stores/theme';
   export let userId: string;
   export let name: string;
@@ -34,10 +34,10 @@
 {:else}
   <div
     class="avatar"
-    style="width:{size}px;height:{size}px;font-size:{Math.round(size * 0.42)}px;background:{avatarColor(userId)}"
+    style="width:{size}px;height:{size}px;font-size:{Math.round(size * 0.42)}px;background:{avatarColor(userId)};color:{readableTextOn(avatarColor(userId))}"
     title={name}
   >
-    {initials(name)}
+    {#if size >= 22}{initials(name)}{/if}
   </div>
 {/if}
 

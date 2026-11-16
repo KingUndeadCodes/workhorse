@@ -197,9 +197,9 @@
         <span class="sprint-spacer"></span>
         {#if $featureFlags.storyPoints}<span class="sprint-points mono">{$t('backlog.pointsSuffix', { done: donePoints, total: points })}</span>{/if}
         {#if sprint.state === 'future'}
-          <button class="btn" on:click={() => startSprint(sprint.id)}>{$t('backlog.startSprintButton')}</button>
+          <button class="btn small" on:click={() => startSprint(sprint.id)}>{$t('backlog.startSprintButton')}</button>
         {:else if sprint.state === 'active'}
-          <button class="btn" on:click={() => completeSprint(sprint.id)}>{$t('backlog.completeSprintButton')}</button>
+          <button class="btn small" on:click={() => completeSprint(sprint.id)}>{$t('backlog.completeSprintButton')}</button>
         {/if}
       </div>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex: tabindex is only ever -1 (never in the Tab order): it makes an empty section a target the arrow-key navigation can move focus to, which the compiler can't tell from the conditional. -->
@@ -219,6 +219,7 @@
           onMove={moveIssue}
           moveMenuMode="sheet"
           held={heldIssueId === issue.id}
+          variant="row"
           onGrab={() => handleCardGrab(issue.id)}
         />
         {:else}
@@ -251,6 +252,7 @@
           onMove={moveIssue}
           moveMenuMode="sheet"
           held={heldIssueId === issue.id}
+          variant="row"
           onGrab={() => handleCardGrab(issue.id)}
         />
       {:else}
@@ -269,40 +271,41 @@
 <style>
   /* Empty sections only become focusable (tabindex="-1", see the markup above) once keyboard
      navigation is on, so a held card can still be walked onto a sprint with nothing in it yet. */
-  .issue-list.nav-section:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); border-radius: 8px; }
+  .issue-list.nav-section:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); border-radius: var(--r-md); }
 
   .backlog { flex: 1; overflow: auto; padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 22px; }
   .sprint-block { display: flex; flex-direction: column; gap: 10px; }
   .sprint-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .sprint-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
-  .sprint-state { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 7px; border-radius: 99px; background: var(--surface-sunken); color: var(--text-3); }
+  .sprint-name { font-size: var(--fs-md); font-weight: 700; color: var(--text); }
+  .sprint-state { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 7px; border-radius: var(--r-pill); background: var(--surface-sunken); color: var(--text-3); }
   .sprint-state.active { background: var(--info-soft); color: var(--info); }
   .sprint-state.closed { background: var(--success-soft); color: var(--success); }
-  .sprint-goal { font-size: 12px; color: var(--text-2); }
+  .sprint-goal { font-size: var(--fs-sm); color: var(--text-2); }
   .sprint-spacer { flex: 1; }
-  .sprint-points { font-size: 11.5px; color: var(--text-3); }
-  .btn { font-size: 11.5px; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); padding: 5px 10px; border-radius: 7px; }
-  .issue-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-  .empty { color: var(--text-3); font-size: 12px; padding: 10px; border: 1px dashed var(--border); border-radius: 8px; grid-column: 1 / -1; }
-  .new-sprint { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-3); }
+  .sprint-points { font-size: var(--fs-xs); color: var(--text-3); }
+  /* One bordered list of compact rows (see IssueCard's row variant), not a grid of cards, so a long backlog scans quickly. */
+  .issue-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+  .empty { color: var(--text-3); font-size: var(--fs-sm); padding: 12px; }
+  .new-sprint { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px dashed var(--border); border-radius: var(--r-md); color: var(--text-3); }
   .new-sprint:focus-within { border-color: var(--accent); }
-  .new-sprint input { flex: 1; font: inherit; font-size: 12.5px; color: var(--text); background: none; border: none; outline: none; }
-  .new-sprint button { font-size: 12px; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); padding: 6px 10px; border-radius: 6px; }
+  .new-sprint input { flex: 1; font: inherit; font-size: var(--fs-sm); color: var(--text); background: none; border: none; outline: none; }
+  .new-sprint button { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); padding: 6px 10px; border-radius: var(--r-md); }
   .new-sprint button:disabled { opacity: .5; }
 
   @media (max-width: 767px) {
     .backlog { padding: 12px 12px 24px; gap: 20px; }
-    .issue-list { grid-template-columns: 1fr; }
-    .sprint-name { font-size: 14.5px; }
-    .sprint-goal { font-size: 12.5px; }
-    .sprint-state { padding: 4px 9px; font-size: 11px; }
+    .issue-list { background: none; border: none; border-radius: 0; gap: 10px; overflow: visible; }
+    .empty { border: 1px dashed var(--border); border-radius: var(--r-md); }
+    .sprint-name { font-size: var(--fs-lg); }
+    .sprint-goal { font-size: var(--fs-sm); }
+    .sprint-state { padding: 4px 9px; font-size: var(--fs-xs); }
     /* Start/Complete Sprint were compact inline buttons sized for a mouse — full-width and
        taller gives them a real tap target and keeps them from getting lost in the wrapped
        .sprint-head row on a narrow screen. */
     .sprint-head { gap: 8px 10px; }
-    .btn { flex: 1 0 100%; padding: 11px 0; font-size: 13px; text-align: center; }
+    .sprint-head .btn { flex: 1 0 100%; }
     .new-sprint { padding: 13px; }
-    .new-sprint input { font-size: 16px; }
-    .new-sprint button { padding: 9px 13px; font-size: 13px; }
+    .new-sprint input { font-size: var(--fs-lg); }
+    .new-sprint button { padding: 9px 13px; font-size: var(--fs-md); }
   }
 </style>

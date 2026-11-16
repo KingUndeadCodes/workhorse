@@ -25,6 +25,16 @@
   --agent-accent: #CC785C; --agent-accent-soft: rgba(204,120,92,.14);
   --shadow: 0 1px 2px rgba(12,43,78,.04), 0 8px 24px rgba(12,43,78,.06);
   --shadow-lg: 0 12px 32px rgba(12,43,78,.14), 0 2px 8px rgba(12,43,78,.08);
+
+  /* Shared scales — type, radius, spacing, motion. New CSS should use these rather than a fresh number. */
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 15px; --fs-xl: 19px;
+  --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-pill: 99px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --dur-1: 120ms; --dur-2: 200ms; --ease: cubic-bezier(.2, .8, .2, 1);
+  --backdrop: rgba(10, 12, 18, .5);
+  /* The one call-to-action colour (the "+ New" blue from ui.config.json); --accent stays the neutral chrome colour. */
+  --primary: var(--component-create-button-bg, var(--accent));
+  --primary-on: var(--component-create-button-fg, var(--accent-on));
 }
 
 /* Same three-layer precedence as index.html's inline <style> (media query, then an explicit
@@ -66,7 +76,10 @@ body {
 }
 #app { height: 100vh; }
 
-@media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; }
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
 
 button { font-family: inherit; font-size: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -83,4 +96,34 @@ svg { display: block; }
    component's own mobile media query still separately enlarges padding/touch-target size. */
 @media (max-width: 768px) {
   input, select, textarea { font-size: 16px !important; }
+}
+
+/* ---- Shared controls -------------------------------------------------------------------------
+   One button and one icon-button, used by every screen (markup: `class="btn primary"`, `class="btn ghost small"`,
+   `class="icon-btn"`; or the Button/IconButton components in lib/components/ui). Components add only what is
+   genuinely specific to them. Heights: 32px, 28px for `.small`, 44px on a phone. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 14px;
+  font: inherit; font-size: var(--fs-md); font-weight: 600; line-height: 1; white-space: nowrap;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md);
+  transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease);
+}
+.btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-sunken); }
+.btn.small { min-height: 28px; padding: 0 10px; font-size: var(--fs-sm); }
+.btn.primary { color: var(--primary-on); background: var(--primary); border-color: transparent; }
+.btn.primary:hover:not(:disabled) { background: var(--primary); filter: brightness(.92); }
+.btn.ghost { background: transparent; color: var(--text-2); border-color: transparent; }
+.btn.ghost:hover:not(:disabled) { background: var(--surface-sunken); color: var(--text); border-color: transparent; }
+.btn.danger { color: var(--critical); background: var(--critical-soft); border-color: transparent; }
+.btn.danger:hover:not(:disabled) { background: var(--critical-soft); filter: brightness(.95); border-color: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: 0 0 auto;
+  border-radius: var(--r-md); color: var(--text-2); transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.icon-btn:hover:not(:disabled) { background: var(--surface-sunken); color: var(--text); }
+@media (max-width: 768px) {
+  .btn { min-height: 44px; padding: 0 16px; font-size: 13.5px; }
+  .btn.small { min-height: 40px; padding: 0 14px; font-size: var(--fs-md); }
+  .icon-btn { width: 44px; height: 44px; }
 }

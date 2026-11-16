@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { fade, fly } from 'svelte/transition';
+  import { dur } from '../motion';
   import { createIssue, issueTypes, users, featureFlags } from '../stores/workspace';
   import { splitHumansAndAgents } from '../util';
   import { t } from '../i18n';
@@ -37,12 +39,13 @@
 
 <div
   class="backdrop"
+  transition:fade|global={{ duration: dur(150) }}
   role="button"
   tabindex="0"
   on:click={onClose}
   on:keydown={(e) => e.key === 'Escape' && onClose()}
 >
-  <div class="modal" on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-modal="true" aria-label={$t('newIssueModal.title')} tabindex="-1">
+  <div class="modal" transition:fly|global={{ y: 12, duration: dur(180) }} on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-modal="true" aria-label={$t('newIssueModal.title')} tabindex="-1">
     <h2 class="modal-title">{$t('newIssueModal.title')}</h2>
     <form on:submit|preventDefault={submit}>
       <label class="field">
@@ -86,35 +89,30 @@
 </div>
 
 <style>
-  .backdrop { position: fixed; inset: 0; background: rgba(10, 12, 18, 0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
-  .modal { width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 20px; }
-  .modal-title { font-size: 15px; font-weight: 700; color: var(--text); margin: 0 0 14px; }
+  .backdrop { position: fixed; inset: 0; background: var(--backdrop); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .modal { width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); padding: 20px; }
+  .modal-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text); margin: 0 0 14px; }
   form { display: flex; flex-direction: column; gap: 12px; }
   .row { display: flex; gap: 12px; }
   .row .field { flex: 1; }
-  .field { display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
   .field input, .field select {
-    font: inherit; font-size: 13px; text-transform: none; font-weight: 400; color: var(--text);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px;
+    font: inherit; font-size: var(--fs-md); text-transform: none; font-weight: 400; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px 10px;
   }
-  .error { color: var(--critical); font-size: 12px; margin: 0; }
+  .error { color: var(--critical); font-size: var(--fs-sm); margin: 0; }
   .assignee-checks { display: flex; flex-wrap: wrap; gap: 8px; max-height: 100px; overflow-y: auto; }
-  .assignee-check { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 400; text-transform: none; color: var(--text); }
+  .assignee-check { display: flex; align-items: center; gap: 5px; font-size: var(--fs-sm); font-weight: 400; text-transform: none; color: var(--text); }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-  .btn { font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 7px; }
-  .btn.ghost { color: var(--text-2); background: var(--surface-2); }
-  .btn.primary { color: var(--accent-on); background: var(--accent); }
-  .btn.primary:disabled { opacity: .5; }
 
   @media (max-width: 640px) {
     /* Anchored to the bottom instead of centered — leaves room above for the on-screen
        keyboard and reads as a native mobile sheet rather than a shrunk desktop dialog. */
     .backdrop { align-items: flex-end; }
-    .modal { width: 100%; max-height: calc(100vh - 60px); border-radius: 16px 16px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
-    .modal-title { font-size: 16px; }
+    .modal { width: 100%; max-height: calc(100vh - 60px); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+    .modal-title { font-size: var(--fs-lg); }
     .row { flex-direction: column; gap: 12px; }
     .field input, .field select { padding: 10px 12px; }
-    .assignee-check { font-size: 13.5px; padding: 2px 0; }
-    .btn { padding: 11px 16px; font-size: 13.5px; }
+    .assignee-check { font-size: var(--fs-md); padding: 2px 0; }
   }
 </style>

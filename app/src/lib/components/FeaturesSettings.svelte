@@ -49,24 +49,24 @@
 <p class="note">{$t('featuresSettings.coreNote')}</p>
 
 <style>
-  .hint { font-size: 12px; line-height: 1.5; color: var(--text-3); margin: 0 0 16px; max-width: 560px; }
-  .error { font-size: 12px; color: var(--critical); margin: 0 0 12px; }
+  .hint { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-3); margin: 0 0 16px; max-width: 560px; }
+  .error { font-size: var(--fs-sm); color: var(--critical); margin: 0 0 12px; }
   .list { display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
   .row {
     display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px 14px;
   }
   .copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .name { font-size: 13px; font-weight: 600; color: var(--text); }
-  .desc { font-size: 12px; line-height: 1.45; color: var(--text-3); }
+  .name { font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+  .desc { font-size: var(--fs-sm); line-height: 1.45; color: var(--text-3); }
   input[type='checkbox'] { flex: 0 0 auto; width: 18px; height: 18px; cursor: pointer; }
   input[type='checkbox']:disabled { cursor: default; opacity: .5; }
-  .note { font-size: 11.5px; color: var(--text-3); margin: 16px 0 0; max-width: 560px; }
+  .note { font-size: var(--fs-xs); color: var(--text-3); margin: 16px 0 0; max-width: 560px; }
 
   @media (max-width: 767px) {
     .row { padding: 14px; }
-    .name { font-size: 14px; }
-    .desc { font-size: 12.5px; }
+    .name { font-size: var(--fs-lg); }
+    .desc { font-size: var(--fs-sm); }
     input[type='checkbox'] { width: 22px; height: 22px; }
   }
 </style>

@@ -4,12 +4,12 @@
   import WorkflowDiagram from './WorkflowDiagram.svelte';
   import AccountSettings from './AccountSettings.svelte';
   import AgentsSettings from './AgentsSettings.svelte';
+  import AutomationsSettings from './AutomationsSettings.svelte';
   import FeaturesSettings from './FeaturesSettings.svelte';
   import GitConnectionsSettings from './GitConnectionsSettings.svelte';
   import MembersSettings from './MembersSettings.svelte';
   import ProjectSettings from './ProjectSettings.svelte';
   import {
-    automationRules,
     currentProject,
     fieldDefinitions,
     isWorkspaceAdmin,
@@ -17,7 +17,6 @@
     settingsJumpTab,
     type SettingsTab,
     statusCategories,
-    users,
     webhookSubscriptions,
     workflow,
     workspaceFeatures,
@@ -32,14 +31,13 @@
     { id: 'system', labelKey: 'settings.appearance.themeSystem' },
   ];
   import * as api from '../api';
-  import { describeAutomationAction, formatRelativeDate, splitHumansAndAgents } from '../util';
-  import type { AutomationAction, AutomationCondition, EventType, FilterOp, WebhookDelivery } from '$domain';
+  import { formatRelativeDate } from '../util';
+  import type { WebhookDelivery } from '$domain';
 
   type Tab = SettingsTab;
   const TAB_LABEL_KEYS: Record<Tab, string> = {
     Profile: 'settings.tabs.profile',
     Appearance: 'settings.tabs.appearance',
-    Accessibility: 'settings.tabs.accessibility',
     Project: 'projectSettings.tabs.project',
     ProjectGit: 'projectSettings.tabs.git',
     Members: 'settings.tabs.members',
@@ -54,7 +52,7 @@
   };
   // One screen for everything configurable, grouped by what it applies to: you, this project, or the whole workspace.
   const GROUPS: { id: 'personal' | 'project' | 'workspace'; tabs: Tab[] }[] = [
-    { id: 'personal', tabs: ['Profile', 'Appearance', 'Accessibility'] },
+    { id: 'personal', tabs: ['Profile', 'Appearance'] },
     { id: 'project', tabs: ['Project', 'ProjectGit'] },
     { id: 'workspace', tabs: ['Members', 'Labels', 'Fields', 'Workflow', 'Automations', 'Agents', 'Git', 'Webhooks', 'Features'] },
   ];
@@ -107,11 +105,6 @@
     }
     settingsJumpTab.set(null);
   }
-
-  const commonEventTypes: EventType[] = [
-    'issue.created', 'issue.statusChanged', 'issue.resolved', 'issue.reopened', 'issue.assigneesChanged',
-    'issue.priorityChanged', 'issue.labelsChanged', 'issue.dueDateChanged', 'comment.created', 'comment.mentioned', 'issue.updated',
-  ];
 
   // ---- Labels ----
   let newLabelName = '';
@@ -167,107 +160,6 @@
       categoryError = err instanceof Error ? err.message : $t('settings.failedDeleteCategory');
     }
   }
-  // ---- Automations ----
-  /** A condition/action mid-edit in the "add rule" form — string-valued so plain `<input>`s
-   * work; converted to the domain's typed shape only when the rule is actually submitted. */
-  interface DraftCondition { field: string; op: FilterOp; value: string }
-  interface DraftAction {
-    type: AutomationAction['type'];
-    toStatusId: string; userId: string; body: string; fieldId: string; value: string;
-    path: string; content: string; branchName: string; commitMessage: string;
-  }
-
-  const CONDITION_FIELDS = ['statusId', 'priority', 'issueTypeId', 'assigneeIds', 'labelIds'];
-  const FILTER_OPS: FilterOp[] = ['=', '!=', 'in', 'notIn', '>', '<', 'contains', 'isEmpty'];
-  const AUTOMATION_ACTION_TYPES: AutomationAction['type'][] = ['transitionStatus', 'assignTo', 'addComment', 'setField', 'readRepoFile', 'writeRepoFile'];
-
-  function blankAction(): DraftAction {
-    return { type: 'addComment', toStatusId: '', userId: '', body: '', fieldId: '', value: '', path: '', content: '', branchName: '', commitMessage: '' };
-  }
-
-  let newRuleName = '';
-  let newRuleTrigger: EventType = 'issue.created';
-  let newRuleConditions: DraftCondition[] = [];
-  let newRuleActions: DraftAction[] = [blankAction()];
-  $: ({ humans: assignableUsers } = splitHumansAndAgents($users));
-
-  function addCondition() {
-    newRuleConditions = [...newRuleConditions, { field: CONDITION_FIELDS[0], op: '=', value: '' }];
-  }
-  function removeCondition(index: number) {
-    newRuleConditions = newRuleConditions.filter((_, i) => i !== index);
-  }
-  function addAction() {
-    newRuleActions = [...newRuleActions, blankAction()];
-  }
-  function removeAction(index: number) {
-    newRuleActions = newRuleActions.filter((_, i) => i !== index);
-  }
-
-  /** Actions that only require picking from a list are ready as soon as something's picked;
-   * text-entry actions (comment body, field value) need non-empty text too. */
-  function actionIsComplete(a: DraftAction): boolean {
-    switch (a.type) {
-      case 'transitionStatus': return !!a.toStatusId;
-      case 'assignTo': return !!a.userId;
-      case 'addComment': return !!a.body.trim();
-      case 'setField': return !!a.fieldId && !!a.value.trim();
-      case 'readRepoFile': return !!a.path.trim();
-      case 'writeRepoFile': return !!a.path.trim() && !!a.content.trim() && !!a.branchName.trim();
-    }
-  }
-
-  /** 'isEmpty' needs no value; every other operator does — mirrors actionIsComplete so a
-   * blank condition value blocks submission instead of being silently dropped. */
-  function conditionIsComplete(c: DraftCondition): boolean {
-    return c.op === 'isEmpty' || !!c.value.trim();
-  }
-
-  function toCondition(c: DraftCondition): AutomationCondition {
-    if (c.op === 'isEmpty') return { field: c.field, op: c.op, value: undefined };
-    if (c.op === 'in' || c.op === 'notIn') {
-      return { field: c.field, op: c.op, value: c.value.split(',').map((s) => s.trim()).filter(Boolean) };
-    }
-    if (c.op === '>' || c.op === '<') return { field: c.field, op: c.op, value: Number(c.value) };
-    return { field: c.field, op: c.op, value: c.value };
-  }
-
-  function toAction(a: DraftAction): AutomationAction {
-    switch (a.type) {
-      case 'transitionStatus': return { type: 'transitionStatus', toStatusId: a.toStatusId };
-      case 'assignTo': return { type: 'assignTo', userId: a.userId };
-      case 'addComment': return { type: 'addComment', body: a.body.trim() };
-      case 'setField': return { type: 'setField', fieldId: a.fieldId, value: a.value };
-      case 'readRepoFile': return { type: 'readRepoFile', path: a.path.trim() };
-      case 'writeRepoFile':
-        return { type: 'writeRepoFile', path: a.path.trim(), content: a.content, branchName: a.branchName.trim(), commitMessage: a.commitMessage.trim() || undefined };
-    }
-  }
-
-  async function addRule() {
-    if (!newRuleName.trim() || newRuleActions.length === 0 || !newRuleActions.every(actionIsComplete) || !newRuleConditions.every(conditionIsComplete)) return;
-    const rule = await api.createAutomationRule({
-      name: newRuleName.trim(),
-      projectId: null,
-      enabled: true,
-      eventFilter: [newRuleTrigger],
-      conditions: newRuleConditions.map(toCondition),
-      actions: newRuleActions.map(toAction),
-    });
-    automationRules.update((l) => [...l, rule]);
-    newRuleName = '';
-    newRuleConditions = [];
-    newRuleActions = [blankAction()];
-  }
-  async function toggleRule(id: string, enabled: boolean) {
-    const rule = await api.updateAutomationRule(id, { enabled });
-    automationRules.update((l) => l.map((r) => (r.id === id ? rule : r)));
-  }
-  async function removeRule(id: string) {
-    await api.deleteAutomationRule(id);
-    automationRules.update((l) => l.filter((x) => x.id !== id));
-  }
-
   // ---- Webhooks ----
   let newWebhookUrl = '';
   async function addWebhook() {
@@ -357,6 +249,13 @@
     {/if}
 
   <div class="panel">
+   <div class="panel-body">
+    {#if !$isMobile}
+      <header class="panel-head">
+        <h2 class="panel-title">{$t(TAB_LABEL_KEYS[activeTab])}</h2>
+        <p class="panel-desc">{$t(`settings.descriptions.${activeTab}`)}</p>
+      </header>
+    {/if}
     {#if activeTab === 'Profile'}
       <AccountSettings />
     {:else if activeTab === 'Appearance'}
@@ -419,7 +318,7 @@
           <p class="language-disclaimer">{$t('settings.appearance.nonEnglishDisclaimer')}</p>
         {/if}
       </div>
-    {:else if activeTab === 'Accessibility'}
+
       <div class="appearance-row">
         <div class="appearance-copy">
           <span class="row-name">{$t('settings.accessibility.keyboardNavLabel')}</span>
@@ -434,23 +333,27 @@
       <div class="list">
         {#each $labels as l (l.id)}
           <div class="row"><span class="dot" style="background:{l.color}"></span><span class="row-name">{l.name}</span><button class="icon-btn" aria-label={$t('common.deleteNamed', { name: l.name })} on:click={() => removeLabel(l.id)}><Icon name="trash" size={13} /></button></div>
+        {:else}
+          <p class="empty-note">{$t('settings.emptyLabels')}</p>
         {/each}
       </div>
       <form class="add-form" on:submit|preventDefault={addLabel}>
         <input type="text" placeholder={$t('settings.labelNamePlaceholder')} bind:value={newLabelName} />
-        <button type="submit">{$t('settings.addLabelButton')}</button>
+        <button type="submit" class="btn primary">{$t('settings.addLabelButton')}</button>
       </form>
     {:else if activeTab === 'Fields'}
       <div class="list">
         {#each $fieldDefinitions as f (f.id)}
           <div class="row"><span class="row-name">{f.name}</span><span class="row-tag">{f.type}</span><button class="icon-btn" aria-label={$t('common.deleteNamed', { name: f.name })} on:click={() => removeField(f.id)}><Icon name="trash" size={13} /></button></div>
+        {:else}
+          <p class="empty-note">{$t('settings.emptyFields')}</p>
         {/each}
       </div>
       <form class="add-form column" on:submit|preventDefault={addField}>
         <input type="text" placeholder={$t('settings.fieldNamePlaceholder')} bind:value={newFieldName} />
         <input type="text" placeholder={$t('settings.fieldKeyPlaceholder')} bind:value={newFieldKey} />
         <input type="text" placeholder={$t('settings.fieldOptionsPlaceholder')} bind:value={newFieldOptions} />
-        <button type="submit">{$t('settings.addFieldButton')}</button>
+        <button type="submit" class="btn primary">{$t('settings.addFieldButton')}</button>
       </form>
     {:else if activeTab === 'Workflow'}
       <div class="subsection-label">{$t('settings.statusCategoriesLabel')}</div>
@@ -472,7 +375,7 @@
           <option value="inProgress">inProgress</option>
           <option value="done">done</option>
         </select>
-        <button type="submit">{$t('settings.addCategoryButton')}</button>
+        <button type="submit" class="btn primary">{$t('settings.addCategoryButton')}</button>
       </form>
 
       <div class="subsection-label">{$t('settings.workflowLabel')}</div>
@@ -482,89 +385,7 @@
         <WorkflowDiagram />
       {/if}
     {:else if activeTab === 'Automations'}
-      <div class="list">
-        {#each $automationRules as rule (rule.id)}
-          <div class="row column">
-            <div class="row">
-              <span class="row-name">{rule.name}</span>
-              <span class="row-tag">on {Array.isArray(rule.eventFilter) ? rule.eventFilter.join(', ') : 'all events'}</span>
-              <label class="toggle"><input type="checkbox" checked={rule.enabled} on:change={(e) => toggleRule(rule.id, (e.target as HTMLInputElement).checked)} />{$t('settings.enabledLabel')}</label>
-              <button class="icon-btn" aria-label={$t('common.deleteNamed', { name: rule.name })} on:click={() => removeRule(rule.id)}><Icon name="trash" size={13} /></button>
-            </div>
-            {#if rule.conditions.length}
-              <p class="rule-detail">{$t('settings.ruleConditionsPrefix')} {rule.conditions.map((c) => `${c.field} ${c.op} ${JSON.stringify(c.value)}`).join(` ${$t('settings.conditionJoiner')} `)}</p>
-            {/if}
-            <p class="rule-detail">{rule.actions.map((a) => describeAutomationAction(a, { workflow: $workflow, users: $users, fieldDefinitions: $fieldDefinitions }, $t)).join('; ')}</p>
-          </div>
-        {/each}
-      </div>
-      <form class="add-form column" on:submit|preventDefault={addRule}>
-        <input type="text" placeholder={$t('settings.ruleNamePlaceholder')} bind:value={newRuleName} />
-        <label class="agent-form-label">
-          {$t('settings.triggerLabel')}
-          <select bind:value={newRuleTrigger}>
-            {#each commonEventTypes as eventType}<option value={eventType}>{eventType}</option>{/each}
-          </select>
-        </label>
-
-        <span class="agent-form-label">{$t('settings.conditionsLabel')}</span>
-        {#each newRuleConditions as condition, i}
-          <div class="rule-row">
-            <select bind:value={condition.field}>
-              {#each CONDITION_FIELDS as f}<option value={f}>{f}</option>{/each}
-            </select>
-            <select bind:value={condition.op}>
-              {#each FILTER_OPS as op}<option value={op}>{op}</option>{/each}
-            </select>
-            {#if condition.op !== 'isEmpty'}
-              <input type="text" placeholder={$t('settings.valuePlaceholder')} bind:value={condition.value} />
-            {/if}
-            <button type="button" class="icon-btn" aria-label={$t('settings.removeConditionLabel')} on:click={() => removeCondition(i)}><Icon name="x" size={13} /></button>
-          </div>
-        {/each}
-        <button type="button" class="text-btn add-row-btn" on:click={addCondition}>{$t('settings.addConditionButton')}</button>
-
-        <span class="agent-form-label">{$t('settings.actionsLabel')}</span>
-        {#each newRuleActions as action, i}
-          <div class="rule-row">
-            <select bind:value={action.type}>
-              {#each AUTOMATION_ACTION_TYPES as actionType}<option value={actionType}>{actionType}</option>{/each}
-            </select>
-            {#if action.type === 'transitionStatus'}
-              <select bind:value={action.toStatusId}>
-                <option value="" disabled>{$t('settings.statusPlaceholder')}</option>
-                {#each $workflow?.statuses ?? [] as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-              </select>
-            {:else if action.type === 'assignTo'}
-              <select bind:value={action.userId}>
-                <option value="" disabled>{$t('settings.userPlaceholder')}</option>
-                {#each assignableUsers as u (u.id)}<option value={u.id}>{u.displayName}</option>{/each}
-              </select>
-            {:else if action.type === 'addComment'}
-              <input type="text" placeholder={$t('settings.commentBodyPlaceholder')} bind:value={action.body} />
-            {:else if action.type === 'setField'}
-              <select bind:value={action.fieldId}>
-                <option value="" disabled>{$t('settings.fieldPlaceholder')}</option>
-                {#each $fieldDefinitions as f (f.id)}<option value={f.id}>{f.name}</option>{/each}
-              </select>
-              <input type="text" placeholder={$t('settings.valuePlaceholder')} bind:value={action.value} />
-            {:else if action.type === 'readRepoFile'}
-              <input type="text" placeholder={$t('settings.pathPlaceholder')} bind:value={action.path} />
-            {:else if action.type === 'writeRepoFile'}
-              <input type="text" placeholder={$t('settings.pathPlaceholder')} bind:value={action.path} />
-              <input type="text" placeholder={$t('settings.branchNamePlaceholder')} bind:value={action.branchName} />
-              <input type="text" placeholder={$t('settings.fileContentPlaceholder')} bind:value={action.content} />
-              <input type="text" placeholder={$t('settings.commitMessagePlaceholder')} bind:value={action.commitMessage} />
-            {/if}
-            {#if newRuleActions.length > 1}
-              <button type="button" class="icon-btn" aria-label={$t('settings.removeActionLabel')} on:click={() => removeAction(i)}><Icon name="x" size={13} /></button>
-            {/if}
-          </div>
-        {/each}
-        <button type="button" class="text-btn add-row-btn" on:click={addAction}>{$t('settings.addActionButton')}</button>
-
-        <button type="submit" disabled={!newRuleName.trim() || !newRuleActions.every(actionIsComplete) || !newRuleConditions.every(conditionIsComplete)}>{$t('settings.addRuleButton')}</button>
-      </form>
+      <AutomationsSettings />
     {:else if activeTab === 'Agents'}
       <AgentsSettings />
     {:else if activeTab === 'Git'}
@@ -612,13 +433,16 @@
               </div>
             {/if}
           </div>
+        {:else}
+          <p class="empty-note">{$t('settings.emptyWebhooks')}</p>
         {/each}
       </div>
       <form class="add-form" on:submit|preventDefault={addWebhook}>
         <input type="text" placeholder={$t('settings.webhookUrlPlaceholder')} bind:value={newWebhookUrl} />
-        <button type="submit">{$t('settings.addWebhookButton')}</button>
+        <button type="submit" class="btn primary">{$t('settings.addWebhookButton')}</button>
       </form>
     {/if}
+   </div>
   </div>
   {/if}
 </div>
@@ -629,26 +453,32 @@
   .tab-group { display: flex; flex-direction: column; gap: 2px; }
   .tab-group + .tab-group { margin-top: 14px; }
   .tab-heading {
-    font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
+    font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
     padding: 4px 10px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .tab { text-align: left; font-size: 12.5px; font-weight: 500; color: var(--text-2); padding: 7px 10px; border-radius: 7px; }
+  .tab { text-align: left; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); padding: 7px 10px; border-radius: var(--r-md); }
   .tab:hover { background: var(--surface-sunken); }
   .tab.active { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
   .panel { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  /* A settings page is a column to read down, not a form to stretch across a wide screen. */
+  .panel-body { max-width: 720px; }
+  .panel-head { margin-bottom: 18px; }
+  .panel-title { margin: 0 0 4px; font-size: var(--fs-xl); font-weight: 700; color: var(--text); }
+  .panel-desc { margin: 0; font-size: var(--fs-sm); color: var(--text-2); line-height: 1.5; }
+  .empty-note { margin: 0; padding: 14px 4px; font-size: var(--fs-sm); color: var(--text-3); }
 
   /* Phone layout: a grouped menu you drill into, with a Back header on the detail screen — see
      the `mobileMenuOpen` note in the script. Rows are full-width 48px+ touch targets. */
   .menu { flex: 1; overflow-y: auto; padding: 8px 16px 24px; }
   .menu-group + .menu-group { margin-top: 18px; }
   .menu-heading {
-    font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
+    font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
     padding: 10px 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .menu-row {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px;
-    padding: 0 14px; text-align: left; font-size: 14.5px; font-weight: 500; color: var(--text);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0 14px; text-align: left; font-size: var(--fs-lg); font-weight: 500; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md);
   }
   .menu-row + .menu-row { margin-top: 6px; }
   .menu-row :global(svg) { color: var(--text-3); transform: rotate(-90deg); }
@@ -657,47 +487,44 @@
     position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 6px 8px;
     background: var(--bg); border-bottom: 1px solid var(--border);
   }
-  .back-btn { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 10px 0 6px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--accent-strong); flex: 0 0 auto; }
+  .back-btn { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 10px 0 6px; border-radius: var(--r-md); font-size: var(--fs-lg); font-weight: 500; color: var(--accent-strong); flex: 0 0 auto; }
   .back-chevron { display: flex; transform: rotate(90deg); }
   .detail-heading { display: flex; flex-direction: column; min-width: 0; }
-  .detail-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .detail-title { margin: 0; font-size: var(--fs-lg); font-weight: 700; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .detail-title:focus { outline: none; }
-  .detail-group { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .detail-group { font-size: var(--fs-xs); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   @media (max-width: 768px) {
     .settings { flex-direction: column; overflow: auto; }
     .panel { flex: 0 0 auto; overflow: visible; padding: 16px; }
-    .row { padding: 11px 12px; font-size: 13.5px; }
+    .row { padding: 11px 12px; font-size: var(--fs-md); }
     .icon-btn { padding: 8px; }
-    .toggle { font-size: 13.5px; }
+    .toggle { font-size: var(--fs-md); }
     .toggle input[type="checkbox"] { width: 18px; height: 18px; }
     .appearance-row { padding: 18px 16px; gap: 18px; }
     .theme-picker { gap: 18px; }
     .language-option { min-height: 44px; }
     .add-form { flex-wrap: wrap; }
     .add-form input, .add-form select { padding: 9px 11px; }
-    .add-form button { padding: 10px 14px; }
-    .rule-row { flex-wrap: wrap; }
-    .rule-row select, .rule-row input { padding: 8px 10px; }
   }
-  .subsection-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
+  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
   .subsection-label:first-child { margin-top: 0; }
   .list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-sm); }
   .row.column { flex-direction: column; align-items: stretch; }
   .row-name { color: var(--text); font-weight: 500; }
-  .row-tag { color: var(--text-3); font-size: 11.5px; flex: 1; }
-  .dot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; }
+  .row-tag { color: var(--text-3); font-size: var(--fs-xs); flex: 1; }
+  .dot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
   .appearance-row {
     display: flex; flex-direction: column; gap: 20px; width: 100%; box-sizing: border-box;
-    padding: 24px 28px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px 28px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-lg);
     /* Lets the language options below pick their column count from the card's own width, not the viewport's. */
     container-type: inline-size;
   }
   .appearance-row + .appearance-row { margin-top: 20px; }
   .appearance-copy { display: flex; flex-direction: column; gap: 5px; }
-  .row-name { font-size: 15px; }
-  .row-hint { color: var(--text-3); font-size: 12.5px; max-width: 480px; }
+  .row-name { font-size: var(--fs-lg); }
+  .row-hint { color: var(--text-3); font-size: var(--fs-sm); max-width: 480px; }
 
   /* iOS-Settings-style theme picker: each option is a large, abstract preview of this app's
      own chrome (sidebar + content + accent) rendered in that theme's actual colors — via the
@@ -707,8 +534,8 @@
   .theme-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px; width: 100%; }
   .theme-option { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .theme-preview {
-    display: flex; width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden;
-    border: 1px solid var(--border); box-shadow: 0 0 0 3px transparent; transition: box-shadow .15s ease, transform .15s ease;
+    display: flex; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden;
+    border: 1px solid var(--border); box-shadow: 0 0 0 3px transparent; transition: box-shadow var(--dur-1) ease, transform var(--dur-1) ease;
   }
   .theme-option:hover .theme-preview { transform: translateY(-2px); }
   .theme-option.active .theme-preview { box-shadow: 0 0 0 3px var(--accent); }
@@ -718,11 +545,11 @@
   .theme-preview-light .theme-preview-sidebar { background: var(--preview-light-sidebar-bg); }
   .theme-preview-dark .theme-preview-sidebar { background: var(--preview-dark-sidebar-bg); }
   .theme-preview-content { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; min-width: 0; }
-  .theme-preview-bar { display: block; height: 7px; border-radius: 4px; width: 100%; }
+  .theme-preview-bar { display: block; height: 7px; border-radius: var(--r-sm); width: 100%; }
   .theme-preview-bar.short { width: 55%; }
   .theme-preview-light .theme-preview-bar { background: var(--preview-light-border); }
   .theme-preview-dark .theme-preview-bar { background: var(--preview-dark-border); }
-  .theme-preview-accent { display: block; width: 34%; height: 14px; border-radius: 7px; margin-top: auto; }
+  .theme-preview-accent { display: block; width: 34%; height: 14px; border-radius: var(--r-md); margin-top: auto; }
   .theme-preview-light .theme-preview-accent { background: var(--preview-light-accent); }
   .theme-preview-dark .theme-preview-accent { background: var(--preview-dark-accent); }
   /* "Match Browser" preview: split down the middle instead of showing one fixed palette, since
@@ -733,10 +560,10 @@
   .theme-option-footer { display: flex; align-items: center; gap: 7px; }
   .theme-option-check {
     width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: var(--surface-sunken); border: 1px solid var(--border-strong); color: transparent; transition: all .12s ease;
+    background: var(--surface-sunken); border: 1px solid var(--border-strong); color: transparent; transition: all var(--dur-1) ease;
   }
   .theme-option.active .theme-option-check { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
-  .theme-option-label { font-size: 13px; color: var(--text-2); }
+  .theme-option-label { font-size: var(--fs-md); color: var(--text-2); }
   .theme-option.active .theme-option-label { color: var(--text); font-weight: 600; }
 
   /* Simpler than the theme picker above — a language has no meaningful "preview" the way a
@@ -749,27 +576,27 @@
   @container (min-width: 770px) { .language-picker { grid-template-columns: repeat(4, 1fr); } }
   @container (min-width: 1550px) { .language-picker { grid-template-columns: repeat(8, 1fr); } }
   .language-option {
-    display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; min-width: 0;
-    background: var(--surface-sunken); border: 1px solid var(--border); transition: border-color .12s ease;
+    display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: var(--r-pill); min-width: 0;
+    background: var(--surface-sunken); border: 1px solid var(--border); transition: border-color var(--dur-1) ease;
   }
   .language-option:hover { border-color: var(--border-strong); }
   .language-option.active { border-color: var(--accent); background: var(--accent-soft); }
   .language-option-check {
     width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: var(--surface); border: 1px solid var(--border-strong); color: transparent; transition: all .12s ease;
+    background: var(--surface); border: 1px solid var(--border-strong); color: transparent; transition: all var(--dur-1) ease;
   }
   .language-option.active .language-option-check { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
-  .language-option-label { font-size: 13px; color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .language-option-label { font-size: var(--fs-md); color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .language-option.active .language-option-label { color: var(--text); font-weight: 600; }
   .language-disclaimer {
-    font-size: 12px; line-height: 1.5; color: var(--warning); background: var(--warning-soft);
-    border-radius: 8px; padding: 9px 12px; margin: 14px 0 0; max-width: 560px;
+    font-size: var(--fs-sm); line-height: 1.5; color: var(--warning); background: var(--warning-soft);
+    border-radius: var(--r-md); padding: 9px 12px; margin: 14px 0 0; max-width: 560px;
   }
   .workflow-mobile-notice {
-    font-size: 12.5px; line-height: 1.5; color: var(--text-2); background: var(--surface-2);
-    border: 1px dashed var(--border); border-radius: 8px; padding: 16px; margin: 0; max-width: 480px;
+    font-size: var(--fs-sm); line-height: 1.5; color: var(--text-2); background: var(--surface-2);
+    border: 1px dashed var(--border); border-radius: var(--r-md); padding: 16px; margin: 0; max-width: 480px;
   }
-  .icon-btn { color: var(--text-3); padding: 4px; border-radius: 6px; margin-left: auto; }
+  .icon-btn { color: var(--text-3); padding: 4px; border-radius: var(--r-md); margin-left: auto; }
   .icon-btn:hover { background: var(--surface); color: var(--critical); }
   .row-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
   .row-actions .icon-btn { margin-left: 0; }
@@ -778,42 +605,31 @@
   .webhook-item { display: flex; flex-direction: column; }
   .deliveries { padding: 2px 10px 10px; }
   .run-list { display: flex; flex-direction: column; gap: 4px; }
-  .run-row { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 5px 0; }
+  .run-row { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); padding: 5px 0; }
   .run-status {
-    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
-    border-radius: 5px; padding: 2px 7px; flex: 0 0 auto;
+    font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    border-radius: var(--r-sm); padding: 2px 7px; flex: 0 0 auto;
   }
   .run-status.status-success { color: var(--success); background: var(--success-soft); }
   .run-status.status-failure { color: var(--critical); background: var(--critical-soft); }
   .run-summary { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .run-time { font-size: 11px; color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
-  .no-activity { font-size: 12px; color: var(--text-3); padding: 6px 10px; margin: 0; }
-  .load-more-btn { font-size: 11.5px; font-weight: 600; color: var(--accent-strong); padding: 6px 10px; border-radius: 6px; }
+  .run-time { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
+  .no-activity { font-size: var(--fs-sm); color: var(--text-3); padding: 6px 10px; margin: 0; }
+  .load-more-btn { font-size: var(--fs-xs); font-weight: 600; color: var(--accent-strong); padding: 6px 10px; border-radius: var(--r-md); }
   .load-more-btn:hover { background: var(--surface); }
-  .text-btn { font-size: 12px; font-weight: 600; color: var(--accent-strong); }
-  .error { color: var(--critical); font-size: 12px; margin: 0 0 8px; }
-  .rule-detail { font-size: 12px; color: var(--text-2); margin: 0; }
-  .rule-row { display: flex; align-items: center; gap: 6px; }
-  .rule-row select, .rule-row input {
-    font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface); border: 1px solid var(--border);
-    border-radius: 7px; padding: 6px 8px; flex: 1; min-width: 0;
-  }
+  .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); }
+  .error { color: var(--critical); font-size: var(--fs-sm); margin: 0 0 8px; }
+  .rule-detail { font-size: var(--fs-sm); color: var(--text-2); margin: 0; }
   .add-row-btn { text-align: left; align-self: flex-start; }
-  .toggle { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+  .toggle { display: flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
   .add-form { display: flex; gap: 8px; }
   .add-form.column { flex-direction: column; align-items: stretch; max-width: 360px; }
   .add-form input, .add-form select {
-    font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface); border: 1px solid var(--border);
-    border-radius: 7px; padding: 7px 9px; flex: 1;
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 7px 9px; flex: 1;
   }
-  .add-form button { font-size: 12px; font-weight: 600; color: var(--accent-on); background: var(--accent); padding: 7px 12px; border-radius: 7px; white-space: nowrap; }
-  .add-form button:disabled { opacity: .5; cursor: default; }
   .agent-form-label {
-    display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 600;
+    display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-xs); font-weight: 600;
     letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-top: 4px;
-  }
-  .agent-form-label select {
-    font: inherit; font-size: 12.5px; text-transform: none; font-weight: 400; color: var(--text);
-    background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px;
   }
 </style>

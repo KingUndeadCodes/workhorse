@@ -34,6 +34,8 @@
   export let moveMenuMode: 'dropdown' | 'sheet' = 'dropdown';
   /** True while this card is the one picked up by the keyboard-accessible move gesture (Board.svelte/Backlog.svelte) — purely visual. */
   export let held = false;
+  /** `'row'` (Backlog, desktop): one compact line per issue for scanning a long list. Phones always get the card. */
+  export let variant: 'card' | 'row' = 'card';
   /**
    * When provided (Board.svelte/Backlog.svelte), Space picks the card up instead of opening it —
    * the standard accessible drag-and-drop pattern (focus, Space to grab, arrow keys to move,
@@ -94,6 +96,7 @@
 <div
   id="issue-card-{issue.id}"
   class="card"
+  class:row={variant === 'row'}
   class:selected
   class:held
   role="button"
@@ -193,14 +196,14 @@
 
 <style>
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px 9px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 11px 9px;
     cursor: pointer; text-align: left; width: 100%; display: flex; flex-direction: column; gap: 7px;
-    transition: box-shadow .12s ease, border-color .12s ease, transform .12s ease;
+    transition: box-shadow var(--dur-1) ease, border-color var(--dur-1) ease, transform var(--dur-1) ease;
   }
-  .card:hover { box-shadow: var(--shadow); border-color: var(--border-strong); transform: translateY(-1px); }
+  .card:hover { box-shadow: var(--shadow); border-color: var(--border-strong); }
   /* Same treatment for real keyboard focus (Tab, or arrow-key navigation) as a mouse hover
      gets, plus an accent ring and tint so it's unmistakable which card you're on. */
-  .card:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent), var(--shadow); border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+  .card:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent), var(--shadow); border-color: var(--accent); background: var(--accent-soft); }
   .card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
   /* This card is currently picked up by the keyboard move gesture — arrow keys now choose where
      it lands instead of just moving focus. A stronger, unmistakable treatment on purpose: a
@@ -208,8 +211,8 @@
      reads as "did that do anything?" */
   .card.held { border-color: var(--accent); border-style: dashed; background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
   .held-badge {
-    font-size: 9.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
-    color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 99px;
+    font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: var(--r-pill);
   }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .top-right { display: flex; align-items: center; gap: 4px; }
@@ -219,14 +222,14 @@
      Board.svelte's own columns stop being side-by-side and drag becomes the only way to move a
      card — right when that stops being viable on a touchscreen. */
   .move-wrap { position: relative; display: none; }
-  .move-trigger { color: var(--text-3); padding: 3px; border-radius: 5px; transform: rotate(90deg); }
+  .move-trigger { color: var(--text-3); padding: 3px; border-radius: var(--r-sm); transform: rotate(90deg); }
   .move-trigger:hover { background: var(--surface-2); color: var(--text-2); }
   .move-menu {
     position: absolute; top: calc(100% + 4px); right: 0; z-index: 10; min-width: 130px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-lg);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-lg);
     padding: 4px; display: flex; flex-direction: column; gap: 1px;
   }
-  .move-menu-item { padding: 6px 8px; border-radius: 5px; font-size: 12px; color: var(--text-2); text-align: left; }
+  .move-menu-item { padding: 6px 8px; border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--text-2); text-align: left; }
   .move-menu-item:hover { background: var(--surface-2); color: var(--text); }
   /* Sheet mode's trigger isn't gated by the dropdown mode's `display:none`/media-query pair
      above — callers passing `moveMenuMode="sheet"` already only ever mount below the app's
@@ -235,7 +238,7 @@
   .sheet-trigger { padding: 8px; margin: -8px -6px -8px 0; }
   .move-sheet-list { display: flex; flex-direction: column; gap: 2px; }
   .move-sheet-item {
-    padding: 13px 10px; border-radius: 10px; font-size: 14.5px; font-weight: 500; color: var(--text);
+    padding: 13px 10px; border-radius: var(--r-md); font-size: var(--fs-lg); font-weight: 500; color: var(--text);
     text-align: left; width: 100%;
   }
   .move-sheet-item:active { background: var(--surface-sunken); }
@@ -246,30 +249,30 @@
        area instead of the icon-sized hover target that was fine for a mouse. */
     .move-trigger { padding: 8px; margin: -8px -6px -8px 0; }
     .card { padding: 13px 13px 12px; gap: 9px; }
-    .title { font-size: 13.5px; }
-    .key { font-size: 11.5px; }
+    .title { font-size: var(--fs-md); }
+    .key { font-size: var(--fs-xs); }
   }
   .key-type { display: flex; align-items: center; gap: 6px; }
-  .type-icon { width: 14px; height: 14px; flex: 0 0 14px; border-radius: 3px; display: flex; align-items: center; justify-content: center; background: var(--success-soft); color: var(--success); }
+  .type-icon { width: 14px; height: 14px; flex: 0 0 14px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; background: var(--success-soft); color: var(--success); }
   .type-icon.bug { background: var(--critical-soft); color: var(--critical); }
   .type-icon.task { background: var(--info-soft); color: var(--info); }
-  .key { font-size: 11px; color: var(--text-3); font-weight: 500; }
+  .key { font-size: var(--fs-xs); color: var(--text-3); font-weight: 500; }
   .priority-flag { display: flex; align-items: center; }
   .priority-flag.highest { color: var(--critical); }
   .priority-flag.high { color: var(--warning); }
   .priority-flag.low, .priority-flag.lowest { color: var(--text-3); }
-  .title { font-size: 12.5px; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .title { font-size: var(--fs-sm); font-weight: 500; color: var(--text); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .labels { display: flex; gap: 5px; flex-wrap: wrap; }
-  .label-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 5px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); }
-  .ldot { width: 6px; height: 6px; border-radius: 2px; }
+  .label-pill { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 600; padding: 2px 6px; border-radius: var(--r-sm); color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); }
+  .ldot { width: 6px; height: 6px; border-radius: var(--r-sm); }
   .bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; }
   .bottom-left { display: flex; align-items: center; gap: 9px; color: var(--text-3); }
   .bottom-right { display: flex; align-items: center; gap: 6px; }
   .points-badge {
     width: 19px; height: 19px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); font-weight: 700;
   }
-  .due-chip { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+  .due-chip { font-size: var(--fs-xs); font-weight: 700; padding: 2px 6px; border-radius: var(--r-sm); }
   .due-chip.overdue { background: var(--critical-soft); color: var(--critical); }
   .due-chip.due-soon { background: var(--warning-soft); color: var(--warning); }
   .due-chip.blocked { background: var(--critical-soft); color: var(--critical); }
@@ -277,4 +280,21 @@
   .assignee-stack :global(> *) { margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
   .assignee-stack :global(> *:first-child) { margin-left: 0; }
   .agent-stack { margin-right: 2px; }
+
+  /* Row variant: the same elements, laid out on one line. .top and .bottom dissolve so their children line up as
+     siblings: key, title (takes the slack), labels, chips, points/avatars, then the priority flag. */
+  @media (min-width: 768px) {
+    .card.row { flex-direction: row; align-items: center; gap: 12px; padding: 4px 12px; min-height: 40px; border: none; border-radius: 0; background: transparent; }
+    .card.row:not(:first-child) { border-top: 1px solid var(--border); }
+    .card.row:hover { box-shadow: none; background: var(--surface-sunken); }
+    .card.row.selected { box-shadow: none; background: var(--accent-soft); }
+    .card.row .top, .card.row .bottom { display: contents; }
+    .card.row .key-type { order: 0; flex: 0 0 auto; min-width: 84px; }
+    .card.row .title { order: 1; flex: 1 1 0; min-width: 0; -webkit-line-clamp: 1; line-clamp: 1; }
+    .card.row .labels { order: 2; flex: 0 1 auto; flex-wrap: nowrap; overflow: hidden; }
+    .card.row .bottom-left { order: 3; }
+    .card.row .bottom-right { order: 4; }
+    .card.row .top-right { order: 5; }
+    .card.row .bottom { margin-top: 0; }
+  }
 </style>

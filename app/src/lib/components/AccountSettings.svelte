@@ -313,18 +313,18 @@
   .card {
     --pad-x: 22px; --pad-y: 20px;
     display: flex; flex-direction: column; gap: 18px; padding: var(--pad-y) var(--pad-x);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-lg);
   }
-  .card-title { font-size: 14px; font-weight: 700; color: var(--text); margin: 0; }
+  .card-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text); margin: 0; }
   /* The whole header row is the button: padded out to a 44px target and pulled back with a negative margin so it looks unchanged. */
   .card-toggle {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box;
     width: calc(100% + 2 * var(--pad-x)); min-height: 44px; margin: -12px calc(-1 * var(--pad-x)); padding: 0 var(--pad-x);
-    font: inherit; color: inherit; text-align: left; background: none; border-radius: 12px;
+    font: inherit; color: inherit; text-align: left; background: none; border-radius: var(--r-lg);
   }
-  .card-toggle:focus-visible { outline-offset: -3px; border-radius: 12px; }
-  .toggle-side { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 400; color: var(--text-3); }
-  .chevron { display: flex; color: var(--text-2); transition: transform .15s ease; }
+  .card-toggle:focus-visible { outline-offset: -3px; border-radius: var(--r-lg); }
+  .toggle-side { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 400; color: var(--text-3); }
+  .chevron { display: flex; color: var(--text-2); transition: transform var(--dur-1) ease; }
   .chevron.open { transform: rotate(180deg); }
   @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
 
@@ -336,40 +336,33 @@
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .field.wide { grid-column: 1 / -1; }
-  .label { font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+  .label { font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); }
   .field input {
-    font: inherit; font-size: 13.5px; color: var(--text); width: 100%; box-sizing: border-box;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px;
-    transition: border-color .12s ease, box-shadow .12s ease;
+    font: inherit; font-size: var(--fs-md); color: var(--text); width: 100%; box-sizing: border-box;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 9px 12px;
+    transition: border-color var(--dur-1) ease, box-shadow var(--dur-1) ease;
   }
   .field input::placeholder { color: var(--text-3); }
   .field input:hover { border-color: var(--border-strong); }
   .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .field input[aria-invalid='true'] { border-color: var(--critical); }
-  .hint { font-size: 12px; color: var(--text-3); line-height: 1.4; }
-  .field-error { font-size: 12px; font-weight: 500; color: var(--critical); line-height: 1.4; }
+  .hint { font-size: var(--fs-sm); color: var(--text-3); line-height: 1.4; }
+  .field-error { font-size: var(--fs-sm); font-weight: 500; color: var(--critical); line-height: 1.4; }
 
   /* Message and Discard on the left, the primary action on the right — one row, so there's no
      reserved empty band above the button the way a separate status line left. */
   .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
-  .footer-start { display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 12.5px; }
+  .footer-start { display: flex; align-items: center; gap: 14px; min-width: 0; font-size: var(--fs-sm); }
   .status { min-width: 0; }
   .error { color: var(--critical); }
   .saved { color: var(--success); font-weight: 500; }
-  .link-btn { font-size: 12.5px; font-weight: 500; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
+  .link-btn { font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
   .link-btn:hover { color: var(--text); }
   .link-btn:disabled { opacity: .5; cursor: default; }
 
-  .btn { font-size: 12.5px; font-weight: 600; padding: 8px 16px; border-radius: 8px; white-space: nowrap; }
-  .btn.small { font-size: 12px; padding: 6px 12px; }
-  .btn.ghost { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
-  .btn.ghost:hover { border-color: var(--border-strong); }
-  .btn.primary { color: var(--accent-on); background: var(--accent); }
-  .btn.primary:hover:not(:disabled) { background: var(--accent-strong); }
-  .btn:disabled { opacity: .45; cursor: default; }
 
   .details { margin: -4px 0 0; display: flex; flex-direction: column; }
-  .details > div { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; padding: 10px 0; }
+  .details > div { display: flex; justify-content: space-between; gap: 16px; font-size: var(--fs-md); padding: 10px 0; }
   .details > div + div { border-top: 1px solid var(--border); }
   .details dt { color: var(--text-2); }
   .details dd { margin: 0; color: var(--text); text-align: right; }
@@ -377,9 +370,7 @@
 
   @media (max-width: 768px) {
     .card { --pad-x: 16px; --pad-y: 16px; gap: 16px; }
-    .field input { padding: 11px 12px; font-size: 14px; }
-    .btn { padding: 12px 16px; font-size: 13.5px; }
-    .btn.small { padding: 9px 14px; font-size: 12.5px; }
+    .field input { padding: 11px 12px; font-size: var(--fs-lg); }
     .card-footer { flex-direction: column; align-items: stretch; }
     .card-footer .btn.primary { width: 100%; }
     .footer-start { justify-content: space-between; }

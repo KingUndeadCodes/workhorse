@@ -13,6 +13,7 @@
    * by hand — when those screens change visually, update the matching scene here.
    */
   import { onMount } from 'svelte';
+  import { resolvedTheme } from '../stores/theme';
   import { crossfade, fade, fly, scale } from 'svelte/transition';
   import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';
@@ -22,7 +23,7 @@
   type Scene = { id: string; icon: string; title: string; desc: string; crumb: string };
   const SCENES: Scene[] = [
     { id: 'board', icon: 'columns', title: 'Board & Backlog', desc: 'Drag-and-drop kanban plus full sprint planning, without leaving the page.', crumb: 'Sprint 12' },
-    { id: 'agents', icon: 'robot', title: 'AI Agents', desc: 'Attach an agent to a ticket and it picks up the work, commenting and updating status as it goes. Runs on a local Ollama model — no hosted AI provider required.', crumb: 'Sprint 12' },
+    { id: 'agents', icon: 'robot', title: 'AI Agents', desc: 'Attach an agent to a ticket and it picks up the work, commenting and updating status as it goes. Runs on a local Ollama model, so no hosted AI provider is required.', crumb: 'Sprint 12' },
     { id: 'control', icon: 'lock', title: 'You stay in control', desc: 'Require approval before an agent acts, and cap how often and how much each one can do. Repo writes always wait for a human.', crumb: 'Settings' },
     { id: 'github', icon: 'branch', title: 'GitHub, built in', desc: 'Connect your own GitHub account to link a repo and create a branch straight from a ticket.', crumb: 'Settings' },
     { id: 'automations', icon: 'route', title: 'Automations', desc: "Rule-based triggers and actions handle the busywork so your team doesn't have to.", crumb: 'Settings' },
@@ -71,7 +72,7 @@
   // The one Settings screen: personal, project and workspace config share a single grouped nav (the two Git
   // entries are the project's repo link and the workspace's GitHub connection, hence ids as well as labels).
   const SETTINGS_NAV: { group: string; tabs: { id: string; label: string }[] }[] = [
-    { group: 'Personal', tabs: [{ id: 'profile', label: 'Profile' }, { id: 'appearance', label: 'Appearance' }, { id: 'accessibility', label: 'Accessibility' }] },
+    { group: 'Personal', tabs: [{ id: 'profile', label: 'Profile' }, { id: 'appearance', label: 'Appearance' }] },
     { group: 'Project · Workhorse', tabs: [{ id: 'project', label: 'Project' }, { id: 'projectGit', label: 'Git' }] },
     {
       group: 'Workspace',
@@ -237,7 +238,7 @@
 </script>
 
 {#snippet agentAvatar(px: number)}
-  <span class="magent-avatar" style="width:{px}px;height:{px}px"><picture><source media="(prefers-color-scheme: dark)" srcset="/agents/ollama-light.svg" /><img src="/agents/ollama-dark.svg" alt="" width={Math.round(px * 0.62)} height={Math.round(px * 0.62)} /></picture></span>
+  <span class="magent-avatar" style="width:{px}px;height:{px}px"><img src={$resolvedTheme === 'dark' ? '/agents/ollama-light.svg' : '/agents/ollama-dark.svg'} alt="" width={Math.round(px * 0.62)} height={Math.round(px * 0.62)} /></span>
 {/snippet}
 
 {#snippet settingsNav(active: string)}
@@ -400,7 +401,7 @@
                     </div>
                   {/if}
                   <div class="subsection-label">Agents</div>
-                  <p class="section-hint">Agents work tickets on a teammate's behalf — attach one to an issue and it can comment, change status, reassign, or update fields as it makes progress, always attributed back to the human it's acting for.</p>
+                  <p class="section-hint">Agents work tickets on a teammate's behalf. Attach one to an issue and it can comment, change status, reassign, or update fields as it makes progress, always attributed back to the human it's acting for.</p>
                   <div class="agent-card">
                     <span class="avatar-ring">{@render agentAvatar(30)}</span>
                     <div class="agent-info">
@@ -427,7 +428,7 @@
                       <span class="f-input muted-ph">Search your repositories</span>
                       <span class="f-input" class:muted-ph={!repoPicked}>{repoPicked ? 'acme/widgets · private' : 'Choose a repository'}<Icon name="chevdown" size={11} /></span>
                       <span class="f-input" class:muted-ph={!repoPicked}>{repoPicked ? 'main' : 'Default branch (main)'}</span>
-                      <p class="field-hint">Access is checked with your GitHub account (@octocat). Connections are per account — manage yours under Settings → Git.</p>
+                      <p class="field-hint">Access is checked with your GitHub account (@octocat). Connections are per account, so manage yours under Settings → Git.</p>
                       <span class="f-btn" class:pressed={linkPressed} class:off={!repoPicked}>Link repository</span>
                     </div>
                   {/if}

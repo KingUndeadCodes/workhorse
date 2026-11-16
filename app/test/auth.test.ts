@@ -21,11 +21,16 @@ describe('auth store', () => {
   });
 
   it('restores a previous login from localStorage, and ignores corrupt data', async () => {
-    localStorage.setItem('anvil.auth', JSON.stringify({ token: 't', user }));
+    localStorage.setItem('workhorse-auth', JSON.stringify({ token: 't', user }));
     expect(get((await load()).currentUser)).toEqual(user);
 
-    localStorage.setItem('anvil.auth', '{not json');
+    localStorage.setItem('workhorse-auth', '{not json');
     expect(get((await load()).authToken)).toBeNull();
+  });
+
+  it('still restores a login saved under the pre-rename key', async () => {
+    localStorage.setItem('anvil.auth', JSON.stringify({ token: 't', user }));
+    expect(get((await load()).currentUser)).toEqual(user);
   });
 
   it('login stores the token and user, and persists them', async () => {
@@ -36,7 +41,7 @@ describe('auth store', () => {
 
     expect(get(auth.authToken)).toBe('tok');
     expect(get(auth.currentUser)).toEqual(user);
-    expect(JSON.parse(localStorage.getItem('anvil.auth')!)).toEqual({ token: 'tok', user });
+    expect(JSON.parse(localStorage.getItem('workhorse-auth')!)).toEqual({ token: 'tok', user });
   });
 
   it('a failed login throws the server\'s message and stores nothing', async () => {
@@ -46,7 +51,7 @@ describe('auth store', () => {
     await expect(auth.login('a@example.com', 'wrong')).rejects.toThrow('Invalid email or password');
 
     expect(get(auth.authToken)).toBeNull();
-    expect(localStorage.getItem('anvil.auth')).toBeNull();
+    expect(localStorage.getItem('workhorse-auth')).toBeNull();
   });
 
   it('signup posts the display name and logs the new user in', async () => {
@@ -61,14 +66,14 @@ describe('auth store', () => {
   });
 
   it('logout clears state and storage', async () => {
-    localStorage.setItem('anvil.auth', JSON.stringify({ token: 't', user }));
+    localStorage.setItem('workhorse-auth', JSON.stringify({ token: 't', user }));
     const auth = await load();
 
     auth.logout();
 
     expect(get(auth.authToken)).toBeNull();
     expect(get(auth.currentUser)).toBeNull();
-    expect(localStorage.getItem('anvil.auth')).toBeNull();
+    expect(localStorage.getItem('workhorse-auth')).toBeNull();
   });
 
   it('setCurrentUser updates the profile but keeps the token — and does nothing when logged out', async () => {
@@ -76,10 +81,10 @@ describe('auth store', () => {
     loggedOut.setCurrentUser({ ...user, displayName: 'Nobody' } as never);
     expect(get(loggedOut.currentUser)).toBeNull();
 
-    localStorage.setItem('anvil.auth', JSON.stringify({ token: 't', user }));
+    localStorage.setItem('workhorse-auth', JSON.stringify({ token: 't', user }));
     const auth = await load();
     auth.setCurrentUser({ ...user, displayName: 'Renamed' } as never);
     expect(get(auth.authToken)).toBe('t');
-    expect(JSON.parse(localStorage.getItem('anvil.auth')!).user.displayName).toBe('Renamed');
+    expect(JSON.parse(localStorage.getItem('workhorse-auth')!).user.displayName).toBe('Renamed');
   });
 });

@@ -129,32 +129,32 @@
 <style>
   .linked { display: flex; flex-direction: column; gap: 6px; }
   .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .section-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
-  .add { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--accent-strong); padding: 3px 6px; border-radius: 6px; }
+  .section-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+  .add { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); padding: 3px 6px; border-radius: var(--r-md); }
   .add:hover { background: var(--accent-soft); }
   .group { display: flex; flex-direction: column; margin-top: 4px; }
-  .group-label { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); padding: 2px 0; }
+  .group-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); padding: 2px 0; }
   .row { display: flex; align-items: center; gap: 4px; }
-  .open { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; text-align: left; padding: 5px 6px; margin: 0 -6px; border-radius: 6px; font-size: 12px; color: var(--text); cursor: pointer; }
+  .open { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; text-align: left; padding: 5px 6px; margin: 0 -6px; border-radius: var(--r-md); font-size: var(--fs-sm); color: var(--text); cursor: pointer; }
   .open:hover { background: var(--surface-2); }
   .open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .key { color: var(--text-3); flex: 0 0 auto; font-size: 11.5px; }
+  .key { color: var(--text-3); flex: 0 0 auto; font-size: var(--fs-xs); }
   .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* A finished blocker no longer blocks anything, so it recedes; an open one stays at full strength. */
   .row.done .title { text-decoration: line-through; }
   .row.done .open { opacity: .55; }
-  .remove { width: 26px; height: 26px; flex: 0 0 26px; display: flex; align-items: center; justify-content: center; color: var(--text-3); border-radius: 6px; }
+  .remove { width: 26px; height: 26px; flex: 0 0 26px; display: flex; align-items: center; justify-content: center; color: var(--text-3); border-radius: var(--r-md); }
   .remove:hover { background: var(--surface-2); color: var(--text); }
   .add-panel { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-  .relation-field { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--text-3); }
-  .relation-field select { font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
-  .error { margin: 0; font-size: 12px; color: var(--critical); }
+  .relation-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-xs); color: var(--text-3); }
+  .relation-field select { font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 6px 8px; }
+  .error { margin: 0; font-size: var(--fs-sm); color: var(--critical); }
 
   @media (max-width: 767px) {
-    .add { min-height: 44px; font-size: 13px; padding: 0 8px; }
-    .open { min-height: 44px; font-size: 13.5px; }
+    .add { min-height: 44px; font-size: var(--fs-md); padding: 0 8px; }
+    .open { min-height: 44px; font-size: var(--fs-md); }
     .remove { width: 44px; height: 44px; flex-basis: 44px; }
-    .relation-field select { font-size: 16px; padding: 10px; }
-    .group-label { font-size: 11px; }
+    .relation-field select { font-size: var(--fs-lg); padding: 10px; }
+    .group-label { font-size: var(--fs-xs); }
   }
 </style>

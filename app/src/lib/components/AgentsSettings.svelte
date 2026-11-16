@@ -259,26 +259,26 @@
 </div>
 
 <style>
-  .subsection-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
+  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
   .subsection-label:first-child { margin-top: 0; }
 
   .ai-badge {
-    display: inline-flex; align-items: center; font-size: 9px; font-weight: 700; letter-spacing: .03em;
-    color: var(--agent-accent); background: var(--agent-accent-soft); border-radius: 4px; padding: 1px 5px; margin-left: 6px;
+    display: inline-flex; align-items: center; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em;
+    color: var(--agent-accent); background: var(--agent-accent-soft); border-radius: var(--r-sm); padding: 1px 5px; margin-left: 6px;
   }
 
   .empty-state {
     display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--text-3);
-    border: 1px dashed var(--border); border-radius: 10px; padding: 28px 16px; margin-bottom: 16px;
+    border: 1px dashed var(--border); border-radius: var(--r-md); padding: 28px 16px; margin-bottom: 16px;
   }
-  .empty-state p { margin: 0; font-size: 12.5px; max-width: 280px; }
+  .empty-state p { margin: 0; font-size: var(--fs-sm); max-width: 280px; }
 
   .agent-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
 
   /* Same card language as .agent-card below — reads as "one more of these," just the create
      form instead of an existing agent — rather than the form floating loose under a label.
      Collapsed by default (see showNewAgentForm), same click-to-expand head as an agent card. */
-  .new-agent-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .new-agent-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
   .new-agent-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
   .new-agent-head:hover { background: var(--surface-sunken); }
   .new-agent-info { flex: 1; min-width: 0; }
@@ -286,53 +286,53 @@
     display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 26px; height: 26px;
     border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong);
   }
-  .new-agent-title { font-size: 13px; font-weight: 600; color: var(--text); }
-  .new-agent-hint { font-size: 11.5px; color: var(--text-3); margin: 2px 0 0; }
+  .new-agent-title { font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+  .new-agent-hint { font-size: var(--fs-xs); color: var(--text-3); margin: 2px 0 0; }
   .new-agent-body { padding: 4px 14px 16px; border-top: 1px solid var(--border); }
   .new-agent-body :global(.agent-form) { margin-top: 12px; }
-  .agent-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .agent-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
   .agent-card-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; cursor: pointer; }
   .agent-card-head:hover { background: var(--surface-sunken); }
   .avatar-ring { display: flex; padding: 3px; border-radius: 50%; background: var(--agent-accent-soft); flex: 0 0 auto; }
   .agent-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .agent-name { display: flex; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--text); }
-  .agent-instructions { font-size: 11.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .agent-name { display: flex; align-items: center; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+  .agent-instructions { font-size: var(--fs-xs); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); margin-left: 8px; flex: 0 0 auto; }
   .status-dot.enabled, .status-dot.ok { background: var(--success); }
   .status-dot.bad { background: var(--critical); }
   .runtime-status-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
-  .runtime-status-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 2px 0; }
+  .runtime-status-row { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); padding: 2px 0; }
   .runtime-status-row .status-dot { margin-left: 0; }
   .runtime-id { color: var(--text); font-weight: 600; }
   .runtime-detail { color: var(--text-3); }
-  .refresh-btn { font-size: 10.5px; font-weight: 600; color: var(--text-3); text-transform: none; letter-spacing: normal; margin-left: 8px; }
+  .refresh-btn { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); text-transform: none; letter-spacing: normal; margin-left: 8px; }
   .refresh-btn:hover { color: var(--text); }
-  .model-chip { font-size: 10.5px; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; flex: 0 0 auto; }
-  .toggle { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
+  .model-chip { font-size: var(--fs-xs); color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 9px; flex: 0 0 auto; }
+  .toggle { display: flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
   .agent-card-body { padding: 4px 14px 16px; border-top: 1px solid var(--border); }
   .agent-card-body :global(.agent-form) { margin-top: 12px; }
 
   .pending-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-  .pending-card { background: var(--warning-soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .pending-card { background: var(--warning-soft); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; }
   .pending-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .issue-key { font-size: 11px; color: var(--text-2); background: var(--surface); border-radius: 5px; padding: 1px 6px; }
-  .run-tokens { font-size: 11px; color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
-  .run-time { font-size: 11px; color: var(--text-3); margin-left: auto; white-space: nowrap; }
-  .rationale { font-size: 12px; color: var(--text-2); margin: 6px 0 0; }
-  .proposed-actions { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-2); }
+  .issue-key { font-size: var(--fs-xs); color: var(--text-2); background: var(--surface); border-radius: var(--r-sm); padding: 1px 6px; }
+  .run-tokens { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
+  .run-time { font-size: var(--fs-xs); color: var(--text-3); margin-left: auto; white-space: nowrap; }
+  .rationale { font-size: var(--fs-sm); color: var(--text-2); margin: 6px 0 0; }
+  .proposed-actions { margin: 6px 0 0; padding-left: 18px; font-size: var(--fs-sm); color: var(--text-2); }
   .pending-actions { display: flex; gap: 12px; margin-top: 8px; }
-  .text-btn { font-size: 12px; font-weight: 600; color: var(--accent-strong); }
+  .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); }
   .text-btn.danger { color: var(--critical); }
 
   .run-list { display: flex; flex-direction: column; gap: 4px; }
-  .run-row { display: flex; align-items: center; gap: 10px; font-size: 12px; padding: 5px 0; }
-  .run-status { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-radius: 5px; padding: 2px 7px; flex: 0 0 auto; }
+  .run-row { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); padding: 5px 0; }
+  .run-status { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-radius: var(--r-sm); padding: 2px 7px; flex: 0 0 auto; }
   .run-status.status-applied { color: var(--success); background: var(--success-soft); }
   .run-status.status-rejected { color: var(--text-3); background: var(--surface); }
   .run-status.status-failed { color: var(--critical); background: var(--critical-soft); }
   .run-status.status-pending, .run-status.status-awaitingApproval { color: var(--warning); background: var(--warning-soft); }
   .run-summary { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .failure-reason { font-size: 11.5px; color: var(--critical); margin: 0 0 4px; }
+  .failure-reason { font-size: var(--fs-xs); color: var(--critical); margin: 0 0 4px; }
 
   @media (max-width: 767px) {
     /* .agent-card-head packs avatar/name/model-chip/token-chip/toggle/chevron into one row —
@@ -340,18 +340,18 @@
        crammed together on a phone. Wrapping instead of truncating harder keeps every control
        reachable rather than hiding the ones that lose the squeeze. */
     .agent-card-head { flex-wrap: wrap; padding: 13px 12px; gap: 8px 10px; }
-    .agent-name { font-size: 13.5px; }
+    .agent-name { font-size: var(--fs-md); }
     /* .agent-info still shares its wrap "line" with the avatar unless forced to the full row
        width — otherwise it flex-shrinks to a sliver next to the avatar and its now-`normal`
        white-space wraps the description one character per line. */
     .agent-info { flex-basis: 100%; }
     .agent-instructions { white-space: normal; }
-    .model-chip { font-size: 11px; padding: 4px 10px; }
-    .toggle { font-size: 12.5px; }
+    .model-chip { font-size: var(--fs-xs); padding: 4px 10px; }
+    .toggle { font-size: var(--fs-sm); }
     .toggle input[type="checkbox"] { width: 18px; height: 18px; }
     .pending-card { padding: 12px; }
     .pending-actions { gap: 18px; }
-    .text-btn { padding: 6px 2px; font-size: 13px; }
+    .text-btn { padding: 6px 2px; font-size: var(--fs-md); }
     .run-row { flex-wrap: wrap; }
     .run-time { margin-left: 0; }
   }

@@ -77,21 +77,21 @@
 <style>
   .picker { display: flex; flex-direction: column; gap: 6px; }
   .search {
-    font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 7px 9px; min-width: 0;
+    font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 7px 9px; min-width: 0;
   }
   .search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
   .results li + li { border-top: 1px solid var(--border); }
   .results li.active { background: var(--surface-2); }
-  .results button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 10px; font: inherit; font-size: 12px; color: var(--text); }
-  .key { color: var(--text-3); flex: 0 0 auto; font-size: 11.5px; }
+  .results button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 10px; font: inherit; font-size: var(--fs-sm); color: var(--text); }
+  .key { color: var(--text-3); flex: 0 0 auto; font-size: var(--fs-xs); }
   .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .none { padding: 12px 10px; font-size: 12px; color: var(--text-3); }
+  .none { padding: 12px 10px; font-size: var(--fs-sm); color: var(--text-3); }
 
   @media (max-width: 767px) {
-    .search { font-size: 16px; padding: 11px 12px; }
+    .search { font-size: var(--fs-lg); padding: 11px 12px; }
     .results { max-height: 50vh; }
-    .results button { min-height: 44px; padding: 8px 12px; font-size: 13.5px; }
+    .results button { min-height: 44px; padding: 8px 12px; font-size: var(--fs-md); }
   }
 </style>

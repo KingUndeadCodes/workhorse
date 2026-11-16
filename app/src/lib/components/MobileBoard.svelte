@@ -17,6 +17,8 @@
   import type { Issue } from '$domain';
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
+  import EmptyBoard from './EmptyBoard.svelte';
+  import { columnKind } from '../util';
   import { board, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, statusCategories, workflow } from '../stores/workspace';
   import { issueFiltersStore, issueMatchesFilters } from '../stores/issueFilters';
   import { t } from '../i18n';
@@ -43,6 +45,7 @@
   $: epicTypeId = $issueTypes.find((it) => it.name === 'Epic')?.id;
   $: epics = allIssues.filter((i) => i.issueTypeId === epicTypeId);
   $: epicIds = new Set(epics.map((e) => e.id));
+  $: hasWork = allIssues.some((i) => i.issueTypeId !== epicTypeId);
   $: trackedIssues = allIssues.filter((i) => i.issueTypeId !== epicTypeId && issueMatchesFilters(i, $issueFiltersStore));
   $: columns = $board?.columns ?? [];
   $: doneStatusIds = new Set(
@@ -87,12 +90,15 @@
 
 <SearchFilterBar />
 <div class="mobile-board">
+  {#if (!hasWork && epics.length === 0) || (hasWork && trackedIssues.length === 0)}
+    <EmptyBoard mode={hasWork ? 'filtered' : 'project'} />
+  {:else}
   {#each columns as col, i}
     {@const groups = epicGroupsForColumn(trackedIssues, epics, epicIds, col.statusIds)}
     {@const count = groups.reduce((n, g) => n + g.issues.length, 0)}
     <section class="status-section">
       <div class="status-head">
-        <span class="status-dot" class:todo={i === 0} class:progress={i === 1} class:review={i === 2} class:done={i === 3}></span>
+        <span class="status-dot" class:progress={columnKind(col.statusIds, $workflow, $statusCategories) === 'inProgress'} class:done={columnKind(col.statusIds, $workflow, $statusCategories) === 'done'}></span>
         <span class="status-name">{col.name}</span>
         <span class="status-count">{count}</span>
       </div>
@@ -121,6 +127,7 @@
       {/if}
     </section>
   {/each}
+  {/if}
 </div>
 
 <style>
@@ -136,16 +143,15 @@
   }
   .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: 0 0 auto; }
   .status-dot.progress { background: var(--info); }
-  .status-dot.review { background: var(--warning); }
   .status-dot.done { background: var(--success); }
-  .status-name { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
-  .status-count { font-size: 11.5px; color: var(--text-3); margin-left: auto; }
+  .status-name { font-size: var(--fs-sm); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+  .status-count { font-size: var(--fs-xs); color: var(--text-3); margin-left: auto; }
   .status-empty {
-    display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 12px;
-    min-height: 44px; border: 1px dashed var(--border); border-radius: 8px; margin: 0 4px;
+    display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: var(--fs-sm);
+    min-height: 44px; border: 1px dashed var(--border); border-radius: var(--r-md); margin: 0 4px;
   }
   .epic-subhead { display: flex; align-items: center; gap: 8px; padding: 10px 6px 6px; }
-  .epic-dot { width: 8px; height: 8px; border-radius: 3px; flex: 0 0 8px; }
-  .epic-name { font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .epic-dot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
+  .epic-name { font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); }
   .card-wrap { padding: 0 4px 10px; }
 </style>

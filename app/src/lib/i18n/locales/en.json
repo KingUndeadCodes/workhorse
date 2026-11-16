@@ -45,7 +45,8 @@
     "statsTitle": "Stats",
     "workspaceSettingsTitle": "Settings",
     "accountSettings": "Profile",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "switchProject": "Switch project"
   },
   "sidebar": {
     "myIssuesLabel": "My Issues",
@@ -79,6 +80,16 @@
       "dropped": "Moved {title} to {column}.",
       "cancelled": "Move cancelled.",
       "hint": "Arrow keys move focus, Space picks up or drops a card, Enter opens it."
+    },
+    "emptyProject": {
+      "title": "{name} has no issues yet",
+      "body": "Create the first issue to start planning and tracking work in this project.",
+      "cta": "Create the first issue"
+    },
+    "noMatches": {
+      "title": "No issues match your search",
+      "body": "Try a different search, or clear the search and filters to see everything again.",
+      "cta": "Clear search and filters"
     }
   },
   "filters": {
@@ -145,7 +156,8 @@
     "actorAutomationRule": "An automation rule",
     "actorSystem": "The system",
     "commentPlaceholder": "Add a comment… (markdown supported)",
-    "commentSubmitLabel": "Comment"
+    "commentSubmitLabel": "Comment",
+    "panelLabel": "Issue details"
   },
   "settings": {
     "tabs": {
@@ -155,9 +167,8 @@
       "workflow": "Workflow",
       "automations": "Automations",
       "agents": "Agents",
-      "git": "Git",
+      "git": "Connections",
       "webhooks": "Webhooks",
-      "accessibility": "Accessibility",
       "features": "Features",
       "members": "Members",
       "profile": "Profile"
@@ -170,7 +181,7 @@
       "themeSystem": "Match Browser",
       "languageLabel": "Language",
       "languageHint": "Choose which language Workhorse displays in.",
-      "nonEnglishDisclaimer": "This only translates the app's own interface — please keep issue titles, descriptions, comments, labels, and other content in English so the whole team can read it."
+      "nonEnglishDisclaimer": "This only translates the app's own interface, please keep issue titles, descriptions, comments, labels, and other content in English so the whole team can read it."
     },
     "labelNamePlaceholder": "Label name",
     "addLabelButton": "Add label",
@@ -182,10 +193,10 @@
     "categoryNamePlaceholder": "Category name (e.g. Resolving Differences)",
     "addCategoryButton": "Add category",
     "workflowLabel": "Workflow",
-    "workflowDesktopOnly": "The workflow diagram is a drag-and-drop editing canvas built for a mouse — open Settings on a desktop browser to edit statuses and transitions.",
+    "workflowDesktopOnly": "The workflow diagram is a drag-and-drop editing canvas built for a mouse, open Settings on a desktop browser to edit statuses and transitions.",
     "ruleNamePlaceholder": "Rule name",
     "triggerLabel": "Trigger",
-    "conditionsLabel": "Conditions (optional — runs unconditionally if none)",
+    "conditionsLabel": "Conditions (optional: runs unconditionally if none)",
     "ruleConditionsPrefix": "if",
     "conditionJoiner": "and",
     "valuePlaceholder": "value",
@@ -223,10 +234,28 @@
       "personal": "Personal",
       "project": "Project · {name}",
       "workspace": "Workspace"
-    }
+    },
+    "descriptions": {
+      "Profile": "Your name, photo and password.",
+      "Appearance": "Theme, language and keyboard navigation.",
+      "Project": "Name, key and settings for this project.",
+      "ProjectGit": "Link this project to a git repository.",
+      "Members": "Who can access this workspace and what they can do.",
+      "Labels": "Tags you can put on any issue.",
+      "Fields": "Extra fields that appear on issues.",
+      "Workflow": "The statuses an issue moves through, and the moves that are allowed.",
+      "Automations": "Rules that act on issues when something happens.",
+      "Agents": "AI agents that can work on issues.",
+      "Git": "Connect GitHub so issues can create branches.",
+      "Webhooks": "Send an HTTP request to another service when events happen.",
+      "Features": "Turn parts of Workhorse on or off for everyone."
+    },
+    "emptyLabels": "No labels yet. Add one below.",
+    "emptyFields": "No custom fields yet. Add one below.",
+    "emptyWebhooks": "No webhooks yet. Add an endpoint URL below."
   },
   "gitConnections": {
-    "hint": "Agents commit by proxy, using the GitHub account of the person they're acting for — so connect yours once here. It isn't tied to any project.",
+    "hint": "Agents commit by proxy, using the GitHub account of the person they're acting for, so connect yours once here. It isn't tied to any project.",
     "connectedAs": "Connected as {login}",
     "connected": "Connected",
     "disconnect": "Disconnect",
@@ -234,7 +263,7 @@
     "connectGithub": "Connect GitHub",
     "usePatInstead": "Use a personal access token instead",
     "tokenPlaceholder": "Personal access token",
-    "tokenHint": "A GitHub personal access token with repo scope — stored encrypted, never shown again.",
+    "tokenHint": "A GitHub personal access token with repo scope, stored encrypted, never shown again.",
     "connecting": "Connecting…",
     "connectToken": "Connect with token",
     "useOauthInstead": "Connect with GitHub instead",
@@ -246,15 +275,15 @@
       "project": "Project",
       "components": "Components",
       "versions": "Versions",
-      "git": "Git"
+      "git": "Repository"
     },
     "nameLabel": "Name",
     "keyLabel": "Key",
-    "keyHint": "The key is permanent — it's baked into every issue's key (e.g. \"{key}-142\").",
+    "keyHint": "The key is permanent, it's baked into every issue's key (e.g. \"{key}-142\").",
     "colorLabel": "Color",
     "colorSwatchLabel": "Set color to {color}",
     "featuresLabel": "Features",
-    "featuresHint": "Turn off whatever process this project doesn't need — nothing is deleted, and re-enabling brings it right back.",
+    "featuresHint": "Turn off whatever process this project doesn't need, nothing is deleted, and re-enabling brings it right back.",
     "features": {
       "reporters": "Reporters",
       "storyPoints": "Story Points",
@@ -276,13 +305,13 @@
     "releaseButton": "Release",
     "gitHint": "Link this project to a git repository to create a real branch for any ticket, right from its drawer.",
     "unlinkRepoLabel": "Unlink repository",
-    "noGitProviderHint": "No git provider is configured on this server, so there's nothing to link against yet — see server/src/services/GitProvider.ts.",
+    "noGitProviderHint": "No git provider is configured on this server, so there's nothing to link against yet, see server/src/services/GitProvider.ts.",
     "ownerPlaceholder": "Owner",
     "repoPlaceholder": "Repo",
     "defaultBranchPlaceholder": "Default branch (main)",
-    "connectAccountHint": "You haven't connected a GitHub account yet. Connections belong to you, not to this project — set yours up once under Settings → Git.",
+    "connectAccountHint": "You haven't connected a GitHub account yet. Connections belong to you, not to this project, set yours up once under Settings → Connections.",
     "connectAccountButton": "Open Git settings",
-    "linkingAsHint": "Access is checked with your GitHub account ({login}). Connections are per account — manage yours under Settings → Git.",
+    "linkingAsHint": "Access is checked with your GitHub account ({login}). Connections are per account, manage yours under Settings → Connections.",
     "repoSearchPlaceholder": "Search your repositories",
     "repoSelectPlaceholder": "Choose a repository",
     "reposLoading": "Loading your repositories…",
@@ -319,7 +348,7 @@
     },
     "removeConfirm": "Remove {name} from this workspace? They'll lose access immediately.",
     "invitesLabel": "Pending invites",
-    "invitesHint": "Pre-approve an email so it joins with a specific role on signup. Nothing is emailed — share the signup link yourself.",
+    "invitesHint": "Pre-approve an email so it joins with a specific role on signup. Nothing is emailed, share the signup link yourself.",
     "revokeLabel": "Revoke invite for {email}",
     "inviteEmailPlaceholder": "Email address",
     "inviteButton": "Invite",
@@ -433,7 +462,7 @@
     "startSprintButton": "Start sprint",
     "completeSprintButton": "Complete sprint",
     "noIssuesInSprint": "No issues in this sprint yet.",
-    "nothingUnscheduled": "Nothing unscheduled — everything's in a sprint.",
+    "nothingUnscheduled": "Nothing unscheduled: everything's in a sprint.",
     "newSprintPlaceholder": "New sprint name…",
     "createSprintButton": "Create sprint",
     "backlogLabel": "Backlog",
@@ -456,7 +485,7 @@
   },
   "agentForm": {
     "namePlaceholder": "Agent name",
-    "instructionsPlaceholder": "Instructions — what should this agent do with a ticket?",
+    "instructionsPlaceholder": "Instructions: what should this agent do with a ticket?",
     "runtimeLabel": "Runtime",
     "modelLabel": "Model",
     "contextScopeLabel": "Context scope",
@@ -511,23 +540,23 @@
     "autoApplyAll": "Auto-apply everything",
     "requireApprovalForAll": "Require approval for everything",
     "requireApprovalFor": "Require approval only for…",
-    "budgetLabel": "Budget (optional — blank = unlimited)",
+    "budgetLabel": "Budget (optional: blank = unlimited)",
     "maxRunsPerHour": "Max runs / hour",
     "maxRunsPerDay": "Max runs / day",
     "maxActionsPerRun": "Max actions / run",
     "maxSpendPerDay": "Max spend / day",
-    "ignoreSelfEvents": "Ignore this agent's own events (recommended — prevents it retriggering itself)"
+    "ignoreSelfEvents": "Ignore this agent's own events (recommended, prevents it retriggering itself)"
   },
   "agentsSettings": {
     "runtimeStatusLabel": "Runtime status",
     "refreshRuntimeStatus": "Refresh",
     "checkingRuntimeStatus": "Checking…",
     "runtimeHealthy": "Reachable",
-    "runtimeUnreachable": "Unreachable — {detail}",
+    "runtimeUnreachable": "Unreachable: {detail}",
     "awaitingApproval": "Awaiting your approval",
     "agentsLabel": "Agents",
-    "hint": "Agents work tickets on a teammate's behalf — attach one to an issue (from the issue's AI Agents section) and it can comment, change status, reassign, or update fields as it makes progress, always attributed back to the human it's acting for. Its Instructions are what actually drive its decisions each time it's triggered.",
-    "noAgentsYet": "No agents yet — create one below to start automating ticket work.",
+    "hint": "Agents work tickets on a teammate's behalf, attach one to an issue (from the issue's AI Agents section) and it can comment, change status, reassign, or update fields as it makes progress, always attributed back to the human it's acting for. Its Instructions are what actually drive its decisions each time it's triggered.",
+    "noAgentsYet": "No agents yet, create one below to start automating ticket work.",
     "approveButton": "Approve",
     "rejectButton": "Reject",
     "newAgentSectionLabel": "New agent",
@@ -547,7 +576,7 @@
     "aiBadge": "AI"
   },
   "featuresSettings": {
-    "hint": "Switch off optional modules your workspace doesn't use. A module that's off is hidden everywhere and stops working — agents don't run, automations and webhooks don't fire. Nothing is deleted, so turning it back on restores everything.",
+    "hint": "Switch off optional modules your workspace doesn't use. A module that's off is hidden everywhere and stops working, agents don't run, automations and webhooks don't fire. Nothing is deleted, so turning it back on restores everything.",
     "failed": "Could not update the feature",
     "coreNote": "Boards, the backlog, issues and comments are always on.",
     "agents": {
@@ -582,7 +611,7 @@
   "workflowDiagram": {
     "newStatusPlaceholder": "New status name",
     "addStatusButton": "Add status",
-    "dragHint": "Drag from a status's edge to another to connect them. Select a status or transition and press Delete/Backspace to remove it — To Do and Done statuses can't be deleted.",
+    "dragHint": "Drag from a status's edge to another to connect them. Select a status or transition and press Delete/Backspace to remove it, To Do and Done statuses can't be deleted.",
     "editStatusTitle": "Edit status",
     "nameLabel": "Name",
     "colorLabel": "Color (hex, optional)",
@@ -760,6 +789,84 @@
       "clonedBy": "Is cloned by",
       "clones": "Clones",
       "relatesTo": "Relates to"
+    }
+  },
+  "automations": {
+    "newRule": "New rule",
+    "startFrom": "Start from a template",
+    "nameLabel": "Name",
+    "when": "When",
+    "if": "If",
+    "then": "Then",
+    "optional": "(optional)",
+    "fieldLabel": "Field",
+    "opLabel": "Comparison",
+    "actionLabel": "Action",
+    "addCondition": "Add condition",
+    "addAction": "Add action",
+    "saveRule": "Save rule",
+    "emptyTitle": "No automation rules yet",
+    "emptyBody": "A rule watches for something to happen to an issue and then does something about it. Start from a template or build your own.",
+    "anyEvent": "anything happens to an issue",
+    "or": "or",
+    "enableLabel": "Enable {name}",
+    "trigger": {
+      "issue": {
+        "created": "an issue is created",
+        "statusChanged": "an issue's status changes",
+        "resolved": "an issue is resolved",
+        "reopened": "an issue is reopened",
+        "assigneesChanged": "an issue's assignees change",
+        "priorityChanged": "an issue's priority changes",
+        "labelsChanged": "an issue's labels change",
+        "dueDateChanged": "an issue's due date changes",
+        "updated": "an issue is updated"
+      },
+      "comment": {
+        "created": "a comment is added",
+        "mentioned": "someone is mentioned in a comment"
+      }
+    },
+    "field": {
+      "statusId": "status",
+      "priority": "priority",
+      "issueTypeId": "type",
+      "assigneeIds": "assignee",
+      "labelIds": "label"
+    },
+    "op": {
+      "eq": "is",
+      "ne": "is not",
+      "in": "is one of",
+      "notIn": "is none of",
+      "gt": "is greater than",
+      "lt": "is less than",
+      "contains": "contains",
+      "isEmpty": "is empty"
+    },
+    "action": {
+      "transitionStatus": "Move to status",
+      "assignTo": "Assign to",
+      "addComment": "Add a comment",
+      "setField": "Set a field",
+      "readRepoFile": "Read a repo file",
+      "writeRepoFile": "Write a repo file"
+    },
+    "templates": {
+      "welcome": {
+        "name": "Welcome new issues",
+        "hint": "Comment on every new issue.",
+        "body": "Thanks for reporting this. We'll take a look soon."
+      },
+      "reopened": {
+        "name": "Note on reopen",
+        "hint": "Comment when an issue is reopened.",
+        "body": "This issue was reopened. Please re-check the details."
+      },
+      "urgent": {
+        "name": "Escalate urgent issues",
+        "hint": "Assign highest-priority issues to someone."
+      }
     }
   }
 }

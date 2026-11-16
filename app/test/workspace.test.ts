@@ -13,6 +13,10 @@ vi.mock('../src/lib/api', async (importOriginal) => ({
 }));
 
 import * as api from '../src/lib/api';
+import { toasts } from '../src/lib/stores/toast';
+
+/** The message of the newest toast, or null when none is showing. */
+const lastToast = () => get(toasts).at(-1)?.message ?? null;
 import * as ws from '../src/lib/stores/workspace';
 
 const comment = (id: string, parentCommentId?: string, issueId = 'i1') => ({ id, issueId, parentCommentId, body: id }) as unknown as Comment;
@@ -132,7 +136,7 @@ describe('moving issues between board columns', () => {
 
   beforeEach(() => {
     ws.workflow.set(workflow);
-    ws.statusChangeError.set(null);
+    toasts.set([]);
     ws.issuesStore.set([issue('i1', { statusId: 'todo' })]);
   });
 
@@ -143,7 +147,7 @@ describe('moving issues between board columns', () => {
 
     expect(api.patchIssueStatus).toHaveBeenCalledWith('i1', 'doing');
     expect(get(ws.issuesStore)[0].statusId).toBe('doing');
-    expect(get(ws.statusChangeError)).toBeNull();
+    expect(lastToast()).toBeNull();
   });
 
   it('refuses a move the workflow does not allow without calling the server, and says so', async () => {
@@ -151,13 +155,13 @@ describe('moving issues between board columns', () => {
 
     expect(api.patchIssueStatus).not.toHaveBeenCalled();
     expect(get(ws.issuesStore)[0].statusId).toBe('todo');
-    expect(get(ws.statusChangeError)).toBe("That move isn't allowed by this workflow.");
+    expect(lastToast()).toBe("That move isn't allowed by this workflow.");
   });
 
   it('dropping on the column the issue is already in is a quiet no-op', async () => {
     expect(await ws.moveIssueToColumn('i1', ['todo', 'backlog'])).toBe(false);
     expect(api.patchIssueStatus).not.toHaveBeenCalled();
-    expect(get(ws.statusChangeError)).toBeNull();
+    expect(lastToast()).toBeNull();
   });
 
   it('does nothing for an issue that is not loaded', async () => {
@@ -170,7 +174,7 @@ describe('moving issues between board columns', () => {
 
     expect(await ws.moveIssueToColumn('i1', ['doing'])).toBe(false);
 
-    expect(get(ws.statusChangeError)).toBe(`Couldn't move the issue: Set Severity before moving to "In Progress"`);
+    expect(lastToast()).toBe(`Couldn't move the issue: Set Severity before moving to "In Progress"`);
     expect(get(ws.issuesStore)[0].statusId).toBe('todo');
   });
 
@@ -178,9 +182,9 @@ describe('moving issues between board columns', () => {
     vi.useFakeTimers();
     try {
       await ws.moveIssueToColumn('i1', ['done']);
-      expect(get(ws.statusChangeError)).not.toBeNull();
+      expect(lastToast()).not.toBeNull();
       vi.advanceTimersByTime(8001);
-      expect(get(ws.statusChangeError)).toBeNull();
+      expect(lastToast()).toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -192,7 +196,7 @@ describe('moving issues between board columns', () => {
 
     vi.mocked(api.patchIssueStatus).mockRejectedValueOnce(new Error('nope'));
     expect(await ws.tryMoveIssueToStatus('i1', 'done')).toBe(false);
-    expect(get(ws.statusChangeError)).toContain('nope');
+    expect(lastToast()).toContain('nope');
   });
 });
 

@@ -232,32 +232,28 @@
 
 <style>
   .wrap { display: flex; flex-direction: column; gap: 10px; }
-  .editor { border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); overflow: hidden; }
+  .editor { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); overflow: hidden; }
   .toolbar { display: flex; gap: 2px; padding: 6px 8px; border-bottom: 1px solid var(--border); background: var(--surface-sunken); }
-  .toolbar button { width: 26px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; color: var(--text-3); }
+  .toolbar button { width: 26px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-sm); color: var(--text-3); }
   .toolbar button:hover { background: var(--surface); color: var(--text); }
   textarea {
-    width: 100%; font: inherit; font-size: 12.5px; color: var(--text); line-height: 1.6; resize: vertical;
+    width: 100%; font: inherit; font-size: var(--fs-sm); color: var(--text); line-height: 1.6; resize: vertical;
     background: none; border: none; padding: 10px; outline: none; display: block;
   }
   textarea::placeholder { color: var(--text-3); }
   .textarea-wrap { position: relative; }
   .mention-dropdown {
     position: absolute; top: 4px; left: 10px; z-index: 15; min-width: 180px; max-width: 260px; max-height: 200px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 4px;
     box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow-y: auto;
   }
   .mention-option {
-    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font-size: 12.5px;
-    color: var(--text); padding: 6px 8px; border-radius: 6px;
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font-size: var(--fs-sm);
+    color: var(--text); padding: 6px 8px; border-radius: var(--r-md);
   }
   .mention-option:hover, .mention-option.active { background: var(--surface-2); }
-  .footer { display: flex; justify-content: space-between; padding: 5px 10px; border-top: 1px solid var(--border); font-size: 10.5px; color: var(--text-3); }
+  .footer { display: flex; justify-content: space-between; padding: 5px 10px; border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--text-3); }
   .actions { display: flex; gap: 8px; }
-  .btn { font: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 7px; }
-  .btn.primary { color: var(--accent-on); background: var(--accent); }
-  .btn.primary:disabled { opacity: .5; }
-  .btn.ghost { color: var(--text-2); background: var(--surface-2); }
 
   @media (max-width: 640px) {
     /* Toolbar icons and Submit/Cancel were sized for a mouse cursor (26x24 buttons) — grown
@@ -265,9 +261,8 @@
        repeatedly missing the bold/italic/etc buttons. */
     .toolbar { padding: 4px 6px; gap: 4px; }
     .toolbar button { width: 34px; height: 34px; }
-    textarea { font-size: 16px; padding: 12px 10px; }
-    .footer { font-size: 11px; padding: 7px 10px; }
+    textarea { font-size: var(--fs-lg); padding: 12px 10px; }
+    .footer { font-size: var(--fs-xs); padding: 7px 10px; }
     .actions { gap: 10px; }
-    .btn { padding: 10px 16px; font-size: 13.5px; }
   }
 </style>

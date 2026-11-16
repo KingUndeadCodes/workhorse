@@ -143,7 +143,7 @@
         <select bind:value={inviteRole}>
           {#each ROLES as r}<option value={r}>{roleLabel(r)}</option>{/each}
         </select>
-        <button type="submit" disabled={inviting || !inviteEmail.trim()}>{inviting ? $t('workspaceView.invitingButton') : $t('workspaceView.inviteButton')}</button>
+        <button type="submit" class="btn primary" disabled={inviting || !inviteEmail.trim()}>{inviting ? $t('workspaceView.invitingButton') : $t('workspaceView.inviteButton')}</button>
       </form>
       {#if invitingError}<p class="error">{invitingError}</p>{/if}
     </div>
@@ -156,54 +156,49 @@
 
   @media (max-width: 767px) {
     .member-row { padding: 12px; gap: 11px; }
-    .member-name { font-size: 14px; }
-    .member-email { font-size: 12.5px; }
-    .role-select, .role-badge { padding: 8px 10px; font-size: 12.5px; }
+    .member-name { font-size: var(--fs-lg); }
+    .member-email { font-size: var(--fs-sm); }
+    .role-select, .role-badge { padding: 8px 10px; font-size: var(--fs-sm); }
     .invite-form { flex-wrap: wrap; }
   }
-  .sub { font-size: 12.5px; color: var(--text-2); margin: 0 0 18px; }
+  .sub { font-size: var(--fs-sm); color: var(--text-2); margin: 0 0 18px; }
   .member-list { display: flex; flex-direction: column; gap: 2px; }
   .member-row {
-    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 9px;
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-md);
     border: 1px solid var(--border); background: var(--surface);
   }
   .member-row + .member-row { margin-top: 6px; }
   .member-info { flex: 1; min-width: 0; }
-  .member-name { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 7px; }
-  .you { font-size: 10px; font-weight: 600; color: var(--text-3); background: var(--surface-2); padding: 1px 6px; border-radius: 99px; text-transform: uppercase; letter-spacing: .03em; }
-  .member-email { font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .member-name { font-size: var(--fs-md); font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 7px; }
+  .you { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); background: var(--surface-2); padding: 1px 6px; border-radius: var(--r-pill); text-transform: uppercase; letter-spacing: .03em; }
+  .member-email { font-size: var(--fs-sm); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .role-select {
-    font: inherit; font-size: 12px; font-weight: 600; text-transform: capitalize; color: var(--text);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; flex: 0 0 auto;
+    font: inherit; font-size: var(--fs-sm); font-weight: 600; text-transform: capitalize; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 6px 8px; flex: 0 0 auto;
   }
   .role-badge {
-    font-size: 11.5px; font-weight: 600; text-transform: capitalize; color: var(--text-2);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; padding: 4px 11px; flex: 0 0 auto;
+    font-size: var(--fs-xs); font-weight: 600; text-transform: capitalize; color: var(--text-2);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 4px 11px; flex: 0 0 auto;
   }
   .icon-btn {
     flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
-    color: var(--text-3); border-radius: 7px;
+    color: var(--text-3); border-radius: var(--r-md);
   }
   .icon-btn:hover:not(:disabled) { color: var(--critical); background: var(--surface-2); }
   .icon-btn:disabled { opacity: .5; cursor: default; }
 
   .invites-section { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border); }
-  .section-label { font-size: 13px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
-  .section-hint { font-size: 12px; color: var(--text-3); margin: 0 0 14px; }
+  .section-label { font-size: var(--fs-md); font-weight: 700; color: var(--text); margin: 0 0 4px; }
+  .section-hint { font-size: var(--fs-sm); color: var(--text-3); margin: 0 0 14px; }
   .invite-row .member-name { font-weight: 500; }
   .invite-form { display: flex; gap: 8px; margin-top: 12px; }
   .invite-form input {
-    flex: 1; min-width: 0; font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface);
-    border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px;
+    flex: 1; min-width: 0; font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r-md); padding: 7px 9px;
   }
   .invite-form select {
-    font: inherit; font-size: 12px; font-weight: 600; text-transform: capitalize; color: var(--text);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 7px 8px; flex: 0 0 auto;
+    font: inherit; font-size: var(--fs-sm); font-weight: 600; text-transform: capitalize; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 7px 8px; flex: 0 0 auto;
   }
-  .invite-form button {
-    font-size: 12px; font-weight: 600; color: var(--accent-on); background: var(--accent);
-    padding: 7px 14px; border-radius: 7px; white-space: nowrap;
-  }
-  .invite-form button:disabled { opacity: .5; cursor: default; }
-  .error { font-size: 12px; color: var(--critical); margin: 8px 0 0; }
+  .error { font-size: var(--fs-sm); color: var(--critical); margin: 8px 0 0; }
 </style>
