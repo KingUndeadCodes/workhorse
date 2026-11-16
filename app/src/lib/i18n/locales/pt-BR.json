@@ -90,7 +90,11 @@
       "title": "Nenhuma tarefa corresponde à sua busca",
       "body": "Tente outra busca, ou limpe a busca e os filtros para ver tudo novamente.",
       "cta": "Limpar busca e filtros"
-    }
+    },
+    "showingSprint": "Mostrando {name}",
+    "showAllIssues": "Mostrar todas as issues",
+    "showSprintOnly": "Mostrar só o sprint ativo",
+    "showingAll": "Mostrando todas as issues"
   },
   "filters": {
     "searchPlaceholder": "Pesquisar tarefas…",

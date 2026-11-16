@@ -10,7 +10,7 @@ vi.mock('../src/lib/api', async (importOriginal) => ({
 import * as api from '../src/lib/api';
 import Board from '../src/lib/components/Board.svelte';
 import IssueCard from '../src/lib/components/IssueCard.svelte';
-import { issueFiltersStore } from '../src/lib/stores/issueFilters';
+import { boardScope, issueFiltersStore } from '../src/lib/stores/issueFilters';
 import * as ws from '../src/lib/stores/workspace';
 import { render } from './componentHelpers';
 
@@ -67,6 +67,8 @@ beforeEach(() => {
   ws.selectedIssueId.set(null);
   ws.draggedIssueId.set(null);
   issueFiltersStore.set({ query: '', assigneeIds: [], labelIds: [], priorities: [], issueTypeIds: [], statusIds: [] });
+  boardScope.set('sprint');
+  ws.sprints.set([]);
 });
 
 describe('IssueCard', () => {
@@ -200,6 +202,48 @@ describe('Board with one status in two columns', () => {
     const ids = view.qa('.card').map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length); // no duplicate element ids
     expect(view.qa('.col-count').map((n) => n.textContent)).toEqual(['0', '1', '0', '1']);
+    view.destroy();
+  });
+});
+
+describe('Board sprint scope', () => {
+  const sprintOne = { id: 's1', projectId: 'p1', name: 'Sprint 1', state: 'active' } as never;
+
+  it('shows only the running sprint\'s issues, and lets you switch to everything and back', async () => {
+    ws.sprints.set([sprintOne]);
+    ws.issuesStore.set([issue('1', { sprintId: 's1' }), issue('2'), issue('3', { sprintId: 's2' })]);
+    const view = render(Board as never);
+    await view.settle();
+    expect(view.qa('.card')).toHaveLength(1);
+    expect(view.q('.scope-text')!.textContent).toContain('Sprint 1');
+
+    view.q<HTMLButtonElement>('.scope-toggle')!.click();
+    await view.settle();
+    expect(view.qa('.card')).toHaveLength(3);
+
+    view.q<HTMLButtonElement>('.scope-toggle')!.click();
+    await view.settle();
+    expect(view.qa('.card')).toHaveLength(1);
+    view.destroy();
+  });
+
+  it('shows all work, with no switch, while no sprint is running', async () => {
+    ws.issuesStore.set([issue('1', { sprintId: 's1' }), issue('2')]);
+    const view = render(Board as never);
+    await view.settle();
+    expect(view.qa('.card')).toHaveLength(2);
+    expect(view.q('.scope-bar')).toBeNull();
+    view.destroy();
+  });
+
+  it('shows empty columns, not the "empty project" invitation, when the running sprint has no issues yet', async () => {
+    ws.sprints.set([sprintOne]);
+    ws.issuesStore.set([issue('2')]);
+    const view = render(Board as never);
+    await view.settle();
+    expect(view.qa('.card')).toHaveLength(0);
+    expect(view.q('.empty')).toBeNull();
+    expect(view.qa('.col-name')).toHaveLength(3);
     view.destroy();
   });
 });

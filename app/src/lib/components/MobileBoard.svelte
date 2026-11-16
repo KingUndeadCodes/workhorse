@@ -17,10 +17,11 @@
   import { dedupeBoardColumns, type Issue } from '$domain';
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
+  import BoardScope from './BoardScope.svelte';
   import EmptyBoard from './EmptyBoard.svelte';
   import { columnKind } from '../util';
-  import { board, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, statusCategories, workflow } from '../stores/workspace';
-  import { issueFiltersStore, issueMatchesFilters } from '../stores/issueFilters';
+  import { board, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, sprints, statusCategories, workflow } from '../stores/workspace';
+  import { boardScope, issueFiltersStore, issueMatchesFilters, scopeIssues } from '../stores/issueFilters';
   import { t } from '../i18n';
 
   /** Same curated epic colors as Board.svelte's swimlane headers, kept in sync by eye — there's no shared source for this display-only mapping. */
@@ -46,7 +47,9 @@
   $: epics = allIssues.filter((i) => i.issueTypeId === epicTypeId);
   $: epicIds = new Set(epics.map((e) => e.id));
   $: hasWork = allIssues.some((i) => i.issueTypeId !== epicTypeId);
-  $: trackedIssues = allIssues.filter((i) => i.issueTypeId !== epicTypeId && issueMatchesFilters(i, $issueFiltersStore));
+  $: activeSprint = $sprints.find((s) => s.state === 'active');
+  $: scopedIssues = scopeIssues(allIssues, activeSprint, $boardScope).filter((i) => i.issueTypeId !== epicTypeId);
+  $: trackedIssues = scopedIssues.filter((i) => issueMatchesFilters(i, $issueFiltersStore));
   // A status listed in two columns would draw its cards twice (same element id); show each in just one.
   $: columns = dedupeBoardColumns($board?.columns ?? []);
   $: doneStatusIds = new Set(
@@ -90,8 +93,9 @@
 </script>
 
 <SearchFilterBar />
+<BoardScope />
 <div class="mobile-board">
-  {#if (!hasWork && epics.length === 0) || (hasWork && trackedIssues.length === 0)}
+  {#if (!hasWork && epics.length === 0) || (scopedIssues.length > 0 && trackedIssues.length === 0)}
     <EmptyBoard mode={hasWork ? 'filtered' : 'project'} />
   {:else}
   {#each columns as col, i}

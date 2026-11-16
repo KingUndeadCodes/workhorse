@@ -90,7 +90,11 @@
       "title": "No issues match your search",
       "body": "Try a different search, or clear the search and filters to see everything again.",
       "cta": "Clear search and filters"
-    }
+    },
+    "showingSprint": "Showing {name}",
+    "showAllIssues": "Show all issues",
+    "showSprintOnly": "Show active sprint only",
+    "showingAll": "Showing all issues"
   },
   "filters": {
     "searchPlaceholder": "Search issues…",

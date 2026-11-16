@@ -85,7 +85,11 @@
       "title": "Ninguna tarea coincide con tu búsqueda",
       "body": "Prueba otra búsqueda, o borra la búsqueda y los filtros para verlo todo de nuevo.",
       "cta": "Borrar búsqueda y filtros"
-    }
+    },
+    "showingSprint": "Mostrando {name}",
+    "showAllIssues": "Mostrar todas las incidencias",
+    "showSprintOnly": "Mostrar solo el sprint activo",
+    "showingAll": "Mostrando todas las incidencias"
   },
   "filters": {
     "searchPlaceholder": "Buscar tareas…",

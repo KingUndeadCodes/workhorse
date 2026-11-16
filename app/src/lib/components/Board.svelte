@@ -3,11 +3,12 @@
   import { dedupeBoardColumns, type Issue } from '$domain';
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
+  import BoardScope from './BoardScope.svelte';
   import KeyboardNavHint from './KeyboardNavHint.svelte';
   import EmptyBoard from './EmptyBoard.svelte';
   import { columnKind, legalColumnTarget } from '../util';
-  import { board, draggedIssueId, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, statusCategories, workflow } from '../stores/workspace';
-  import { issueFiltersStore, issueMatchesFilters } from '../stores/issueFilters';
+  import { board, draggedIssueId, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, sprints, statusCategories, workflow } from '../stores/workspace';
+  import { boardScope, issueFiltersStore, issueMatchesFilters, scopeIssues } from '../stores/issueFilters';
   import { t } from '../i18n';
 
   /** Cell key currently under the drag cursor, for the drop-target highlight. */
@@ -226,7 +227,10 @@
   // Epics carry a statusId too (so they render sensibly if ever shown as a card elsewhere),
   // but they aren't real work moving through the board — excluded here so WIP/column
   // counts reflect only the issues that actually sit in a column.
-  $: trackedIssues = allIssues.filter((i) => i.issueTypeId !== epicTypeId && issueMatchesFilters(i, $issueFiltersStore));
+  // A running sprint scopes the board to its own issues (unless switched to "all"); epics stay visible as lanes either way.
+  $: activeSprint = $sprints.find((s) => s.state === 'active');
+  $: scopedIssues = scopeIssues(allIssues, activeSprint, $boardScope).filter((i) => i.issueTypeId !== epicTypeId);
+  $: trackedIssues = scopedIssues.filter((i) => issueMatchesFilters(i, $issueFiltersStore));
   // Issues with no epic (or one that's since been deleted) have nowhere to render in the
   // swimlane-per-epic layout below otherwise — on a brand-new project with zero epics yet,
   // every issue would silently vanish from the board despite existing.
@@ -234,7 +238,7 @@
   // Nothing to lay out: say why instead of drawing empty lanes. No issues at all (epics aside) is a new project; issues
   // that exist but are all filtered out is a different message with a way back.
   $: hasWork = allIssues.some((i) => i.issueTypeId !== epicTypeId);
-  $: emptyMode = !hasWork && epics.length === 0 ? ('project' as const) : hasWork && trackedIssues.length === 0 ? ('filtered' as const) : null;
+  $: emptyMode = !hasWork && epics.length === 0 ? ('project' as const) : scopedIssues.length > 0 && trackedIssues.length === 0 ? ('filtered' as const) : null;
   // A status listed in two columns would draw its cards twice (same element id); show each in just one.
   $: columns = dedupeBoardColumns($board?.columns ?? []);
   $: columnCounts = columns.map((col) => issuesInColumn(trackedIssues, col.statusIds).length);
@@ -259,6 +263,7 @@
 <svelte:window on:keydown={handleBoardKeydown} />
 
 <SearchFilterBar />
+<BoardScope />
 <div class="board-wrap">
   <KeyboardNavHint message={$t('board.keyboardNav.hint')} {announcement} />
   <div class="board-inner" style="--cols:{Math.max(columns.length, 1)}">

@@ -1,7 +1,7 @@
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Issue } from '$domain';
-import { activeFilterCount, clearFilters, issueFiltersStore, issueMatchesFilters, type IssueFilterState } from '../src/lib/stores/issueFilters';
+import { activeFilterCount, clearFilters, issueFiltersStore, issueMatchesFilters, scopeIssues, type IssueFilterState } from '../src/lib/stores/issueFilters';
 
 const issue = (overrides: Partial<Issue> = {}): Issue =>
   ({ id: 'i1', key: 'PRJ-142', title: 'Fix login redirect loop', assigneeIds: ['u1'], labelIds: ['l1'], priority: 'high', issueTypeId: 'bug', statusId: 'todo', ...overrides }) as Issue;
@@ -49,5 +49,20 @@ describe('filter store', () => {
     clearFilters();
     expect(get(issueFiltersStore)).toEqual(filters({ query: 'abc' }));
     expect(get(activeFilterCount)).toBe(0);
+  });
+});
+describe('scopeIssues', () => {
+  const inSprint = issue({ id: 'a', sprintId: 's1' });
+  const elsewhere = issue({ id: 'b', sprintId: 's2' });
+  const backlog = issue({ id: 'c' });
+  const sprint = { id: 's1', state: 'active' } as never;
+
+  it('keeps only the active sprint\'s issues when scoped to it', () => {
+    expect(scopeIssues([inSprint, elsewhere, backlog], sprint, 'sprint').map((i) => i.id)).toEqual(['a']);
+  });
+
+  it('shows everything when set to all, or when no sprint is running', () => {
+    expect(scopeIssues([inSprint, elsewhere, backlog], sprint, 'all')).toHaveLength(3);
+    expect(scopeIssues([inSprint, elsewhere, backlog], undefined, 'sprint')).toHaveLength(3);
   });
 });

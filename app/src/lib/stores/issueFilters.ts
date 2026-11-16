@@ -1,5 +1,5 @@
 import { derived, writable, type Readable } from 'svelte/store';
-import type { Issue } from '$domain';
+import type { Issue, Sprint } from '$domain';
 
 /**
  * Shared search/filter state for Board.svelte, MobileBoard.svelte, and Backlog.svelte — one
@@ -49,4 +49,15 @@ export function issueMatchesFilters(issue: Issue, filters: IssueFilterState): bo
   if (filters.issueTypeIds.length && !filters.issueTypeIds.includes(issue.issueTypeId)) return false;
   if (filters.statusIds.length && !filters.statusIds.includes(issue.statusId)) return false;
   return true;
+}
+
+/**
+ * Whether the board shows just the active sprint's issues ('sprint', the default, like any scrum board) or everything
+ * in the project ('all'). Has no effect while no sprint is running: with nothing to scope to, the board shows all work.
+ */
+export const boardScope = writable<'sprint' | 'all'>('sprint');
+
+/** The issues the board should lay out: the active sprint's when scoped to it, otherwise all of them. */
+export function scopeIssues(issues: Issue[], activeSprint: Sprint | undefined, scope: 'sprint' | 'all'): Issue[] {
+  return activeSprint && scope === 'sprint' ? issues.filter((i) => i.sprintId === activeSprint.id) : issues;
 }

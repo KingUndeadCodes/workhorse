@@ -84,7 +84,11 @@
       "title": "検索に一致する課題はありません",
       "body": "別の検索を試すか、検索とフィルターを解除してすべて表示してください。",
       "cta": "検索とフィルターを解除"
-    }
+    },
+    "showingSprint": "{name} を表示中",
+    "showAllIssues": "すべてのイシューを表示",
+    "showSprintOnly": "アクティブなスプリントのみ",
+    "showingAll": "すべてのイシューを表示中"
   },
   "filters": {
     "searchPlaceholder": "課題を検索…",

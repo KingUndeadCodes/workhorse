@@ -84,7 +84,11 @@
       "title": "没有与搜索匹配的问题",
       "body": "试试其他搜索,或清除搜索和筛选以再次查看全部。",
       "cta": "清除搜索和筛选"
-    }
+    },
+    "showingSprint": "显示 {name}",
+    "showAllIssues": "显示所有问题",
+    "showSprintOnly": "仅显示当前冲刺",
+    "showingAll": "显示所有问题"
   },
   "filters": {
     "searchPlaceholder": "搜索事项…",
