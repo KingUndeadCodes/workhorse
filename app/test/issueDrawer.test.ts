@@ -370,6 +370,19 @@ describe('fields', () => {
   });
 });
 
+describe('priority icons', () => {
+  it('shows the current priority\'s icon in the field and an icon beside each choice in its menu', async () => {
+    const view = await open({ issue: { priority: 'highest' } });
+    const trigger = view.qa<HTMLButtonElement>('button[aria-haspopup="listbox"]').find((b) => b.getAttribute('aria-label') === 'Priority')!;
+    expect(trigger.querySelector('.priority-flag.highest svg')).not.toBeNull();
+    trigger.click();
+    await vi.waitFor(() => expect(view.qa('[role="option"]').length).toBe(5));
+    const options = view.qa<HTMLElement>('[role="option"]');
+    expect(options.map((o) => o.querySelector('.priority-flag')?.classList[1])).toEqual(['highest', 'high', 'medium', 'low', 'lowest']);
+    view.destroy();
+  });
+});
+
 describe('labels with none set up', () => {
   it('says so in the menu and offers to create one in Settings, instead of an empty box', async () => {
     const view = await open({ issue: { labelIds: [] } });

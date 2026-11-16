@@ -7,7 +7,8 @@
   /**
    * A choose-one control. On a desktop it is a quiet pill that opens a small themed menu (the browser's own select popup
    * ignores the theme and looks out of place); on a phone it stays a native select, because the OS picker is the best
-   * one there is. `tone` is an optional inline style for the pill (story points tint theirs).
+   * one there is. `tone` is an optional inline style for the pill (story points tint theirs). An `icon` slot, given the
+   * option, puts a small icon before each label and in the pill (the phone's native picker can't show it).
    */
   export let value: string;
   export let options: { value: string; label: string }[];
@@ -50,12 +51,12 @@
   <div class="select">
     <Popover bind:open let:close>
       <button slot="trigger" type="button" data-popover-trigger class="trigger" style={tone || undefined} aria-haspopup="listbox" aria-expanded={open} aria-label={ariaLabel} on:click={toggle}>
-        <span class="val">{current?.label ?? '—'}</span><Icon name="chevdown" size={10} />
+        {#if current}<slot name="icon" option={current} />{/if}<span class="val">{current?.label ?? '—'}</span><Icon name="chevdown" size={10} />
       </button>
       <div class="list" role="listbox" tabindex="-1" aria-label={ariaLabel} bind:this={list} on:keydown={handleListKeydown}>
         {#each options as o (o.value)}
           <button type="button" role="option" aria-selected={o.value === value} class="opt" class:active={o.value === value} on:click={() => choose(o.value, close)}>
-            <span>{o.label}</span>{#if o.value === value}<Icon name="check" size={12} />{/if}
+            <slot name="icon" option={o} /><span class="opt-label">{o.label}</span>{#if o.value === value}<Icon name="check" size={12} />{/if}
           </button>
         {/each}
       </div>
@@ -73,7 +74,10 @@
     transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
   }
   .trigger:hover, .trigger[aria-expanded='true'] { background: var(--surface-2); border-color: var(--border); }
-  .trigger :global(svg) { color: var(--text-3); flex: 0 0 auto; }
+  /* Only the dropdown chevron (a direct child) is greyed; an icon passed in the slot keeps its own colour. */
+  .trigger > :global(svg) { color: var(--text-3); flex: 0 0 auto; }
+  .opt-label { flex: 1; min-width: 0; }
+  .trigger .val { flex: 1; }
   .val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .opt {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 7px 8px; text-align: left;

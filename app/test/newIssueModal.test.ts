@@ -22,6 +22,40 @@ function setup(flags: Partial<typeof DEFAULT_FEATURE_FLAGS> = {}) {
   ws.currentProjectId.set('p1');
 }
 
+describe('New Issue modal priority', () => {
+  beforeEach(() => setup());
+
+  it('picks a priority from a menu with an icon beside each name, and creates the issue with it', async () => {
+    vi.mocked(api.createIssue).mockResolvedValue({ issue: { id: 'i1' } } as never);
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    const trigger = view.qa<HTMLButtonElement>('button[aria-haspopup="listbox"]').find((b) => b.getAttribute('aria-label') === 'Priority')!;
+    expect(trigger.querySelector('.priority-flag.medium')).not.toBeNull(); // the current one shows its icon in the pill
+    trigger.click();
+    await view.settle();
+    const options = view.qa<HTMLElement>('[role="option"]');
+    expect(options.map((o) => o.querySelector('.opt-label')?.textContent)).toEqual(['highest', 'high', 'medium', 'low', 'lowest']);
+    expect(options.every((o) => o.querySelector('.priority-flag svg'))).toBe(true);
+    options[0].click();
+    await view.settle();
+
+    const title = view.q<HTMLInputElement>('input[type="text"]')!;
+    title.value = 'Outage';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    view.q<HTMLFormElement>('form')!.requestSubmit();
+    await vi.waitFor(() => expect(api.createIssue).toHaveBeenCalledWith(expect.objectContaining({ title: 'Outage', priority: 'highest' })));
+    view.destroy();
+  });
+
+  it('has no priority field when priority is switched off', async () => {
+    setup({ priority: false });
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    expect(view.qa('button[aria-haspopup="listbox"]').some((b) => b.getAttribute('aria-label') === 'Priority')).toBe(false);
+    view.destroy();
+  });
+});
+
 describe('New Issue modal labels', () => {
   beforeEach(() => setup());
 

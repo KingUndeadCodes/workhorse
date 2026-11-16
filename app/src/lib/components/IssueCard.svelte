@@ -8,7 +8,8 @@
   import Avatar from './Avatar.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import { draggedIssueId, issueTypes, users, labels, featureFlags, openBlockers, workflow, workspaceFeatures } from '../stores/workspace';
-  import { displayName, labelChipStyle, legalColumnTarget, priorityIcon, storyPointColor, typeIcon } from '../util';
+  import { displayName, labelChipStyle, legalColumnTarget, storyPointColor, typeIcon } from '../util';
+  import PriorityIcon from './PriorityIcon.svelte';
   import { t } from '../i18n';
 
   export let issue: Issue;
@@ -124,7 +125,7 @@
     </div>
     <div class="top-right">
       {#if $featureFlags.priority && issue.priority !== 'medium'}
-        <span class="priority-flag {issue.priority}"><Icon name={priorityIcon(issue.priority)} size={11} /></span>
+        <PriorityIcon priority={issue.priority} size={11} />
       {/if}
       {#if onMove && moveTargets.length > 0}
         {#if moveMenuMode === 'sheet'}
@@ -261,10 +262,6 @@
   .type-icon.bug { background: var(--critical-soft); color: var(--critical); }
   .type-icon.task { background: var(--info-soft); color: var(--info); }
   .key { font-size: var(--fs-xs); color: var(--text-3); font-weight: 500; }
-  .priority-flag { display: flex; align-items: center; }
-  .priority-flag.highest { color: var(--critical); }
-  .priority-flag.high { color: var(--warning); }
-  .priority-flag.low, .priority-flag.lowest { color: var(--text-3); }
   .title { font-size: var(--fs-sm); font-weight: 500; color: var(--text); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .labels { display: flex; gap: 5px; flex-wrap: wrap; }
   .label-pill { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: 600; padding: 2px 6px; border-radius: var(--r-sm); color: var(--text); background: color-mix(in srgb, var(--label) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--label) 42%, var(--border)); }

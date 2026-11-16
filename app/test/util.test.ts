@@ -77,7 +77,7 @@ describe('agent run helpers', () => {
 
 describe('icons', () => {
   it('maps priorities, defaulting to a flat dash', () => {
-    expect(['highest', 'high', 'medium', 'low', 'lowest', 'weird'].map(priorityIcon)).toEqual(['chevup2', 'chevup', 'minus', 'chevdown', 'chevdown', 'minus']);
+    expect(['highest', 'high', 'medium', 'low', 'lowest', 'weird'].map(priorityIcon)).toEqual(['chevup2', 'chevup', 'minus', 'chevdown', 'chevdown2', 'minus']); // lowest has its own, so it differs from low beside it
   });
   it('maps issue types, defaulting to story', () => {
     expect([typeIcon('Bug'), typeIcon('Task'), typeIcon('Epic')]).toEqual(['bug', 'task', 'story']);

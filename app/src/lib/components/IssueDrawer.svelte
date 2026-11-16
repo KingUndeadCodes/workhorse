@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
   import LabelPicker from './LabelPicker.svelte';
+  import PriorityIcon from './PriorityIcon.svelte';
   import Avatar from './Avatar.svelte';
   import Select from './ui/Select.svelte';
   import LinkedIssues from './LinkedIssues.svelte';
@@ -540,7 +541,9 @@
               value={issue.priority}
               options={['highest', 'high', 'medium', 'low', 'lowest'].map((p) => ({ value: p, label: $t(`common.priority.${p}`) }))}
               onChange={handlePriorityChange}
-            />
+            >
+              <svelte:fragment slot="icon" let:option><PriorityIcon priority={option.value} /></svelte:fragment>
+            </Select>
           </div>
         {/if}
         {#if $featureFlags.storyPoints}

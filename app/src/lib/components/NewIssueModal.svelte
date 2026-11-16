@@ -1,6 +1,8 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
   import LabelPicker from './LabelPicker.svelte';
+  import PriorityIcon from './PriorityIcon.svelte';
+  import Select from './ui/Select.svelte';
   import { dur } from '../motion';
   import { createIssue, issueTypes, users, featureFlags } from '../stores/workspace';
   import { splitHumansAndAgents } from '../util';
@@ -62,12 +64,18 @@
           </select>
         </label>
         {#if $featureFlags.priority}
-          <label class="field">
+          <div class="field">
             <span>{$t('newIssueModal.priorityLabel')}</span>
-            <select bind:value={priority}>
-              {#each ['highest', 'high', 'medium', 'low', 'lowest'] as p}<option value={p}>{p}</option>{/each}
-            </select>
-          </label>
+            <Select
+              ariaLabel={$t('newIssueModal.priorityLabel')}
+              value={priority}
+              options={['highest', 'high', 'medium', 'low', 'lowest'].map((p) => ({ value: p, label: $t(`common.priority.${p}`) }))}
+              onChange={(v) => (priority = v as typeof priority)}
+              tone="height:38px;background:var(--surface-2);border-color:var(--border);padding:0 10px;font-size:var(--fs-md);font-weight:400"
+            >
+              <svelte:fragment slot="icon" let:option><PriorityIcon priority={option.value} /></svelte:fragment>
+            </Select>
+          </div>
         {/if}
       </div>
       <label class="field">

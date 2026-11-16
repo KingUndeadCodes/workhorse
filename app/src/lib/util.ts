@@ -148,7 +148,7 @@ export function priorityIcon(priority: string): string {
     case 'low':
       return 'chevdown';
     case 'lowest':
-      return 'chevdown';
+      return 'chevdown2';
     default:
       return 'minus';
   }
