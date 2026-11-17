@@ -8,10 +8,17 @@
   export let onTerms: () => void;
   export let onAccessibility: () => void;
 
-  const STEPS: { n: string; title: string; desc: string }[] = [
-    { n: '1', title: 'Attach', desc: 'Pick an agent and attach it to a ticket.' },
-    { n: '2', title: 'Propose', desc: 'It reads the ticket and proposes actions from a closed, safe vocabulary.' },
-    { n: '3', title: 'Approve', desc: 'Auto-apply, or review each proposal first. Everything lands in the activity log.' },
+  const STEPS: { n: string; icon: string; title: string; desc: string }[] = [
+    { n: '1', icon: 'link', title: 'Attach', desc: 'Pick an agent and attach it to a ticket.' },
+    { n: '2', icon: 'robot', title: 'Propose', desc: 'It reads the ticket and proposes actions from a closed, safe vocabulary.' },
+    { n: '3', icon: 'check', title: 'Approve', desc: 'Auto-apply, or review each proposal first. Everything lands in the activity log.' },
+  ];
+
+  // The three things the hero promises, in the page's own words, so they can be taken in at a glance.
+  const POINTS: { icon: string; text: string }[] = [
+    { icon: 'columns', text: 'Boards and sprints in one place' },
+    { icon: 'robot', text: 'Agents that work tickets, with you approving' },
+    { icon: 'lock', text: 'Self-hosted, so your data stays yours' },
   ];
 
   const currentYear = new Date().getFullYear();
@@ -25,6 +32,11 @@
     if (showcaseRequested) return;
     showcaseRequested = true;
     import('./LandingShowcase.svelte').then((m) => (Showcase = m.default));
+  }
+
+  function seeItWork() {
+    loadShowcase();
+    showcaseSlot?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 
   // The tab title is otherwise the app's ("Workhorse — Board"); restore it when the visitor
@@ -54,15 +66,27 @@
   <header class="nav">
     <div class="nav-inner">
       <div class="brand"><Icon name="logo" size={26} />Workhorse</div>
-      <button type="button" class="login-link" on:click={onLogin}>Log in</button>
+      <div class="nav-actions">
+        <button type="button" class="login-link" on:click={onLogin}>Log in</button>
+        <button type="button" class="btn small" on:click={onGetStarted}>Get started</button>
+      </div>
     </div>
   </header>
 
   <main class="content">
     <section class="hero">
-      <span class="eyebrow">Boards · Sprints · AI agents</span>
+      <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Boards · Sprints · AI agents</span>
       <h1>Project management that <span class="muted">keeps up with your team</span></h1>
       <p class="subtitle">Plan sprints, move work across the board, and let AI agents pick up tickets and work them, with you approving every step that matters. Self-hosted, so your data stays yours.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn large" on:click={onGetStarted}>Get started <Icon name="chevron" size={16} /></button>
+        <button type="button" class="btn ghost large" on:click={seeItWork}>See it work</button>
+      </div>
+      <ul class="points">
+        {#each POINTS as pt}
+          <li><Icon name={pt.icon} size={15} />{pt.text}</li>
+        {/each}
+      </ul>
     </section>
 
     <div class="showcase-slot" bind:this={showcaseSlot} aria-hidden={Showcase ? undefined : 'true'}>
@@ -70,12 +94,16 @@
     </div>
 
     <section class="section">
+      <span class="kicker">How agents work</span>
       <h2>Automation you can trust</h2>
       <p class="section-sub">Agents never get a free hand. Every action comes from a short, fixed list, and you decide how much they can do alone.</p>
       <ol class="steps">
         {#each STEPS as st}
           <li class="step">
-            <span class="step-n">{st.n}</span>
+            <div class="step-head">
+              <span class="step-icon"><Icon name={st.icon} size={18} /></span>
+              <span class="step-n">Step {st.n}</span>
+            </div>
             <div class="step-title">{st.title}</div>
             <p class="step-desc">{st.desc}</p>
           </li>
@@ -86,25 +114,30 @@
     <section class="cta-band">
       <h2>Ready when your team is</h2>
       <p>Create a workspace and start moving work in minutes.</p>
-      <button type="button" class="btn" on:click={onGetStarted}>Get started</button>
+      <div class="cta-actions">
+        <button type="button" class="btn large" on:click={onGetStarted}>Get started <Icon name="chevron" size={16} /></button>
+        <button type="button" class="btn ghost large" on:click={onLogin}>Log in</button>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <p class="copyright">© {currentYear} Workhorse. All rights reserved.</p>
-    <div class="footer-links">
-      <button type="button" class="footer-link" on:click={onGetStarted}>Get started</button>
-      <span class="footer-sep" aria-hidden="true">·</span>
-      <a class="footer-link" href="/privacy" on:click|preventDefault={onPrivacy}>Privacy Policy</a>
-      <span class="footer-sep" aria-hidden="true">·</span>
-      <a class="footer-link" href="/terms" on:click|preventDefault={onTerms}>Terms of Use</a>
-      <span class="footer-sep" aria-hidden="true">·</span>
-      <a class="footer-link" href="/accessibility" on:click|preventDefault={onAccessibility}>Accessibility Statement</a>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="brand small-brand"><Icon name="logo" size={20} />Workhorse</div>
+        <p class="copyright">© {currentYear} Workhorse. All rights reserved.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <button type="button" class="footer-link" on:click={onGetStarted}>Get started</button>
+        <a class="footer-link" href="/privacy" on:click|preventDefault={onPrivacy}>Privacy Policy</a>
+        <a class="footer-link" href="/terms" on:click|preventDefault={onTerms}>Terms of Use</a>
+        <a class="footer-link" href="/accessibility" on:click|preventDefault={onAccessibility}>Accessibility Statement</a>
+        <a class="footer-link github-link" href="https://github.com/KingUndeadCodes/workhorse" target="_blank" rel="noopener noreferrer">
+          <img class="github-icon" src="/github.svg" alt="" width="20" height="20" />
+          GitHub
+        </a>
+      </nav>
     </div>
-    <a class="footer-link github-link" href="https://github.com/KingUndeadCodes/workhorse" target="_blank" rel="noopener noreferrer">
-      <img class="github-icon" src="/github.svg" alt="" width="22" height="22" />
-      GitHub
-    </a>
   </footer>
 </div>
 
@@ -188,6 +221,7 @@
   .landing {
     height: 100vh;
     overflow-y: auto;
+    overflow-x: clip;
     overscroll-behavior: contain;
     width: 100%;
     background: var(--lp-bg);
@@ -200,81 +234,125 @@
   /* ---- nav ---- */
   .nav {
     position: sticky; top: 0; z-index: 5; width: 100%;
-    background: color-mix(in srgb, var(--lp-bg) 85%, transparent);
-    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--lp-bg) 80%, transparent);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--lp-border);
   }
   .nav-inner {
-    max-width: 1040px; margin: 0 auto; padding: 12px 24px;
+    max-width: 1120px; margin: 0 auto; padding: 12px 24px;
     display: flex; align-items: center; justify-content: space-between;
   }
-  .brand { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; color: var(--lp-text); }
-  .brand :global(svg) { color: var(--lp-accent); }
+  .brand { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; color: var(--lp-text); letter-spacing: -.01em; }
+  .brand :global(svg) { color: var(--lp-accent-strong); }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
 
   .login-link {
     background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 600;
-    color: var(--lp-text-2); padding: 12px 4px;
+    color: var(--lp-text-2); padding: 10px 12px; border-radius: 8px; transition: color .15s, background .15s;
   }
-  .login-link:hover { color: var(--lp-text); }
+  .login-link:hover { color: var(--lp-text); background: var(--lp-accent-soft); }
   .login-link:focus-visible { outline: 2px solid var(--lp-accent); outline-offset: 2px; }
 
   /* ---- buttons ---- */
   .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 12px 26px; border-radius: 10px; border: 1px solid transparent;
-    background: var(--lp-accent); color: var(--lp-accent-on);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px 24px; border-radius: 10px; border: 1px solid transparent;
+    background: var(--lp-text); color: var(--lp-bg);
     font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+    transition: transform .15s, background .15s, border-color .15s, box-shadow .15s;
   }
-  .btn:hover { background: var(--lp-accent-strong); }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--lp-text) 45%, transparent); }
+  .btn:active { transform: translateY(0); }
+  /* The icon set's chevron points down; turned to point on, for the "Get started" arrow. */
+  .btn :global(svg) { transform: rotate(-90deg); }
+  .btn.small { padding: 8px 16px; border-radius: 8px; font-size: 13px; }
+  .btn.large { padding: 14px 28px; font-size: 15px; border-radius: 12px; }
+  .btn.ghost { background: transparent; color: var(--lp-text); border-color: var(--lp-border-strong); }
+  .btn.ghost:hover { background: var(--lp-accent-soft); box-shadow: none; }
   .btn:focus-visible, .footer-link:focus-visible { outline: 2px solid var(--lp-accent); outline-offset: 2px; }
 
   .content {
-    width: 100%; max-width: 1040px; box-sizing: border-box;
-    padding: 72px 24px 24px;
-    display: flex; flex-direction: column; align-items: center; gap: 88px;
+    width: 100%; max-width: 1120px; box-sizing: border-box;
+    padding: 0 24px 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 104px;
   }
 
   /* ---- hero ---- */
-  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; max-width: 700px; }
-  .eyebrow {
-    font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
-    color: var(--lp-text-2); background: var(--lp-accent-soft);
-    border: 1px solid var(--lp-border); border-radius: 999px; padding: 5px 14px;
+  .hero {
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px;
+    max-width: 900px; padding-top: 96px;
   }
-  h1 { font-size: 52px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: var(--lp-text); margin: 0; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--lp-text-2); background: var(--lp-accent-soft);
+    border: 1px solid var(--lp-border); border-radius: 999px; padding: 6px 14px;
+  }
+  .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lp-success); box-shadow: 0 0 0 3px var(--lp-success-soft); }
+  h1 { font-size: 60px; font-weight: 800; line-height: 1.05; letter-spacing: -.03em; color: var(--lp-text); margin: 0; text-wrap: balance; }
   h1 .muted { color: var(--lp-text-3); }
-  .subtitle { font-size: 17px; line-height: 1.6; color: var(--lp-text-2); margin: 0; max-width: 600px; }
+  .subtitle { font-size: 18px; line-height: 1.65; color: var(--lp-text-2); margin: 0; max-width: 640px; text-wrap: pretty; }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+  .points { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; }
+  .points li { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--lp-text-2); }
+  .points li :global(svg) { color: var(--lp-text-3); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero > * { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+    .hero > :nth-child(2) { animation-delay: .06s; }
+    .hero > :nth-child(3) { animation-delay: .12s; }
+    .hero > :nth-child(4) { animation-delay: .18s; }
+    .hero > :nth-child(5) { animation-delay: .24s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  }
 
   /* ---- sections ---- */
-  .section { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center; }
-  h2 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; color: var(--lp-text); margin: 0; }
-  .section-sub { font-size: 15px; line-height: 1.6; color: var(--lp-text-2); max-width: 560px; margin: -12px 0 0; }
+  .section { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--lp-text-3); }
+  h2 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: var(--lp-text); margin: 0; text-wrap: balance; }
+  .section-sub { font-size: 16px; line-height: 1.65; color: var(--lp-text-2); max-width: 580px; margin: 0 0 18px; text-wrap: pretty; }
 
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; text-align: left; }
-  .step { padding: 22px; border-left: 2px solid var(--lp-border-strong); display: flex; flex-direction: column; gap: 6px; }
-  .step-n {
-    width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-    background: var(--lp-accent); color: var(--lp-accent-on); font-size: 12.5px; font-weight: 700; margin-bottom: 4px;
+  .step {
+    position: relative; padding: 26px; display: flex; flex-direction: column; gap: 8px;
+    background: var(--lp-surface); border: 1px solid var(--lp-border); border-radius: 16px;
+    transition: border-color .2s, transform .2s;
   }
-  .step-title { font-size: 16px; font-weight: 700; color: var(--lp-text); }
-  .step-desc { font-size: 13.5px; line-height: 1.55; color: var(--lp-text-2); margin: 0; }
+  .step:hover { border-color: var(--lp-border-strong); transform: translateY(-2px); }
+  .step-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .step-icon {
+    width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--lp-accent-soft); color: var(--lp-text); border: 1px solid var(--lp-border);
+  }
+  .step-n { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lp-text-3); }
+  .step-title { font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--lp-text); }
+  .step-desc { font-size: 14.5px; line-height: 1.6; color: var(--lp-text-2); margin: 0; }
 
   .cta-band {
-    width: 100%; box-sizing: border-box; text-align: center; padding: 56px 24px;
-    background: var(--lp-surface); border: 1px solid var(--lp-border); border-radius: 18px;
+    width: 100%; box-sizing: border-box; text-align: center; padding: 72px 24px;
+    background: var(--lp-surface); border: 1px solid var(--lp-border); border-radius: 24px;
     display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
-  .cta-band p { font-size: 15px; color: var(--lp-text-2); margin: 0 0 8px; }
+  .cta-band p { font-size: 16px; color: var(--lp-text-2); margin: 0 0 14px; }
+  .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
-  .footer { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 56px 24px 72px; }
-  .copyright { font-size: 12px; color: var(--lp-text-2); margin: 0; }
-  .footer-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 8px; }
-  .footer-link {
-    display: inline-flex; align-items: center; gap: 5px; background: none; border: none;
-    color: var(--lp-text-2); font-size: 13px; text-decoration: none; cursor: pointer; padding: 12px 8px; min-height: 44px; box-sizing: border-box;
+  /* ---- footer ---- */
+  .footer { width: 100%; border-top: 1px solid var(--lp-border); margin-top: 40px; }
+  .footer-inner {
+    max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 40px 24px 56px;
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 28px;
   }
-  .footer-link:hover { color: var(--lp-accent); }
-  .github-link { gap: 7px; font-size: 15px; font-weight: 600; color: var(--lp-text-2); }
+  .footer-brand { display: flex; flex-direction: column; gap: 8px; }
+  .small-brand { font-size: 15px; }
+  .copyright { font-size: 12.5px; color: var(--lp-text-3); margin: 0; }
+  .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+  .footer-link {
+    display: inline-flex; align-items: center; gap: 7px; background: none; border: none;
+    color: var(--lp-text-2); font-size: 13.5px; text-decoration: none; cursor: pointer; padding: 10px 10px; min-height: 44px; box-sizing: border-box; border-radius: 8px;
+    transition: color .15s, background .15s;
+  }
+  .footer-link:hover { color: var(--lp-text); background: var(--lp-accent-soft); }
+  .github-link { font-weight: 600; }
   /* github.svg is a fixed black fill, not currentColor — invisible-ish against the dark-mode
      footer otherwise, so it's inverted the same way this page already branches every other
      color on the theme (see the custom properties above). */
@@ -283,19 +361,25 @@
     :global(:root:not([data-theme="light"])) .github-icon { filter: invert(1); }
   }
   :global(:root[data-theme="dark"]) .github-icon { filter: invert(1); }
-  .footer-sep { color: var(--lp-text-2); font-size: 12px; }
 
-  @media (max-width: 860px) {
-    .steps { grid-template-columns: 1fr 1fr; }
-    h1 { font-size: 40px; }
+  @media (max-width: 900px) {
+    h1 { font-size: 48px; }
+    h2 { font-size: 30px; }
+    .steps { grid-template-columns: 1fr; max-width: 520px; }
+    .content { gap: 80px; }
   }
   @media (max-width: 600px) {
-    .content { padding: 44px 16px 16px; gap: 64px; }
+    .content { padding: 0 16px 16px; gap: 64px; }
+    .hero { padding-top: 56px; gap: 18px; }
     .nav-inner { padding: 10px 16px; }
-    h1 { font-size: 32px; }
-    .subtitle { font-size: 15.5px; }
-    h2 { font-size: 23px; }
-    .steps { grid-template-columns: 1fr; }
-    .cta-band { padding: 40px 18px; }
+    h1 { font-size: 33px; letter-spacing: -.025em; }
+    .subtitle { font-size: 16px; }
+    .hero-actions, .cta-actions { width: 100%; flex-direction: column; }
+    .hero-actions .btn, .cta-actions .btn { width: 100%; }
+    .points { flex-direction: column; align-items: flex-start; gap: 10px; }
+    h2 { font-size: 26px; }
+    .cta-band { padding: 48px 20px; border-radius: 20px; }
+    .footer-inner { padding: 32px 16px 44px; }
+    .login-link { padding: 10px 8px; }
   }
 </style>
