@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
 import type { FieldDefinition } from '../domain';
 import { catalogRepo, projectRepo, workspaceRepo } from '../container';
+import { requireNonGuest, type AuthVariables } from '../auth/middleware';
 
 /**
  * CRUD for project/workspace reference data: labels, custom field
@@ -10,27 +11,31 @@ import { catalogRepo, projectRepo, workspaceRepo } from '../container';
  * same distinction drawn for automation-rule and workflow definitions) — so it goes through
  * {@link catalogRepo} directly rather than {@link EventEngine}.
  */
-export const catalogRouter = new Hono();
+export const catalogRouter = new Hono<{ Variables: AuthVariables }>();
 
 // ---- Labels ---------------------------------------------------------------
 
 catalogRouter.get('/labels', async (c) => c.json(await catalogRepo.listLabels()));
 
 const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+/** `#f00` -> `#ff0000`: a colour input only understands the six-digit form, so that is the one stored. */
+const toSixDigitHex = (hex: string) => (hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex);
 
 catalogRouter.post('/labels', async (c) => {
   const body = await c.req.json<{ name: string; color?: string }>();
   if (!body.name?.trim()) return c.json({ error: 'name is required' }, 400);
   if (body.color !== undefined && !HEX_COLOR.test(body.color)) return c.json({ error: 'color must be a hex colour like #3E6FB0' }, 400);
-  return c.json(await catalogRepo.createLabel(body.name.trim(), body.color), 201);
+  return c.json(await catalogRepo.createLabel(body.name.trim(), body.color && toSixDigitHex(body.color)), 201);
 });
 
 /** PATCH /api/labels/:id — renames and/or recolours a label. */
 catalogRouter.patch('/labels/:id', async (c) => {
+  const forbidden = await requireNonGuest(c, 'edit labels');
+  if (forbidden) return c.json({ error: forbidden }, 403);
   const body = await c.req.json<{ name?: string; color?: string }>();
   if (body.name !== undefined && !body.name.trim()) return c.json({ error: 'name cannot be empty' }, 400);
   if (body.color !== undefined && !HEX_COLOR.test(body.color)) return c.json({ error: 'color must be a hex colour like #3E6FB0' }, 400);
-  const label = await catalogRepo.updateLabel(c.req.param('id'), { name: body.name?.trim(), color: body.color });
+  const label = await catalogRepo.updateLabel(c.req.param('id'), { name: body.name?.trim(), color: body.color && toSixDigitHex(body.color) });
   return label ? c.json(label) : c.json({ error: 'Label not found' }, 404);
 });
 

@@ -393,6 +393,7 @@ describe('labels with none set up', () => {
     view.q<HTMLButtonElement>('.label-control .manage')!.click();
     expect(get(ws.currentView)).toBe('settings');
     expect(get(ws.settingsJumpTab)).toBe('Labels');
+    expect(get(ws.selectedIssueId)).toBeNull(); // so the panel does not reopen on coming back
     view.destroy();
   });
 });

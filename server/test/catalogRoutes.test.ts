@@ -17,7 +17,7 @@ describe('labels', () => {
     const res = await me.call('POST', '/labels', { name: ' bug ', color: '#f00' });
     expect(res.status).toBe(201);
     const label = await json(res);
-    expect(label).toMatchObject({ name: 'bug', color: '#f00' });
+    expect(label).toMatchObject({ name: 'bug', color: '#ff0000' }); // shorthand is stored as six digits, which a colour input can show
     expect(((await json(await me.call('GET', '/labels'))) as unknown as J[]).map((l) => l.name)).toEqual(['bug']);
     expect((await me.call('DELETE', `/labels/${label.id}`)).status).toBe(200);
     expect(((await json(await me.call('GET', '/labels'))) as unknown as J[])).toHaveLength(0);
@@ -30,6 +30,25 @@ describe('labels', () => {
     const second = await json(await me.call('POST', '/labels', { name: 'b' }));
     expect(first.color).toBe(PROJECT_COLORS[0]);
     expect(second.color).toBe(PROJECT_COLORS[1]);
+  });
+
+  it('stores a #rgb colour as #rrggbb on create and on edit', async () => {
+    const { actor } = await bootApi();
+    const me = await actor();
+    const label = await json(await me.call('POST', '/labels', { name: 'x', color: '#0af' }));
+    expect(label.color).toBe('#00aaff');
+    expect(await json(await me.call('PATCH', `/labels/${label.id}`, { color: '#f80' }))).toMatchObject({ color: '#ff8800' });
+  });
+
+  it('does not let a guest edit a label, but lets a member', async () => {
+    const { actor } = await bootApi();
+    const member = await actor('member');
+    const guest = await actor('guest');
+    const label = await json(await member.call('POST', '/labels', { name: 'bug', color: '#ff0000' }));
+    const refused = await guest.call('PATCH', `/labels/${label.id}`, { color: '#00ff00' });
+    expect(refused.status).toBe(403);
+    expect(((await json(await member.call('GET', '/labels'))) as unknown as J[])[0].color).toBe('#ff0000');
+    expect((await member.call('PATCH', `/labels/${label.id}`, { color: '#00ff00' })).status).toBe(200);
   });
 
   it('rejects a colour that is not hex', async () => {

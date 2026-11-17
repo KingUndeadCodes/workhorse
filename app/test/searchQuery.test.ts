@@ -14,14 +14,19 @@ const catalog: SearchCatalog = {
 };
 
 describe('tokenize', () => {
-  it('splits on spaces and recognises key:value words, aliases included', () => {
-    const t = tokenize('login assignee:ada L:bug t:Story');
+  it('splits on spaces and recognises key:value words, whatever the case of the key', () => {
+    const t = tokenize('login assignee:ada Label:bug TYPE:Story');
     expect(t.map((x) => [x.key, x.value])).toEqual([[undefined, 'login'], ['assignee', 'ada'], ['label', 'bug'], ['type', 'Story']]);
   });
 
   it('keeps a quoted value together, and an unclosed quote runs to the end', () => {
     expect(tokenize('status:"in progress" x')[0]).toMatchObject({ key: 'status', value: 'in progress', raw: 'status:"in progress"' });
     expect(tokenize('assignee:"Ada Lo')[0]).toMatchObject({ key: 'assignee', value: 'Ada Lo' });
+  });
+
+  it('leaves one-letter prefixes like t:30pm or s:3 as plain text, so they search titles', () => {
+    expect(tokenize('t:30pm s:3 a:b l:x p:1').every((t) => t.key === undefined)).toBe(true);
+    expect(resolveQuery('t:30pm', catalog)).toMatchObject({ text: 't:30pm', invalid: [] });
   });
 
   it('treats an unknown key, or a colon with no key, as plain text', () => {
@@ -200,8 +205,8 @@ describe('removeFacetValue', () => {
     expect(removeFacetValue('assignee:ad', 'assignee', 'u3', catalog)).toBe('assignee:"Ada Lovelace"');
   });
 
-  it('handles me, aliases, and each key', () => {
-    expect(removeFacetValue('a:me x', 'assignee', 'u2', catalog)).toBe('x');
+  it('handles me and each key', () => {
+    expect(removeFacetValue('assignee:me x', 'assignee', 'u2', catalog)).toBe('x');
     expect(removeFacetValue('label:bug status:"in progress" priority:high', 'status', 's2', catalog)).toBe('label:bug priority:high');
     expect(removeFacetValue('priority:hi', 'priority', 'high', catalog)).toBe('priority:"highest"');
     expect(removeFacetValue('type:bug', 'type', 't2', catalog)).toBe('');

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import type { Issue } from '$domain';
+  import { dedupeBoardColumns, type Issue } from '$domain';
   import Icon from './Icon.svelte';
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
@@ -40,7 +40,7 @@
   // there — Backlog has no drag-and-drop today, so desktop behavior stays exactly as it was.
   // On mobile this closes a real functional gap: Backlog previously had zero way to change an
   // issue's status at all, on any viewport.
-  $: mobileMoveColumns = $isMobile ? ($board?.columns ?? []) : [];
+  $: mobileMoveColumns = $isMobile ? dedupeBoardColumns($board?.columns ?? []) : [];
 
   function selectIssue(id: string) {
     $selectedIssueId = id;

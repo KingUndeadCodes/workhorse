@@ -319,6 +319,17 @@ describe('priority icons in the search', () => {
   });
 });
 
+describe('labels that share a name', () => {
+  it('lists both in the suggestions, each as its own row', async () => {
+    ws.labels.set([{ id: 'l1', name: 'bug', color: '#f00' }, { id: 'l2', name: 'bug', color: '#0f0' }]);
+    const v = render(SearchFilterBar as never);
+    await type(v, 'label:');
+    expect(v.qa('.suggest-row')).toHaveLength(2);
+    expect(v.qa('.suggest-row .ldot').map((d) => (d as HTMLElement).style.background)).toHaveLength(2);
+    v.destroy();
+  });
+});
+
 describe('with no labels set up', () => {
   it('leaves the label: key out of the list, and still offers the others', async () => {
     ws.labels.set([]);

@@ -108,6 +108,12 @@
   }
 
   // ---- Labels ----
+  /** A colour input only takes #rrggbb: expand a #rgb shorthand, and fall back to grey for anything else (older labels could hold any text). */
+  function swatchValue(color?: string): string {
+    if (color && /^#[0-9a-fA-F]{6}$/.test(color)) return color;
+    if (color && /^#[0-9a-fA-F]{3}$/.test(color)) return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`;
+    return '#8A8FA3';
+  }
   let newLabelName = '';
   // The colour offered for the next label: the palette's next one, the same pick the server makes when none is sent.
   $: nextLabelColor = PROJECT_COLORS[$labels.length % PROJECT_COLORS.length] as string;
@@ -342,7 +348,7 @@
     {:else if activeTab === 'Labels'}
       <div class="list">
         {#each $labels as l (l.id)}
-          <div class="row"><input type="color" class="swatch" value={l.color ?? '#8A8FA3'} aria-label={$t('settings.labelColorFor', { name: l.name })} on:change={(e) => recolorLabel(l.id, e.currentTarget.value)} /><span class="row-name">{l.name}</span><button class="icon-btn" aria-label={$t('common.deleteNamed', { name: l.name })} on:click={() => removeLabel(l.id)}><Icon name="trash" size={13} /></button></div>
+          <div class="row"><input type="color" class="swatch" value={swatchValue(l.color)} aria-label={$t('settings.labelColorFor', { name: l.name })} on:change={(e) => recolorLabel(l.id, e.currentTarget.value)} /><span class="row-name">{l.name}</span><button class="icon-btn" aria-label={$t('common.deleteNamed', { name: l.name })} on:click={() => removeLabel(l.id)}><Icon name="trash" size={13} /></button></div>
         {:else}
           <p class="empty-note">{$t('settings.emptyLabels')}</p>
         {/each}

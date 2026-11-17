@@ -4,7 +4,8 @@
   import PriorityIcon from './PriorityIcon.svelte';
   import Select from './ui/Select.svelte';
   import { dur } from '../motion';
-  import { createIssue, issueTypes, users, featureFlags } from '../stores/workspace';
+  import { createIssue, currentView, issueTypes, sprints, users, featureFlags } from '../stores/workspace';
+  import { boardScope } from '../stores/issueFilters';
   import { splitHumansAndAgents } from '../util';
   import { t } from '../i18n';
 
@@ -31,7 +32,10 @@
     submitting = true;
     error = '';
     try {
-      await createIssue({ title: title.trim(), issueTypeId, priority, assigneeIds, labelIds });
+      // From a board scoped to the running sprint, a new issue joins that sprint: with no sprint it would be filtered out of
+      // the very board it was created from, and look as if creating it had failed.
+      const activeSprint = $currentView === 'board' && $boardScope === 'sprint' ? $sprints.find((s) => s.state === 'active') : undefined;
+      await createIssue({ title: title.trim(), issueTypeId, priority, assigneeIds, labelIds, ...(activeSprint ? { sprintId: activeSprint.id } : {}) });
       onClose();
     } catch (err) {
       error = err instanceof Error ? err.message : $t('newIssueModal.failedCreate');

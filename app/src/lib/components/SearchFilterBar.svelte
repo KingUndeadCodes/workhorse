@@ -212,7 +212,7 @@
     </div>
     {#if suggestions.length > 0}
       <ul class="suggest" id="search-suggestions" role="listbox" aria-label={$t('filters.suggestions')}>
-        {#each suggestions as choice, i (choice.insert)}
+        {#each suggestions as choice, i (`${i}:${choice.insert}`)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
           <li id="search-option-{i}" role="option" aria-selected={i === highlighted} class="suggest-row" class:active={i === highlighted} class:first-issue={choice.kind === 'issue' && suggestions[i - 1]?.kind !== 'issue' && i > 0} on:mousedown|preventDefault on:click={() => accept(choice)}>
             {#if choice.kind === 'key'}

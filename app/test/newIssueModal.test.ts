@@ -9,6 +9,7 @@ vi.mock('../src/lib/api', async (importOriginal) => ({
 
 import * as api from '../src/lib/api';
 import NewIssueModal from '../src/lib/components/NewIssueModal.svelte';
+import { boardScope } from '../src/lib/stores/issueFilters';
 import * as ws from '../src/lib/stores/workspace';
 import { render } from './componentHelpers';
 
@@ -53,6 +54,45 @@ describe('New Issue modal priority', () => {
     await view.settle();
     expect(view.qa('button[aria-haspopup="listbox"]').some((b) => b.getAttribute('aria-label') === 'Priority')).toBe(false);
     view.destroy();
+  });
+});
+
+describe('New Issue modal and the running sprint', () => {
+  beforeEach(() => {
+    setup();
+    ws.sprints.set([{ id: 's1', projectId: 'p1', name: 'Sprint 1', state: 'active' }, { id: 's2', projectId: 'p1', name: 'Sprint 2', state: 'future' }] as never);
+    ws.currentView.set('board');
+    boardScope.set('sprint');
+  });
+
+  async function create() {
+    vi.mocked(api.createIssue).mockResolvedValue({ issue: { id: 'i1' } } as never);
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    const title = view.q<HTMLInputElement>('input[type="text"]')!;
+    title.value = 'Fix login';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    view.q<HTMLFormElement>('form')!.requestSubmit();
+    await vi.waitFor(() => expect(api.createIssue).toHaveBeenCalled());
+    view.destroy();
+    return vi.mocked(api.createIssue).mock.calls[0][0] as Record<string, unknown>;
+  }
+
+  it('puts the new issue in the running sprint when created from the board scoped to it, so it does not vanish', async () => {
+    expect((await create()).sprintId).toBe('s1');
+  });
+
+  it('leaves it unscheduled from the backlog, when the board shows everything, or with no sprint running', async () => {
+    ws.currentView.set('backlog');
+    expect('sprintId' in (await create())).toBe(false);
+    vi.clearAllMocks();
+    ws.currentView.set('board');
+    boardScope.set('all');
+    expect('sprintId' in (await create())).toBe(false);
+    vi.clearAllMocks();
+    boardScope.set('sprint');
+    ws.sprints.set([{ id: 's2', projectId: 'p1', name: 'Sprint 2', state: 'future' }] as never);
+    expect('sprintId' in (await create())).toBe(false);
   });
 });
 

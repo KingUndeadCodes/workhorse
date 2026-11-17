@@ -15,8 +15,9 @@ export function goToNewSprint(): void {
   selectedIssueId.set(null);
 }
 
-/** Jumps to workspace settings' Labels tab, where the create-label form lives, via `settingsJumpTab`. */
+/** Jumps to workspace settings' Labels tab, where the create-label form lives, via `settingsJumpTab`. Clears the selected issue so its panel does not reopen when the user comes back. */
 export function goToNewLabel(): void {
   settingsJumpTab.set('Labels');
+  selectedIssueId.set(null);
   currentView.set('settings');
 }

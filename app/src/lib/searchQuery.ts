@@ -11,7 +11,7 @@
 export type SearchKey = 'assignee' | 'label' | 'priority' | 'type' | 'status';
 export const SEARCH_KEYS: readonly SearchKey[] = ['assignee', 'label', 'priority', 'type', 'status'];
 
-const ALIASES: Record<string, SearchKey> = { assignee: 'assignee', a: 'assignee', label: 'label', l: 'label', priority: 'priority', p: 'priority', type: 'type', t: 'type', status: 'status', s: 'status' };
+const ALIASES: Record<string, SearchKey> = { assignee: 'assignee', label: 'label', priority: 'priority', type: 'type', status: 'status' };
 
 /** What the words can be matched against: people, labels, issue types, statuses; priorities are fixed. */
 export interface SearchCatalog {
@@ -34,7 +34,7 @@ export interface Token {
   start: number;
   end: number;
   raw: string;
-  /** Set when the word is `key:…` for a known key (or one of its one-letter aliases). */
+  /** Set when the word is `key:…` for a known key. */
   key?: SearchKey;
   /** The part after the colon, or the whole word for free text; quotes removed. */
   value: string;
