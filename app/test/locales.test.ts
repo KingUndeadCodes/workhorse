@@ -119,4 +119,32 @@ describe('keys used in code', () => {
     }
     expect(missing).toEqual([]);
   });
+  // The reverse of the check above: a string nobody asks for is dead weight in all eight locale files (and in every
+  // translator's queue). A key counts as used when it appears as a quoted literal anywhere in src/, or when a key built at
+  // run time matches it: `t(\`automations.op.${OP_KEYS[op]}\`)` covers every key one segment below `automations.op.`, and
+  // `'settings.tabs.' + id` likewise. Comments do not count, so a doc comment quoting a key does not keep it alive.
+  const DOTTED_VALUES = ['agentForm.eventTypes.', 'automations.trigger.', 'projectSettings.colorNames.'];
+  it('every en.json key is used somewhere in the code', () => {
+    // `(?<![\w/])` so `accept="image/*"` is not taken for the start of a comment that swallows the markup after it.
+    const texts = sourceFiles(resolve(process.cwd(), 'src')).map((file) =>
+      readFileSync(file, 'utf8').replace(/(?<![\w/'"])\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''),
+    );
+    const code = texts.join('\n');
+    const escape = (lit: string) => lit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const dynamic: RegExp[] = [];
+    for (const m of code.matchAll(/`([A-Za-z][\w.]*\.[^`]*\$\{[^`]*)`/g)) {
+      const pieces = m[1].split(/\$\{[^}]*\}/);
+      if (!/^[\w.]*$/.test(pieces.join(''))) continue; // not shaped like a key
+      // The value filling the hole is one word, except under these prefixes where it is an event type (`issue.created`) or a hex colour.
+      const hole = DOTTED_VALUES.some((prefix) => pieces[0] === prefix) ? '[\\w.#-]+' : '[\\w-]+';
+      dynamic.push(new RegExp('^' + pieces.map(escape).join(hole) + '$'));
+    }
+    for (const m of code.matchAll(/['"]([A-Za-z][\w.]*\.)['"]\s*\+/g)) dynamic.push(new RegExp('^' + escape(m[1]) + '[\\w-]+$'));
+
+    const unused = [...leaves(load('en')).keys()].filter((key) => {
+      const quoted = new RegExp('[\'"`]' + escape(key) + '[\'"`]');
+      return !quoted.test(code) && !dynamic.some((re) => re.test(key));
+    });
+    expect(unused, 'en.json keys no code asks for: delete them from every locale file (or use them)').toEqual([]);
+  });
 });
