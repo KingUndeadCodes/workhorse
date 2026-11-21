@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { flushPersistence } from './db/core';
@@ -38,6 +39,16 @@ const EVENTS_PAGE_DEFAULT = 500;
 const EVENTS_PAGE_MAX = 1000;
 
 export const app = new Hono();
+
+// Every error a handler lets escape ends up here. Without it Hono answers a bare text/plain "Internal Server Error" and
+// logs nothing useful: a request body that is not valid JSON (`c.req.json()` throws a SyntaxError) was reported as a
+// server fault, and the client, which reads `{ error }`, could only show "500 Internal Server Error".
+app.onError((err, c) => {
+  if (err instanceof HTTPException) return err.getResponse(); // thrown on purpose, with its own status and response
+  if (err instanceof SyntaxError) return c.json({ error: 'Request body is not valid JSON' }, 400);
+  console.error(`${c.req.method} ${c.req.path} failed:`, err);
+  return c.json({ error: 'Internal server error' }, 500);
+});
 
 // Saves the database once per request, after the handler has finished but before the response is sent. Writes
 // during a request only mark the database dirty (see db/coalescingWriter.ts) instead of rewriting the whole file

@@ -83,6 +83,21 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 }
 process.on('beforeExit', () => flushPersistence());
 
+// Node ends the process on an unhandled rejection by default, so one forgotten `.catch` anywhere would take the whole
+// API down with whatever was still waiting to be saved. Log it and carry on; a synchronous throw nothing caught leaves
+// the process in an unknown state, so that one saves what it can and exits.
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection:', reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
+  try {
+    flushPersistence();
+  } finally {
+    process.exit(1);
+  }
+});
+
 const port = Number(process.env.PORT ?? 8787);
 
 const httpServer = serve({ fetch: app.fetch, port }, (info) => {
