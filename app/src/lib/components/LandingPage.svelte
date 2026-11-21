@@ -233,7 +233,7 @@
 
   /* ---- nav ---- */
   .nav {
-    position: sticky; top: 0; z-index: 5; width: 100%;
+    position: relative; width: 100%;
     background: color-mix(in srgb, var(--lp-bg) 80%, transparent);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--lp-border);
