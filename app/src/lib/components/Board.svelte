@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { afterUpdate, tick } from 'svelte';
   import { dedupeBoardColumns, type Issue } from '$domain';
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
@@ -258,15 +258,27 @@
     })),
   ] satisfies NavSwimlane[];
   $: noEpicLaneOffset = ungroupedIssues.length > 0 || epics.length === 0 ? 1 : 0;
+
+  // The column headers sit outside the scrolling area (see .board-frame in the styles) and follow its horizontal scroll;
+  // a scrollbar that takes up width (not an overlay one) is allowed for so the columns line up.
+  let scroller: HTMLElement;
+  let headClip: HTMLElement;
+  let scrollbarWidth = 0;
+  function syncHeader() {
+    if (!scroller || !headClip) return;
+    headClip.scrollLeft = scroller.scrollLeft;
+    scrollbarWidth = scroller.offsetWidth - scroller.clientWidth;
+  }
+  afterUpdate(syncHeader);
 </script>
 
-<svelte:window on:keydown={handleBoardKeydown} />
+<svelte:window on:keydown={handleBoardKeydown} on:resize={syncHeader} />
 
 <SearchFilterBar />
 <BoardScope />
-<div class="board-wrap">
+<div class="board-frame">
   <KeyboardNavHint message={$t('board.keyboardNav.hint')} {announcement} />
-  <div class="board-inner" style="--cols:{Math.max(columns.length, 1)}">
+  <div class="board-head-clip" bind:this={headClip} style="--cols:{Math.max(columns.length, 1)}; padding-right: {20 + scrollbarWidth}px">
     <div class="board-head">
       {#each columns as col, i}
         <div class="col-head">
@@ -281,6 +293,10 @@
         </div>
       {/each}
     </div>
+  </div>
+
+  <div class="board-wrap" bind:this={scroller} on:scroll={syncHeader}>
+  <div class="board-inner" style="--cols:{Math.max(columns.length, 1)}">
 
     {#if emptyMode}
       <EmptyBoard mode={emptyMode} />
@@ -400,25 +416,23 @@
     {/each}
     {/if}
   </div>
+  </div>
 </div>
 
 <style>
-  /* No top padding here on purpose: a sticky child sticks to the scroller's *content* box, so
-     any padding-top leaves an unclipped strip above .board-head that scrolled cards paint into
-     — you'd see a sliver of a card's key row floating above the column headers. The 16px lives
-     on .board-head instead, so the header's own opaque background covers that strip. (The
-     mobile rule below re-adds wrap padding, which is fine there: .board-head is hidden.) */
-  .board-wrap { flex: 1; overflow: auto; padding: 0 20px 28px; min-width: 0; }
-  /* Carries the top spacing the wrap no longer has (still scrolls away with the hint, as before).
-     Its 12px bottom margin moves into .board-head's padding instead, so that gap survives when
-     the header is stuck rather than collapsing against whatever scrolls beneath it. */
-  .board-wrap > :global(.keyboard-nav-hint) { margin: 16px 0 0; }
+  /* The column headers are not sticky inside the scrolling area: Safari painted a strip of the scrolled cards above a stuck
+     header. Instead the board is a frame: the header row on top (clipped, and following the scroller's sideways scroll
+     from the script), the scroller below, so nothing can scroll under the header. */
+  .board-frame { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .board-frame > :global(.keyboard-nav-hint) { margin: 16px 20px 0; flex: none; }
+  .board-head-clip { flex: none; overflow: hidden; padding: 0 20px; background: var(--bg); }
+  .board-wrap { flex: 1; overflow: auto; padding: 0 20px 28px; min-width: 0; min-height: 0; }
   /* --cols is set inline from the board's real column count; the grids below size to it so a 3-column board
      fills the width and a 6-column one stays on a single row instead of wrapping under the header. */
-  .board-inner { min-width: calc(var(--cols, 4) * 200px + (var(--cols, 4) - 1) * 14px); }
+  .board-inner, .board-head { min-width: calc(var(--cols, 4) * 200px + (var(--cols, 4) - 1) * 14px); }
   .board-head {
     display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(200px, 1fr)); gap: 14px;
-    position: sticky; top: 0; background: var(--bg); z-index: 5; padding: 12px 0 10px;
+    padding: 12px 0 10px;
   }
   .col-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; }
   .col-head-title { display: flex; align-items: center; gap: 7px; }
@@ -464,7 +478,7 @@
   @media (max-width: 640px) {
     .board-wrap { padding: 12px 10px 20px; }
     .board-inner { min-width: 0; }
-    .board-head { display: none; }
+    .board-head-clip { display: none; }
     .swimlane-body { grid-template-columns: 1fr; gap: 12px; }
     .cell-label { display: block; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-bottom: 2px; }
     .cell { padding: 0; gap: 10px; }
