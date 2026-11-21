@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
 import type { FieldDefinition } from '../domain';
-import { catalogRepo, projectRepo, workspaceRepo } from '../container';
+import { catalogRepo, workspaceRepo } from '../container';
 import { requireNonGuest, type AuthVariables } from '../auth/middleware';
 
 /**

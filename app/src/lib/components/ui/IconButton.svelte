@@ -4,8 +4,6 @@
   export let name: string;
   export let label: string;
   export let size = 16;
-  export let type: 'button' | 'submit' = 'button';
-  export let disabled = false;
 </script>
 
-<button {type} {disabled} class="icon-btn" title={label} aria-label={label} on:click {...$$restProps}><Icon {name} {size} /></button>
+<button type="button" class="icon-btn" title={label} aria-label={label} on:click {...$$restProps}><Icon {name} {size} /></button>

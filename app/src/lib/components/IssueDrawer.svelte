@@ -38,7 +38,7 @@
     workspaceFeatures,
   } from '../stores/workspace';
   import { createBranch as apiCreateBranch, deleteBranch as apiDeleteBranch, fetchEventDetail, fetchIssueEvents, getBranch, triggerAgent, type ActivityEventSummary } from '../api';
-  import { describeEvent, describeEventType, displayName, formatHours, formatRelativeDate, groupActivityEvents, legalTargetStatusIds, priorityIcon, splitHumansAndAgents, storyPointColor, storyPointDueDateWarning, typeIcon } from '../util';
+  import { describeEvent, describeEventType, displayName, formatHours, formatRelativeDate, groupActivityEvents, legalTargetStatusIds, splitHumansAndAgents, storyPointColor, storyPointDueDateWarning, typeIcon } from '../util';
   import { lineNumbers } from '../actions/lineNumbers';
   import { profileTrigger } from '../actions/profileTrigger';
   import { renderMarkdown } from '../markdown';

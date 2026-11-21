@@ -35,7 +35,6 @@ import type {
 } from '../domain';
 import { DEFAULT_FEATURE_FLAGS, DEFAULT_WORKSPACE_FEATURE_FLAGS } from '../domain';
 
-const j = (v: unknown) => JSON.stringify(v ?? null);
 const parse = <T>(v: unknown, fallback: T): T => (v === null || v === undefined || v === '' ? fallback : (JSON.parse(v as string) as T));
 const bool = (v: unknown): boolean => v === 1 || v === true;
 const nullish = (v: unknown): string | undefined => (v === null || v === undefined ? undefined : (v as string));
@@ -117,9 +116,6 @@ export function rowToAgent(r: Record<string, unknown>): Agent {
     createdAt: r.created_at as string,
   };
 }
-export function agentParams(a: Agent): unknown[] {
-  return [a.userId, a.workspaceId, a.projectId, a.name, a.description ?? null, a.enabled ? 1 : 0, a.model, j(a.eventFilter), j(a.allowedActionTypes), j(a.approvalPolicy), j(a.budget), a.ignoreSelfTriggeredEvents ? 1 : 0, a.createdAt];
-}
 
 export function rowToAgentRun(r: Record<string, unknown>): AgentRun {
   return {
@@ -138,24 +134,6 @@ export function rowToAgentRun(r: Record<string, unknown>): AgentRun {
     failureReason: nullish(r.failure_reason),
     tokenUsage: (r.token_usage as number | null) ?? undefined,
   };
-}
-export function agentRunParams(run: AgentRun): unknown[] {
-  return [
-    run.id,
-    run.agentUserId,
-    run.triggeringEventId,
-    run.issueId,
-    run.status,
-    j(run.proposedActions),
-    j(run.appliedActionIndexes ?? null),
-    run.rationale ?? null,
-    run.reviewedBy ?? null,
-    run.reviewedAt ?? null,
-    run.startedAt,
-    run.completedAt ?? null,
-    run.failureReason ?? null,
-    run.tokenUsage ?? null,
-  ];
 }
 
 export function rowToStatusCategory(r: Record<string, unknown>): StatusCategory {
@@ -209,9 +187,6 @@ export function rowToFieldDefinition(r: Record<string, unknown>): FieldDefinitio
     isRequired: bool(r.is_required),
   };
 }
-export function fieldDefinitionParams(f: FieldDefinition): unknown[] {
-  return [f.id, f.workspaceId, f.key, f.name, f.type, j(f.options ?? null), f.formula ?? null, j(f.scope), f.isRequired ? 1 : 0];
-}
 
 export function rowToSprint(r: Record<string, unknown>): Sprint {
   return {
@@ -253,9 +228,6 @@ export function rowToAutomationRule(r: Record<string, unknown>): AutomationRule 
     actions: parse(r.actions, []),
   };
 }
-export function automationRuleParams(rule: AutomationRule): unknown[] {
-  return [rule.id, rule.projectId, rule.name, rule.enabled ? 1 : 0, j(rule.eventFilter), j(rule.conditions), j(rule.actions)];
-}
 
 export function rowToWebhook(r: Record<string, unknown>): WebhookSubscription {
   return {
@@ -272,10 +244,6 @@ export function rowToWebhook(r: Record<string, unknown>): WebhookSubscription {
 export function toWebhookPublic(hook: WebhookSubscription): WebhookSubscriptionPublic {
   const { secret: _secret, ...pub } = hook;
   return pub;
-}
-
-export function webhookParams(h: WebhookSubscription): unknown[] {
-  return [h.id, h.workspaceId, h.targetUrl, h.secret, j(h.eventFilter), h.enabled ? 1 : 0, h.createdBy];
 }
 
 export function rowToIssue(r: Record<string, unknown>): Issue {
@@ -305,42 +273,6 @@ export function rowToIssue(r: Record<string, unknown>): Issue {
     updatedAt: r.updated_at as string,
     resolvedAt: nullish(r.resolved_at),
   };
-}
-
-/** Full column list for `issues`, in the order every INSERT/SELECT below uses. */
-export const ISSUE_COLUMNS = [
-  'id', 'key', 'project_id', 'issue_type_id', 'status_id', 'title', 'description', 'priority', 'reporter_id', 'assignee_ids', 'agent_assignments',
-  'parent_id', 'additional_parent_ids', 'label_ids', 'sprint_id', 'story_points',
-  'original_estimate_seconds', 'remaining_estimate_seconds', 'logged_seconds', 'field_values', 'due_date', 'created_at', 'updated_at', 'resolved_at',
-] as const;
-
-export function issueParams(issue: Issue): unknown[] {
-  return [
-    issue.id,
-    issue.key,
-    issue.projectId,
-    issue.issueTypeId,
-    issue.statusId,
-    issue.title,
-    j(issue.description ?? null),
-    issue.priority,
-    issue.reporterId,
-    j(issue.assigneeIds),
-    j(issue.agentAssignments ?? null),
-    issue.parentId ?? null,
-    j(issue.additionalParentIds ?? null),
-    j(issue.labelIds),
-    issue.sprintId ?? null,
-    issue.storyPoints ?? null,
-    issue.originalEstimateSeconds ?? null,
-    issue.remainingEstimateSeconds ?? null,
-    issue.loggedSeconds,
-    j(issue.fieldValues),
-    issue.dueDate ?? null,
-    issue.createdAt,
-    issue.updatedAt,
-    issue.resolvedAt ?? null,
-  ];
 }
 
 export function rowToIssueLink(r: Record<string, unknown>): IssueLink {

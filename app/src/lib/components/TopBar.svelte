@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { fade, fly } from 'svelte/transition';
   import { dur } from '../motion';
   import Icon from './Icon.svelte';
   import Avatar from './Avatar.svelte';

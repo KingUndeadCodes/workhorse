@@ -290,7 +290,7 @@ describe('EventEngine agents (runAgents / startAgentRun / executeAgentRun / reso
   });
 
   it('fails the run instead of applying further actions when the issue is deleted mid-run', async () => {
-    const { engine, userRepo, issueRepo, agentRepo, agentRunRepo, agentRuntimes, reporter, issue } = await setup();
+    const { engine, userRepo, issueRepo, agentRepo, agentRuntimes, reporter, issue } = await setup();
     agentRuntimes.register(
       fixedDecisionRuntime([
         { name: 'addComment', input: { body: 'first' } },

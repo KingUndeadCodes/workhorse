@@ -1,4 +1,4 @@
-import type { Board, Project, StatusCategory, Workflow, WorkflowStatus, Workspace } from './domain';
+import type { Board, Project, StatusCategory, WorkflowStatus, Workspace } from './domain';
 import { DEFAULT_FEATURE_FLAGS, DEFAULT_WORKSPACE_FEATURE_FLAGS, PROJECT_COLORS } from './domain';
 import { persistState, run, stateDb } from './db/core';
 

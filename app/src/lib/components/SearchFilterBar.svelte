@@ -13,7 +13,7 @@
   import { pushToast } from '../stores/toast';
   import { currentUser } from '../stores/auth';
   import { isMobile } from '../stores/viewport';
-  import { featureFlags, issuesStore, issueTypes, labels, removeView, saveView, savedViews, selectedIssueId, statusCategories, users, workflow } from '../stores/workspace';
+  import { featureFlags, issuesStore, issueTypes, labels, removeView, saveView, savedViews, selectedIssueId, users, workflow } from '../stores/workspace';
   import { splitHumansAndAgents, displayName } from '../util';
   import { t } from '../i18n';
 

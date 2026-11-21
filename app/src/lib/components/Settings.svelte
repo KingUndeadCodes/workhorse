@@ -24,7 +24,7 @@
   } from '../stores/workspace';
   import { theme, type Theme } from '../stores/theme';
   import { isMobile } from '../stores/viewport';
-  import { locale, t, SUPPORTED_LOCALES, type Locale } from '../i18n';
+  import { locale, t, SUPPORTED_LOCALES } from '../i18n';
 
   const THEME_OPTIONS: { id: Theme; labelKey: string }[] = [
     { id: 'light', labelKey: 'settings.appearance.themeLight' },
