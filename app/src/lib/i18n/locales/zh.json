@@ -259,9 +259,28 @@
     },
     "emptyLabels": "还没有标签。请在下方添加。",
     "emptyFields": "还没有自定义字段。请在下方添加。",
-    "emptyWebhooks": "还没有 Webhook。请在下方添加端点 URL。",
     "labelColorFor": "{name} 的颜色",
-    "newLabelColor": "新标签的颜色"
+    "newLabelColor": "新标签的颜色",
+    "webhookAllEvents": "所有事件",
+    "webhookActive": "已启用",
+    "webhookPaused": "已暂停",
+    "webhookToggleNamed": "向 {url} 发送事件",
+    "webhookSecretTitle": "签名密钥",
+    "webhookSecretHint": "密钥仅显示这一次，请现在复制。用它来验证每次投递的签名。",
+    "webhookSecretCopy": "复制",
+    "webhookSecretCopied": "已复制",
+    "webhookSecretDone": "我已保存",
+    "webhookCopyFailed": "无法复制。请选中密钥并手动复制。",
+    "webhookAddFailed": "无法添加 Webhook",
+    "webhookUpdateFailed": "无法更新 Webhook",
+    "webhookDeleteFailed": "无法删除 Webhook",
+    "webhookDeliveriesFailed": "无法加载投递记录",
+    "webhookAddLabel": "端点 URL",
+    "webhooksEmptyTitle": "还没有 Webhook",
+    "webhooksEmptyHint": "添加端点后，工作区内每当有事件发生，Workhorse 都会向它发送一个用密钥签名的 HTTP 请求。",
+    "webhookEventCount": {
+      "other": "{count} 种事件"
+    }
   },
   "gitConnections": {
     "hint": "代理通过代理方式提交，使用其所代表之人的 GitHub 账号, 因此请在此连接一次你自己的账号。它不与任何项目绑定。",

@@ -265,9 +265,31 @@
     },
     "emptyLabels": "Міток ще немає. Додайте нижче.",
     "emptyFields": "Власних полів ще немає. Додайте нижче.",
-    "emptyWebhooks": "Вебхуків ще немає. Додайте URL нижче.",
     "labelColorFor": "Колір мітки {name}",
-    "newLabelColor": "Колір нової мітки"
+    "newLabelColor": "Колір нової мітки",
+    "webhookAllEvents": "Усі події",
+    "webhookActive": "Активний",
+    "webhookPaused": "Призупинено",
+    "webhookToggleNamed": "Надсилати події на {url}",
+    "webhookSecretTitle": "Секрет підпису",
+    "webhookSecretHint": "Скопіюйте його зараз: він показується лише один раз. Ним перевіряється підпис кожної доставки.",
+    "webhookSecretCopy": "Копіювати",
+    "webhookSecretCopied": "Скопійовано",
+    "webhookSecretDone": "Я зберіг",
+    "webhookCopyFailed": "Не вдалося скопіювати. Виділіть секрет і скопіюйте вручну.",
+    "webhookAddFailed": "Не вдалося додати вебхук",
+    "webhookUpdateFailed": "Не вдалося оновити вебхук",
+    "webhookDeleteFailed": "Не вдалося видалити вебхук",
+    "webhookDeliveriesFailed": "Не вдалося завантажити доставки",
+    "webhookAddLabel": "URL кінцевої точки",
+    "webhooksEmptyTitle": "Вебхуків ще немає",
+    "webhooksEmptyHint": "Додайте кінцеву точку, і Workhorse надсилатиме на неї HTTP-запит, підписаний секретом, щоразу, коли щось відбувається в робочому просторі.",
+    "webhookEventCount": {
+      "one": "{count} тип подій",
+      "few": "{count} типи подій",
+      "many": "{count} типів подій",
+      "other": "{count} типу подій"
+    }
   },
   "gitConnections": {
     "hint": "Агенти комітять за дорученням, від імені GitHub-акаунта того, для кого діють, тому підключіть свій один раз тут. Він не прив'язаний до проєкту.",

@@ -261,9 +261,29 @@
     },
     "emptyLabels": "अभी कोई लेबल नहीं है। नीचे एक जोड़ें।",
     "emptyFields": "अभी कोई कस्टम फ़ील्ड नहीं है। नीचे एक जोड़ें।",
-    "emptyWebhooks": "अभी कोई वेबहुक नहीं है। नीचे एंडपॉइंट URL जोड़ें।",
     "labelColorFor": "{name} का रंग",
-    "newLabelColor": "नए लेबल का रंग"
+    "newLabelColor": "नए लेबल का रंग",
+    "webhookAllEvents": "सभी इवेंट",
+    "webhookActive": "सक्रिय",
+    "webhookPaused": "रुका हुआ",
+    "webhookToggleNamed": "{url} पर इवेंट भेजें",
+    "webhookSecretTitle": "हस्ताक्षर सीक्रेट",
+    "webhookSecretHint": "इसे अभी कॉपी करें, यह सिर्फ़ एक बार दिखता है। हर डिलीवरी के हस्ताक्षर की जाँच के लिए इसका उपयोग करें।",
+    "webhookSecretCopy": "कॉपी करें",
+    "webhookSecretCopied": "कॉपी हो गया",
+    "webhookSecretDone": "मैंने सहेज लिया",
+    "webhookCopyFailed": "कॉपी नहीं हो सका। सीक्रेट चुनकर हाथ से कॉपी करें।",
+    "webhookAddFailed": "वेबहुक नहीं जोड़ा जा सका",
+    "webhookUpdateFailed": "वेबहुक अपडेट नहीं हो सका",
+    "webhookDeleteFailed": "वेबहुक नहीं हटाया जा सका",
+    "webhookDeliveriesFailed": "डिलीवरी लोड नहीं हो सकीं",
+    "webhookAddLabel": "एंडपॉइंट URL",
+    "webhooksEmptyTitle": "अभी कोई वेबहुक नहीं है",
+    "webhooksEmptyHint": "एंडपॉइंट जोड़ें और वर्कस्पेस में कुछ भी होने पर Workhorse उसे सीक्रेट से हस्ताक्षरित HTTP अनुरोध भेजेगा।",
+    "webhookEventCount": {
+      "one": "{count} इवेंट प्रकार",
+      "other": "{count} इवेंट प्रकार"
+    }
   },
   "gitConnections": {
     "hint": "एजेंट प्रॉक्सी के रूप में कमिट करते हैं, उस व्यक्ति के GitHub खाते से जिसकी ओर से वे काम करते हैं, इसलिए अपना खाता यहाँ एक बार कनेक्ट करें। यह किसी प्रोजेक्ट से बंधा नहीं है।",

@@ -259,9 +259,28 @@
     },
     "emptyLabels": "ラベルはまだありません。下から追加してください。",
     "emptyFields": "カスタムフィールドはまだありません。下から追加してください。",
-    "emptyWebhooks": "Webhook はまだありません。下にエンドポイント URL を追加してください。",
     "labelColorFor": "{name} の色",
-    "newLabelColor": "新しいラベルの色"
+    "newLabelColor": "新しいラベルの色",
+    "webhookAllEvents": "すべてのイベント",
+    "webhookActive": "有効",
+    "webhookPaused": "一時停止中",
+    "webhookToggleNamed": "{url} にイベントを送信",
+    "webhookSecretTitle": "署名シークレット",
+    "webhookSecretHint": "今だけ表示されます。コピーしてください。各配信の署名の検証に使います。",
+    "webhookSecretCopy": "コピー",
+    "webhookSecretCopied": "コピーしました",
+    "webhookSecretDone": "保存しました",
+    "webhookCopyFailed": "コピーできませんでした。シークレットを選択して手動でコピーしてください。",
+    "webhookAddFailed": "Webhook を追加できませんでした",
+    "webhookUpdateFailed": "Webhook を更新できませんでした",
+    "webhookDeleteFailed": "Webhook を削除できませんでした",
+    "webhookDeliveriesFailed": "配信履歴を読み込めませんでした",
+    "webhookAddLabel": "エンドポイント URL",
+    "webhooksEmptyTitle": "Webhook はまだありません",
+    "webhooksEmptyHint": "エンドポイントを追加すると、ワークスペースで何かが起きるたびに、シークレットで署名した HTTP リクエストを Workhorse が送信します。",
+    "webhookEventCount": {
+      "other": "イベントの種類 {count} 件"
+    }
   },
   "gitConnections": {
     "hint": "エージェントは代理でコミットします。その際、操作している本人の GitHub アカウントが使われるため、ここで一度だけ自分のアカウントを接続してください。プロジェクトには紐づきません。",

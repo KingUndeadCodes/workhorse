@@ -10,6 +10,7 @@
   import GitConnectionsSettings from './GitConnectionsSettings.svelte';
   import MembersSettings from './MembersSettings.svelte';
   import ProjectSettings from './ProjectSettings.svelte';
+  import WebhooksSettings from './WebhooksSettings.svelte';
   import {
     currentProject,
     fieldDefinitions,
@@ -18,13 +19,12 @@
     settingsJumpTab,
     type SettingsTab,
     statusCategories,
-    webhookSubscriptions,
     workflow,
     workspaceFeatures,
   } from '../stores/workspace';
   import { theme, type Theme } from '../stores/theme';
   import { isMobile } from '../stores/viewport';
-  import { locale, t, tn, SUPPORTED_LOCALES, type Locale } from '../i18n';
+  import { locale, t, SUPPORTED_LOCALES, type Locale } from '../i18n';
 
   const THEME_OPTIONS: { id: Theme; labelKey: string }[] = [
     { id: 'light', labelKey: 'settings.appearance.themeLight' },
@@ -32,8 +32,6 @@
     { id: 'system', labelKey: 'settings.appearance.themeSystem' },
   ];
   import * as api from '../api';
-  import { formatRelativeDate } from '../util';
-  import type { WebhookDelivery } from '$domain';
 
   type Tab = SettingsTab;
   const TAB_LABEL_KEYS: Record<Tab, string> = {
@@ -175,52 +173,6 @@
     } catch (err) {
       categoryError = err instanceof Error ? err.message : $t('settings.failedDeleteCategory');
     }
-  }
-  // ---- Webhooks ----
-  let newWebhookUrl = '';
-  async function addWebhook() {
-    if (!newWebhookUrl.trim()) return;
-    const hook = await api.createWebhook(newWebhookUrl.trim(), '*');
-    webhookSubscriptions.update((l) => [...l, hook]);
-    newWebhookUrl = '';
-  }
-  async function toggleWebhook(id: string, enabled: boolean) {
-    const hook = await api.updateWebhook(id, { enabled });
-    webhookSubscriptions.update((l) => l.map((h) => (h.id === id ? hook : h)));
-  }
-  async function removeWebhook(id: string) {
-    await api.deleteWebhook(id);
-    webhookSubscriptions.update((l) => l.filter((x) => x.id !== id));
-    if (expandedWebhookId === id) expandedWebhookId = null;
-    const { [id]: _removed, ...rest } = deliveriesByWebhook;
-    deliveriesByWebhook = rest;
-  }
-
-  // Deliveries are unbounded over time (unlike webhookSubscriptions, they're not part of
-  // bootstrap) — fetched lazily on first expand and cached per webhook, same reasoning as
-  // NotificationBell's own lazy panel fetch.
-  let expandedWebhookId: string | null = null;
-  let deliveriesByWebhook: Record<string, { deliveries: WebhookDelivery[]; hasMore: boolean }> = {};
-  let deliveriesLoading: Record<string, boolean> = {};
-  async function toggleDeliveries(id: string) {
-    if (expandedWebhookId === id) {
-      expandedWebhookId = null;
-      return;
-    }
-    expandedWebhookId = id;
-    if (deliveriesByWebhook[id]) return;
-    deliveriesLoading = { ...deliveriesLoading, [id]: true };
-    deliveriesByWebhook = { ...deliveriesByWebhook, [id]: await api.fetchWebhookDeliveries(id) };
-    deliveriesLoading = { ...deliveriesLoading, [id]: false };
-  }
-  async function loadMoreDeliveries(id: string) {
-    const current = deliveriesByWebhook[id];
-    if (!current) return;
-    const more = await api.fetchWebhookDeliveries(id, 20, current.deliveries.length);
-    deliveriesByWebhook = { ...deliveriesByWebhook, [id]: { deliveries: [...current.deliveries, ...more.deliveries], hasMore: more.hasMore } };
-  }
-  function deliveryStatusLabel(status: WebhookDelivery['status']): string {
-    return status === 'success' ? $t('settings.webhookStatusSuccess') : $t('settings.webhookStatusFailure');
   }
 </script>
 
@@ -410,54 +362,7 @@
     {:else if activeTab === 'Features'}
       <FeaturesSettings />
     {:else if activeTab === 'Webhooks'}
-      <div class="list">
-        {#each $webhookSubscriptions as hook (hook.id)}
-          <div class="webhook-item">
-            <div class="row">
-              <span class="row-name">{hook.targetUrl}</span>
-              <label class="toggle"><input type="checkbox" checked={hook.enabled} on:change={(e) => toggleWebhook(hook.id, (e.target as HTMLInputElement).checked)} />{$t('settings.enabledLabel')}</label>
-              <div class="row-actions">
-                <button
-                  class="icon-btn history-btn"
-                  class:active={expandedWebhookId === hook.id}
-                  aria-label={$t('settings.webhookHistoryButton', { url: hook.targetUrl })}
-                  aria-expanded={expandedWebhookId === hook.id}
-                  on:click={() => toggleDeliveries(hook.id)}
-                ><Icon name="clock" size={13} /></button>
-                <button class="icon-btn" aria-label={$t('common.deleteNamed', { name: hook.targetUrl })} on:click={() => removeWebhook(hook.id)}><Icon name="trash" size={13} /></button>
-              </div>
-            </div>
-            {#if expandedWebhookId === hook.id}
-              <div class="deliveries">
-                {#if deliveriesLoading[hook.id]}
-                  <p class="no-activity">{$t('settings.webhookDeliveriesLoading')}</p>
-                {:else if !deliveriesByWebhook[hook.id]?.deliveries.length}
-                  <p class="no-activity">{$t('settings.webhookDeliveriesEmpty')}</p>
-                {:else}
-                  <div class="run-list">
-                    {#each deliveriesByWebhook[hook.id].deliveries as delivery (delivery.id)}
-                      <div class="run-row">
-                        <span class="run-status status-{delivery.status}">{deliveryStatusLabel(delivery.status)}</span>
-                        <span class="run-summary">{delivery.eventType}{delivery.statusCode !== undefined ? ` · ${delivery.statusCode}` : ''}{delivery.error ? ` · ${delivery.error}` : ''}</span>
-                        <span class="run-time">{formatRelativeDate(delivery.createdAt, $t, $tn, $locale)}</span>
-                      </div>
-                    {/each}
-                  </div>
-                  {#if deliveriesByWebhook[hook.id].hasMore}
-                    <button type="button" class="load-more-btn" on:click={() => loadMoreDeliveries(hook.id)}>{$t('settings.webhookDeliveriesLoadMore')}</button>
-                  {/if}
-                {/if}
-              </div>
-            {/if}
-          </div>
-        {:else}
-          <p class="empty-note">{$t('settings.emptyWebhooks')}</p>
-        {/each}
-      </div>
-      <form class="add-form" on:submit|preventDefault={addWebhook}>
-        <input type="text" placeholder={$t('settings.webhookUrlPlaceholder')} bind:value={newWebhookUrl} />
-        <button type="submit" class="btn primary">{$t('settings.addWebhookButton')}</button>
-      </form>
+      <WebhooksSettings />
     {/if}
    </div>
   </div>
@@ -517,7 +422,6 @@
     .row { padding: 11px 12px; font-size: var(--fs-md); }
     .icon-btn { padding: 8px; }
     .toggle { font-size: var(--fs-md); }
-    .toggle input[type="checkbox"] { width: 18px; height: 18px; }
     .appearance-row { padding: 18px 16px; gap: 18px; }
     .theme-picker { gap: 18px; }
     .language-option { min-height: 44px; }
@@ -619,25 +523,6 @@
   }
   .icon-btn { width: auto; height: auto; color: var(--text-3); padding: 4px; border-radius: var(--r-md); margin-left: auto; }
   .icon-btn:hover { background: var(--surface); color: var(--critical); }
-  .row-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
-  .row-actions .icon-btn { margin-left: 0; }
-  .history-btn:hover { background: var(--surface); color: var(--text); }
-  .history-btn.active { background: var(--surface); color: var(--accent-strong); }
-  .webhook-item { display: flex; flex-direction: column; }
-  .deliveries { padding: 2px 10px 10px; }
-  .run-list { display: flex; flex-direction: column; gap: 4px; }
-  .run-row { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); padding: 5px 0; }
-  .run-status {
-    font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
-    border-radius: var(--r-sm); padding: 2px 7px; flex: 0 0 auto;
-  }
-  .run-status.status-success { color: var(--success); background: var(--success-soft); }
-  .run-status.status-failure { color: var(--critical); background: var(--critical-soft); }
-  .run-summary { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .run-time { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
-  .no-activity { font-size: var(--fs-sm); color: var(--text-3); padding: 6px 10px; margin: 0; }
-  .load-more-btn { font-size: var(--fs-xs); font-weight: 600; color: var(--accent-strong); padding: 6px 10px; border-radius: var(--r-md); }
-  .load-more-btn:hover { background: var(--surface); }
   .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); }
   .error { color: var(--critical); font-size: var(--fs-sm); margin: 0 0 8px; }
   .rule-detail { font-size: var(--fs-sm); color: var(--text-2); margin: 0; }

@@ -267,9 +267,29 @@
     },
     "emptyLabels": "Ainda não há etiquetas. Adicione uma abaixo.",
     "emptyFields": "Ainda não há campos personalizados. Adicione um abaixo.",
-    "emptyWebhooks": "Ainda não há webhooks. Adicione uma URL de destino abaixo.",
     "labelColorFor": "Cor de {name}",
-    "newLabelColor": "Cor da nova etiqueta"
+    "newLabelColor": "Cor da nova etiqueta",
+    "webhookAllEvents": "Todos os eventos",
+    "webhookActive": "Ativo",
+    "webhookPaused": "Pausado",
+    "webhookToggleNamed": "Enviar eventos para {url}",
+    "webhookSecretTitle": "Segredo de assinatura",
+    "webhookSecretHint": "Copie agora: ele é exibido só uma vez. Use-o para verificar a assinatura de cada entrega.",
+    "webhookSecretCopy": "Copiar",
+    "webhookSecretCopied": "Copiado",
+    "webhookSecretDone": "Já salvei",
+    "webhookCopyFailed": "Não foi possível copiar. Selecione o segredo e copie manualmente.",
+    "webhookAddFailed": "Não foi possível adicionar o webhook",
+    "webhookUpdateFailed": "Não foi possível atualizar o webhook",
+    "webhookDeleteFailed": "Não foi possível excluir o webhook",
+    "webhookDeliveriesFailed": "Não foi possível carregar as entregas",
+    "webhookAddLabel": "URL de destino",
+    "webhooksEmptyTitle": "Ainda não há webhooks",
+    "webhooksEmptyHint": "Adicione um destino e o Workhorse enviará a ele uma requisição HTTP, assinada com um segredo, sempre que algo acontecer no espaço de trabalho.",
+    "webhookEventCount": {
+      "one": "{count} tipo de evento",
+      "other": "{count} tipos de evento"
+    }
   },
   "gitConnections": {
     "hint": "Os agentes fazem commits por procuração, usando a conta do GitHub da pessoa em nome de quem agem, por isso conecte a sua uma vez aqui. Ela não está vinculada a nenhum projeto.",

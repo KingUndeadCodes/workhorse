@@ -266,9 +266,29 @@
     },
     "emptyLabels": "No labels yet. Add one below.",
     "emptyFields": "No custom fields yet. Add one below.",
-    "emptyWebhooks": "No webhooks yet. Add an endpoint URL below.",
     "labelColorFor": "Color of {name}",
-    "newLabelColor": "Color for the new label"
+    "newLabelColor": "Color for the new label",
+    "webhookAllEvents": "All events",
+    "webhookActive": "Active",
+    "webhookPaused": "Paused",
+    "webhookToggleNamed": "Send events to {url}",
+    "webhookSecretTitle": "Signing secret",
+    "webhookSecretHint": "Copy it now, it is shown only once. Use it to verify the signature on each delivery.",
+    "webhookSecretCopy": "Copy",
+    "webhookSecretCopied": "Copied",
+    "webhookSecretDone": "I've saved it",
+    "webhookCopyFailed": "Couldn't copy. Select the secret and copy it by hand.",
+    "webhookAddFailed": "Couldn't add the webhook",
+    "webhookUpdateFailed": "Couldn't update the webhook",
+    "webhookDeleteFailed": "Couldn't delete the webhook",
+    "webhookDeliveriesFailed": "Couldn't load deliveries",
+    "webhookAddLabel": "Endpoint URL",
+    "webhooksEmptyTitle": "No webhooks yet",
+    "webhooksEmptyHint": "Add an endpoint and Workhorse will send it an HTTP request, signed with a secret, whenever something happens in the workspace.",
+    "webhookEventCount": {
+      "one": "{count} event type",
+      "other": "{count} event types"
+    }
   },
   "gitConnections": {
     "hint": "Agents commit by proxy, using the GitHub account of the person they're acting for, so connect yours once here. It isn't tied to any project.",
