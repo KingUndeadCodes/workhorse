@@ -467,7 +467,10 @@
     "loadingWorkspace": "Carregando espaço de trabalho…",
     "loadFailedTitle": "Não foi possível carregar o aplicativo",
     "reload": "Recarregar",
-    "skipToContent": "Pular para o conteúdo principal"
+    "skipToContent": "Pular para o conteúdo principal",
+    "crashTitle": "Algo deu errado",
+    "crashBody": "Esta parte do aplicativo encontrou um erro. Você pode tentar novamente ou recarregar a página.",
+    "tryAgain": "Tentar novamente"
   },
   "backlog": {
     "startSprintButton": "Iniciar sprint",
@@ -877,5 +880,9 @@
   "labelPicker": {
     "empty": "Nenhuma etiqueta ainda",
     "create": "Crie uma em Configurações"
+  },
+  "errors": {
+    "generic": "Algo deu errado. Tente novamente.",
+    "network": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente."
   }
 }

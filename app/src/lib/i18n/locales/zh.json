@@ -454,7 +454,10 @@
     "loadingWorkspace": "正在加载工作区…",
     "loadFailedTitle": "无法加载应用",
     "reload": "重新加载",
-    "skipToContent": "跳转到主要内容"
+    "skipToContent": "跳转到主要内容",
+    "crashTitle": "出了点问题",
+    "crashBody": "应用的这一部分出错了。你可以重试，或重新加载页面。",
+    "tryAgain": "重试"
   },
   "backlog": {
     "startSprintButton": "开始冲刺",
@@ -864,5 +867,9 @@
   "labelPicker": {
     "empty": "还没有标签",
     "create": "在设置中创建"
+  },
+  "errors": {
+    "generic": "出了点问题，请重试。",
+    "network": "无法连接到服务器。请检查网络后重试。"
   }
 }

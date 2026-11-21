@@ -454,7 +454,10 @@
     "loadingWorkspace": "ワークスペースを読み込み中…",
     "loadFailedTitle": "アプリを読み込めませんでした",
     "reload": "再読み込み",
-    "skipToContent": "メインコンテンツへスキップ"
+    "skipToContent": "メインコンテンツへスキップ",
+    "crashTitle": "問題が発生しました",
+    "crashBody": "アプリのこの部分でエラーが発生しました。もう一度試すか、ページを再読み込みしてください。",
+    "tryAgain": "もう一度試す"
   },
   "backlog": {
     "startSprintButton": "スプリントを開始",
@@ -864,5 +867,9 @@
   "labelPicker": {
     "empty": "ラベルはまだありません",
     "create": "設定で作成"
+  },
+  "errors": {
+    "generic": "問題が発生しました。もう一度お試しください。",
+    "network": "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。"
   }
 }

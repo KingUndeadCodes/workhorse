@@ -5,6 +5,10 @@ import './app.css'
 // apply until the user opened the tab that imports it.
 import './lib/stores/theme'
 import App from './App.svelte'
+import { installGlobalErrorHandlers } from './lib/errors'
+
+// Anything an action fails to catch for itself becomes a toast instead of a silent console line.
+installGlobalErrorHandlers()
 
 const app = mount(App, {
   target: document.getElementById('app')!,

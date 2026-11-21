@@ -96,7 +96,22 @@
   {#await shellLoad}
     <LoadingShell />
   {:then shell}
-    {#if shell}<svelte:component this={shell.default} />{/if}
+    {#if shell}
+      <!-- An error thrown while the app is drawing itself would otherwise blank the whole page. -->
+      <svelte:boundary onerror={(error) => console.error('The app failed to render:', error)}>
+        <svelte:component this={shell.default} />
+        {#snippet failed(_error, reset)}
+          <div class="status-screen">
+            <div class="status-card" role="alert">
+              <div class="status-title">{$t('app.crashTitle')}</div>
+              <p class="status-body">{$t('app.crashBody')}</p>
+              <button type="button" class="status-reload" on:click={reset}>{$t('app.tryAgain')}</button>
+              <button type="button" class="status-reload" on:click={() => window.location.reload()}>{$t('app.reload')}</button>
+            </div>
+          </div>
+        {/snippet}
+      </svelte:boundary>
+    {/if}
   {:catch}
     <!-- The chunk failed to load — typically a tab left open across a deploy, whose old file names no longer exist. -->
     <div class="status-screen">

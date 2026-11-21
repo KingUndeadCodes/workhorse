@@ -466,7 +466,10 @@
     "loadingWorkspace": "Loading workspace…",
     "loadFailedTitle": "Couldn't load the app",
     "reload": "Reload",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "crashTitle": "Something went wrong",
+    "crashBody": "This part of the app hit an error. You can try again, or reload the page.",
+    "tryAgain": "Try again"
   },
   "backlog": {
     "startSprintButton": "Start sprint",
@@ -875,5 +878,9 @@
   "labelPicker": {
     "empty": "No labels yet",
     "create": "Create one in Settings"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Couldn't reach the server. Check your connection and try again."
   }
 }

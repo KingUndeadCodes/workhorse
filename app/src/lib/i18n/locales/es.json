@@ -462,7 +462,10 @@
     "loadingWorkspace": "Cargando espacio de trabajo…",
     "loadFailedTitle": "No se pudo cargar la aplicación",
     "reload": "Recargar",
-    "skipToContent": "Saltar al contenido principal"
+    "skipToContent": "Saltar al contenido principal",
+    "crashTitle": "Algo salió mal",
+    "crashBody": "Esta parte de la aplicación tuvo un error. Puedes intentarlo de nuevo o recargar la página.",
+    "tryAgain": "Reintentar"
   },
   "backlog": {
     "startSprintButton": "Iniciar sprint",
@@ -877,5 +880,9 @@
   "labelPicker": {
     "empty": "Aún no hay etiquetas",
     "create": "Crea una en Ajustes"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
   }
 }

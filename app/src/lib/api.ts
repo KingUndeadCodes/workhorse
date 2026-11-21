@@ -87,6 +87,13 @@ export class AuthError extends Error {
   }
 }
 
+/** Thrown for any other failed request. The message is the server's own `{ error }` text when it sent one, so it is fit to show to the person. */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 function authHeaders(): Record<string, string> {
   const token = getStore(authToken);
   return token ? { authorization: `Bearer ${token}` } : {};
@@ -102,7 +109,7 @@ async function json<T>(res: Response): Promise<T> {
     // Route handlers send `{ error: "..." }` for expected failures (e.g. "can't delete the
     // Done category") — surface that instead of a bare status code whenever it's present.
     const body = await res.json().catch(() => null);
-    throw new Error(body?.error ?? `${res.status} ${res.statusText}`);
+    throw new ApiError(body?.error ?? `${res.status} ${res.statusText}`, res.status);
   }
   return res.json() as Promise<T>;
 }
