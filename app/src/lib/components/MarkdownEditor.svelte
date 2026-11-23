@@ -39,6 +39,8 @@
   let mentionQuery: string | null = null;
   let mentionMatches: Mentionable[] = [];
   let mentionActiveIndex = 0;
+  /** Where the "@" the person dismissed with Escape sits, so the menu stays closed for that mention instead of reopening on the next key event. */
+  let dismissedStart = -1;
 
   /** Looks for an in-progress "@word" run ending at the cursor and, if found, computes the matching suggestions. */
   function updateMentionState() {
@@ -51,10 +53,16 @@
     const match = before.match(/(?:^|\s)@([^\s@]*)$/);
     if (!match) {
       mentionQuery = null;
+      dismissedStart = -1;
+      return;
+    }
+    const start = cursor - match[1].length - 1;
+    if (start === dismissedStart) {
+      mentionQuery = null;
       return;
     }
     mentionQuery = match[1];
-    mentionStart = cursor - mentionQuery.length - 1;
+    mentionStart = start;
     const q = mentionQuery.toLowerCase();
     mentionMatches = mentionUsers.filter((u) => u.displayName.toLowerCase().includes(q));
     mentionActiveIndex = 0;
@@ -86,7 +94,9 @@
   const MENTION_NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape']);
 
   function handleMentionKeyup(e: KeyboardEvent) {
-    if (mentionQuery !== null && MENTION_NAV_KEYS.has(e.key)) return;
+    // Releasing Escape must not re-run the lookup: the "@word" is still before the cursor, so it would reopen the menu the
+    // keydown just closed, which is why it only seemed to go away while the key was held down.
+    if (e.key === 'Escape' || (mentionQuery !== null && MENTION_NAV_KEYS.has(e.key))) return;
     updateMentionState();
   }
 
@@ -104,6 +114,8 @@
       e.preventDefault();
       selectMention(mentionMatches[mentionActiveIndex]);
     } else if (e.key === 'Escape') {
+      e.preventDefault(); // the menu takes this Escape; it must not also close the ticket behind it
+      dismissedStart = mentionStart;
       mentionQuery = null;
     }
   }
