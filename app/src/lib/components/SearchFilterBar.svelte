@@ -232,9 +232,9 @@
     {/if}
   </div>
   <Popover bind:open={viewsOpen} align="end" label={$t('filters.viewsButton')} fixed>
-    <button slot="trigger" type="button" class="views-btn" class:active={viewsOpen} data-popover-trigger aria-expanded={viewsOpen} on:click={() => (viewsOpen = !viewsOpen)}>
+    <button slot="trigger" type="button" class="views-btn" class:active={viewsOpen} aria-label={$t('filters.viewsButton')} data-popover-trigger aria-expanded={viewsOpen} on:click={() => (viewsOpen = !viewsOpen)}>
       <Icon name="bookmark" size={13} />
-      {$t('filters.viewsButton')}
+      <span class="btn-label">{$t('filters.viewsButton')}</span>
     </button>
     <div class="views-panel">
       {#if myViews.length === 0}
@@ -258,9 +258,9 @@
     </div>
   </Popover>
   <div class="filter-control" use:closeOnClickOutside={() => (showFilterPanel = false)}>
-    <button type="button" class="filter-btn" class:active={$activeFilterCount > 0} on:click={() => (showFilterPanel = !showFilterPanel)}>
+    <button type="button" class="filter-btn" class:active={$activeFilterCount > 0} aria-label={$t('filters.button')} on:click={() => (showFilterPanel = !showFilterPanel)}>
       <Icon name="lines" size={13} />
-      {$t('filters.button')}
+      <span class="btn-label">{$t('filters.button')}</span>
       {#if $activeFilterCount > 0}<span class="filter-count">{$activeFilterCount}</span>{/if}
     </button>
 
@@ -403,11 +403,19 @@
   .clear-link { align-self: flex-start; font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); padding: 4px 6px; }
 
   @media (max-width: 767px) {
-    .search-filter-bar { padding: 10px 12px 0; gap: 6px; }
+    /* One row: the search field takes what is left, and Views and Filters shrink to icon-only squares so the three fit side by
+       side instead of the last one running off the edge. The row still wraps, but only so a notice such as "No match for ..."
+       drops onto a line of its own (it is a full-width item) rather than squeezing the search field away. The rule underneath
+       separates the bar from the list it filters. */
+    .search-filter-bar { padding: 10px 12px; gap: 8px; border-bottom: 1px solid var(--border); }
     .search-field { max-width: none; height: 40px; }
+    .btn-label { display: none; }
+    .filter-btn, .views-btn { width: 40px; justify-content: center; padding: 0; }
+    .filter-btn { position: relative; }
+    .filter-count { position: absolute; top: -5px; right: -5px; }
     .suggest-row { padding: 11px 10px; font-size: var(--fs-lg); }
     .search-field input { font-size: var(--fs-lg); }
-    .filter-btn, .views-btn { padding: 0 12px; height: 40px; }
+    .filter-btn, .views-btn { height: 40px; }
     .filter-option { padding: 11px 8px; font-size: var(--fs-lg); }
     .filter-option input[type="checkbox"] { width: 18px; height: 18px; }
     .filter-section-label { font-size: var(--fs-xs); }
