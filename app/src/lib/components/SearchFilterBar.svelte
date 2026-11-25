@@ -39,7 +39,7 @@
   let active = -1;
 
   $: query = $issueFiltersStore.query;
-  $: filterRows = focused && !dismissed && (query.trim() !== '' || onDemand) ? suggest(query, caret, $searchCatalog) : [];
+  $: filterRows = focused && !dismissed && (query.trim() !== '' || onDemand) ? suggest(query, caret, $searchCatalog, 8, { assignee: $issueFiltersStore.assigneeIds, label: $issueFiltersStore.labelIds, priority: $issueFiltersStore.priorities, type: $issueFiltersStore.issueTypeIds, status: $issueFiltersStore.statusIds }) : [];
   // Issues that match the free words (and any typed filters), offered after the filter completions: choosing one opens it.
   $: freeText = $effectiveFilters.query.trim();
   $: issueRows =

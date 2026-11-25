@@ -171,6 +171,54 @@ describe('applySuggestion', () => {
   });
 });
 
+describe('suggest skips what is already applied', () => {
+  const offered = (text: string, caret = text.length, ticked = {}) => suggest(text, caret, catalog, 8, ticked).map((s) => s.insert);
+
+  it('does not offer a value typed elsewhere in the box, but still offers the others of that key', () => {
+    expect(offered('label:bug label:')).toEqual(['label:ux-research', 'label:ux']);
+    expect(offered('label:bug label:u')).toEqual(['label:ux-research', 'label:ux']);
+  });
+
+  it('does not count the word being typed as applied, even though it already matches something', () => {
+    // `label:bu` prefix-matches `bug` for filtering, but `bug` is what is about to be picked.
+    expect(offered('label:bu')).toEqual(['label:bug']);
+    expect(offered('label:bug')).toEqual(['label:bug']);
+    expect(offered('label:b')).toEqual(['label:bug']);
+  });
+
+  it('uses the word at the caret, not the end, when editing in the middle', () => {
+    const text = 'label:bug label:ux status:done';
+    expect(offered(text, 'label:bug label:u'.length)).toEqual(['label:ux-research', 'label:ux']); // `label:ux` is being edited, `bug` stays hidden
+    expect(offered(text, 'label:b'.length)).toEqual(['label:bug']); // `label:bug` is being edited, `ux` stays hidden: it just does not match `b`
+  });
+
+  it('does not offer a value ticked in the Filters panel', () => {
+    expect(offered('label:', undefined, { label: ['l1'] })).toEqual(['label:ux-research', 'label:ux']);
+    expect(offered('priority:', undefined, { priority: ['high', 'low'] })).toEqual(['priority:highest', 'priority:medium', 'priority:lowest']);
+  });
+
+  it('hides it from the plain-word suggestions too, and only for its own key', () => {
+    expect(offered('bu')).toContain('label:bug');
+    expect(offered('bu', undefined, { label: ['l1'] })).not.toContain('label:bug');
+    // Bug the issue type is a different value and is still offered.
+    expect(suggest('bug', 3, catalog, 8, { label: ['l1'] }).map((s) => `${s.key}:${s.label}`)).toEqual(['type:Bug']);
+  });
+
+  it('knows people by email address and by "me"', () => {
+    expect(offered('assignee:me assignee:')).toEqual(['assignee:"Ada Lovelace"', 'assignee:"Adam Smith"']);
+    expect(offered('assignee:ada@x.com assignee:a')).toEqual(['assignee:"Adam Smith"']);
+  });
+
+  it('ignores a filter word that matched nothing, and a facet that matched nothing', () => {
+    expect(offered('label:zzz label:')).toEqual(['label:bug', 'label:ux-research', 'label:ux']);
+    expect(offered('label:', undefined, { label: ['__no_match__'] })).toEqual(['label:bug', 'label:ux-research', 'label:ux']);
+  });
+
+  it('shows everything again once the applied word is removed', () => {
+    expect(offered('label:')).toEqual(['label:bug', 'label:ux-research', 'label:ux']);
+  });
+});
+
 describe('suggestIssues', () => {
   const issues = [
     { id: 'a', key: 'CHK-2', title: 'Fix the login redirect' },

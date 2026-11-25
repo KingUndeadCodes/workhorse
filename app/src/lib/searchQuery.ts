@@ -199,23 +199,23 @@ export type Suggestion = FilterSuggestion | IssueSuggestion;
 
 export const quote = (v: string) => (/\s/.test(v) ? `"${v}"` : v);
 
-type ValueOption = { label: string; color?: string; detail?: string; /** The text to insert after `key:`, when it is not just the quoted label. */ word?: string; person?: { id: string; name: string; avatarUrl?: string } };
+type ValueOption = { /** What the facet filters hold for this value, to tell which are already applied. */ id: string; label: string; color?: string; detail?: string; /** The text to insert after `key:`, when it is not just the quoted label. */ word?: string; person?: { id: string; name: string; avatarUrl?: string } };
 
 function valuesFor(key: SearchKey, c: SearchCatalog): ValueOption[] {
   switch (key) {
     case 'assignee': {
       const shared = sharedNames(c);
       // Two people with one name can only be told apart by email, so that is what gets inserted (and shown beside them).
-      return c.users.map((u) => ({ label: u.name, ...(shared.has(norm(u.name)) && u.email ? { word: u.email, detail: u.email } : {}), person: { id: u.id, name: u.name, avatarUrl: u.avatarUrl } }));
+      return c.users.map((u) => ({ id: u.id, label: u.name, ...(shared.has(norm(u.name)) && u.email ? { word: u.email, detail: u.email } : {}), person: { id: u.id, name: u.name, avatarUrl: u.avatarUrl } }));
     }
     case 'label':
-      return c.labels.map((l) => ({ label: l.name, color: l.color }));
+      return c.labels.map((l) => ({ id: l.id, label: l.name, color: l.color }));
     case 'priority':
-      return PRIORITIES.map((p) => ({ label: p }));
+      return PRIORITIES.map((p) => ({ id: p, label: p }));
     case 'type':
-      return c.types.map((t) => ({ label: t.name }));
+      return c.types.map((t) => ({ id: t.id, label: t.name }));
     case 'status':
-      return c.statuses.map((s) => ({ label: s.name }));
+      return c.statuses.map((s) => ({ id: s.id, label: s.name }));
   }
 }
 
@@ -227,19 +227,34 @@ export function tokenAt(text: string, caret: number): Token | undefined {
 }
 
 /**
- * What to offer for the word at `caret`:
+ * The values already in force for each key, so they are not offered again: those typed in the other words of the box, and
+ * those ticked in the Filters panel. The word at the caret is left out of the typed ones, because while `label:bu` is being
+ * written it already prefix-matches `bug`, and `bug` is exactly what is about to be picked.
+ */
+function appliedValues(text: string, at: Token, ticked: Partial<Record<SearchKey, readonly string[]>>, c: SearchCatalog): Partial<Record<SearchKey, Set<string>>> {
+  const rest = resolveQuery(text.slice(0, at.start) + ' ' + text.slice(at.end), c);
+  const typed: Record<SearchKey, string[] | undefined> = { assignee: rest.assigneeIds, label: rest.labelIds, priority: rest.priorities, type: rest.issueTypeIds, status: rest.statusIds };
+  const out: Partial<Record<SearchKey, Set<string>>> = {};
+  for (const key of SEARCH_KEYS) out[key] = new Set([...(typed[key] ?? []), ...(ticked[key] ?? [])].filter((id) => id !== NO_MATCH));
+  return out;
+}
+
+/**
+ * What to offer for the word at `caret` (never a value that is already applied):
  *  - `key:part` -> that key's values starting with `part`;
  *  - a plain word -> keys it starts (`ass` -> `assignee:`) and values of any key it starts (`ada` -> `assignee:Ada Lovelace`);
  *  - an empty box -> the keys, so people can see what is possible.
  */
-export function suggest(text: string, caret: number, catalog: SearchCatalog, limit = 8): FilterSuggestion[] {
+export function suggest(text: string, caret: number, catalog: SearchCatalog, limit = 8, ticked: Partial<Record<SearchKey, readonly string[]>> = {}): FilterSuggestion[] {
   const keys = catalog.keys ?? SEARCH_KEYS;
   const token = tokenAt(text, caret);
   if (!token) return text.trim() === '' ? keys.map((key) => ({ kind: 'key', key, label: `${key}:`, insert: `${key}:` })) : [];
+  const applied = appliedValues(text, token, ticked, catalog);
+  const fresh = (key: SearchKey, options: ValueOption[]) => options.filter((o) => !applied[key]?.has(o.id));
 
   if (token.key) {
     const v = norm(token.value);
-    return valuesFor(token.key, catalog)
+    return fresh(token.key, valuesFor(token.key, catalog))
       .filter((val) => !v || matchesStart(val.label, v))
       .slice(0, limit)
       .map((val) => valueSuggestion(token.key!, val));
@@ -251,7 +266,7 @@ export function suggest(text: string, caret: number, catalog: SearchCatalog, lim
   const out: FilterSuggestion[] = keys.filter((k) => k.startsWith(w) && k !== w).map((key) => ({ kind: 'key', key, label: `${key}:`, insert: `${key}:` }));
   if (w.length >= 2) {
     for (const key of keys) {
-      for (const val of valuesFor(key, catalog)) {
+      for (const val of fresh(key, valuesFor(key, catalog))) {
         if (matchesStart(val.label, w)) out.push(valueSuggestion(key, val));
       }
     }
