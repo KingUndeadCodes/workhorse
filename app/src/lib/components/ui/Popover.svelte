@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { fly } from 'svelte/transition';
   import { dur } from '../../motion';
 
@@ -14,11 +15,23 @@
   export let fixed = false;
 
   let wrap: HTMLDivElement;
+  let panel: HTMLDivElement | undefined;
   let fixedStyle = '';
-  $: if (open && fixed && wrap) {
+  /** Puts a fixed panel under its trigger, then, once it is drawn and its size is known, keeps it inside the window: pulled in from the side edges, and flipped above the trigger when there is no room below. */
+  async function place() {
     const r = wrap.getBoundingClientRect();
     fixedStyle = align === 'end' ? `top:${r.bottom + 6}px;right:${window.innerWidth - r.right}px` : `top:${r.bottom + 6}px;left:${r.left}px`;
+    await tick();
+    if (!panel) return;
+    const margin = 8;
+    const width = panel.offsetWidth;
+    const height = panel.offsetHeight;
+    const left = Math.max(margin, Math.min(align === 'end' ? r.right - width : r.left, window.innerWidth - width - margin));
+    const below = r.bottom + 6;
+    const top = below + height > window.innerHeight - margin && r.top - 6 - height >= margin ? r.top - 6 - height : below;
+    fixedStyle = `top:${top}px;left:${left}px`;
   }
+  $: if (open && fixed && wrap) place();
 
   function close(returnFocus = true) {
     if (!open) return;
@@ -42,7 +55,7 @@
 <div class="pop-wrap" bind:this={wrap}>
   <slot name="trigger" {open} toggle={() => (open = !open)} />
   {#if open}
-    <div class="pop" class:end={align === 'end'} class:fixed style={fixed ? fixedStyle : undefined} role="group" aria-label={label || undefined} transition:fly={{ y: 6, duration: dur(150) }}>
+    <div class="pop" bind:this={panel} class:end={align === 'end'} class:fixed style={fixed ? fixedStyle : undefined} role="group" aria-label={label || undefined} transition:fly={{ y: 6, duration: dur(150) }}>
       <slot {close} />
     </div>
   {/if}

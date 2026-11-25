@@ -873,5 +873,10 @@
   "errors": {
     "generic": "問題が発生しました。もう一度お試しください。",
     "network": "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。"
+  },
+  "assigneePicker": {
+    "searchPlaceholder": "メンバーを検索…",
+    "assignToMe": "自分に割り当てる",
+    "noMatches": "該当するメンバーがいません"
   }
 }

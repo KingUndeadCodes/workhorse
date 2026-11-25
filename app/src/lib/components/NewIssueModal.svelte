@@ -1,12 +1,13 @@
 <script lang="ts">
   import { fade, fly } from 'svelte/transition';
+  import AssigneePicker from './AssigneePicker.svelte';
   import LabelPicker from './LabelPicker.svelte';
   import PriorityIcon from './PriorityIcon.svelte';
   import Select from './ui/Select.svelte';
   import { dur } from '../motion';
-  import { createIssue, currentView, issueTypes, issuesStore, sprints, users, featureFlags } from '../stores/workspace';
+  import { createIssue, currentView, issueTypes, issuesStore, sprints, featureFlags } from '../stores/workspace';
   import { boardScope } from '../stores/issueFilters';
-  import { epicsAmong, splitHumansAndAgents } from '../util';
+  import { epicsAmong } from '../util';
   import { t } from '../i18n';
 
   export let onClose: () => void;
@@ -29,13 +30,6 @@
     parentId = '';
     assigneeIds = [];
   }
-  // Agents can't be assignees — see IssueDrawer's "AI Agents" section, added after creation.
-  $: ({ humans: humanUsers } = splitHumansAndAgents($users));
-
-  function toggleAssignee(userId: string) {
-    assigneeIds = assigneeIds.includes(userId) ? assigneeIds.filter((id) => id !== userId) : [...assigneeIds, userId];
-  }
-
   async function submit() {
     if (!title.trim() || !issueTypeId || submitting) return;
     submitting = true;
@@ -101,17 +95,10 @@
         </label>
       {/if}
       {#if !isEpic}
-      <label class="field">
-        <span>{$t('newIssueModal.assigneesLabel')}</span>
-        <div class="assignee-checks">
-          {#each humanUsers as u (u.id)}
-            <label class="assignee-check">
-              <input type="checkbox" checked={assigneeIds.includes(u.id)} on:change={() => toggleAssignee(u.id)} />
-              {u.displayName}
-            </label>
-          {/each}
+        <div class="field">
+          <span>{$t('newIssueModal.assigneesLabel')}</span>
+          <AssigneePicker value={assigneeIds} onChange={(ids) => (assigneeIds = ids)} />
         </div>
-      </label>
       {/if}
       {#if $featureFlags.labels}
         <div class="field">
@@ -141,8 +128,6 @@
     background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px 10px;
   }
   .error { color: var(--critical); font-size: var(--fs-sm); margin: 0; }
-  .assignee-checks { display: flex; flex-wrap: wrap; gap: 8px; max-height: 100px; overflow-y: auto; }
-  .assignee-check { display: flex; align-items: center; gap: 5px; font-size: var(--fs-sm); font-weight: 400; text-transform: none; color: var(--text); }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
   @media (max-width: 640px) {
@@ -153,6 +138,5 @@
     .modal-title { font-size: var(--fs-lg); }
     .row { flex-direction: column; gap: 12px; }
     .field input, .field select { padding: 10px 12px; }
-    .assignee-check { font-size: var(--fs-md); padding: 2px 0; }
   }
 </style>

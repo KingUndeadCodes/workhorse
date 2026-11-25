@@ -873,5 +873,10 @@
   "errors": {
     "generic": "出了点问题，请重试。",
     "network": "无法连接到服务器。请检查网络后重试。"
+  },
+  "assigneePicker": {
+    "searchPlaceholder": "搜索成员…",
+    "assignToMe": "分配给我",
+    "noMatches": "没有匹配的成员"
   }
 }

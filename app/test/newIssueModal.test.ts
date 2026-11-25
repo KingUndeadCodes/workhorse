@@ -202,7 +202,7 @@ describe('New Issue modal and epics', () => {
     await pick(view, epic, 'e1'); // chosen first, then the type is switched to Epic
     await pick(view, type, 'type_epic');
     expect(selects(view).length).toBe(1); // only the type select is left
-    expect(view.q('.assignee-checks')).toBeNull();
+    expect(view.q('.assignee-picker')).toBeNull();
     await typeTitle(view, 'New epic');
     await submit(view);
     await vi.waitFor(() => expect(api.createIssue).toHaveBeenCalled());
@@ -218,6 +218,54 @@ describe('New Issue modal and epics', () => {
     const view = render(NewIssueModal as never, { onClose: vi.fn() });
     await view.settle();
     expect(selects(view).length).toBe(1);
+    view.destroy();
+  });
+});
+
+describe('New Issue modal assignees', () => {
+  beforeEach(() => {
+    setup();
+    ws.users.set([
+      { id: 'u1', kind: 'human', displayName: 'Ada Lovelace', email: 'a@x' },
+      { id: 'u2', kind: 'human', displayName: 'Grace Hopper', email: 'g@x' },
+      { id: 'ag1', kind: 'agent', displayName: 'Triage Bot', email: 'b@x' },
+    ] as never);
+    ws.issuesStore.set([]);
+    vi.mocked(api.createIssue).mockResolvedValue({ issue: { id: 'i1' } } as never);
+  });
+  const chips = (view: ReturnType<typeof render>) => view.qa('.assignee-chip').map((c) => c.textContent?.replace(/\s+/g, ' ').trim());
+
+  it('shows the chosen people as chips with their avatars, picked from the same searchable list as the issue panel', async () => {
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    expect(view.q('.assignee-picker')).not.toBeNull();
+    expect(chips(view)).toEqual([]);
+    view.q<HTMLButtonElement>('.assignee-add')!.click();
+    await view.settle();
+    const options = view.qa('.picker-row:not(.me)');
+    expect(options.map((o) => o.textContent?.trim())).toEqual(['Ada Lovelace', 'Grace Hopper']); // people only: an agent cannot be assigned
+    options[1].click();
+    await view.settle();
+    expect(chips(view)).toEqual(['Grace Hopper']);
+    view.destroy();
+  });
+
+  it('removes a person with the x on their chip, and creates the issue with whoever is left', async () => {
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    view.q<HTMLButtonElement>('.assignee-add')!.click();
+    await view.settle();
+    view.qa('.picker-row:not(.me)').forEach((row) => row.click());
+    await view.settle();
+    expect(chips(view)).toEqual(['Ada Lovelace', 'Grace Hopper']);
+    view.qa<HTMLButtonElement>('.chip-remove')[0].click();
+    await view.settle();
+    expect(chips(view)).toEqual(['Grace Hopper']);
+    const title = view.q<HTMLInputElement>('input[type="text"]')!;
+    title.value = 'Assigned';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    view.q<HTMLFormElement>('form')!.requestSubmit();
+    await vi.waitFor(() => expect(api.createIssue).toHaveBeenCalledWith(expect.objectContaining({ title: 'Assigned', assigneeIds: ['u2'] })));
     view.destroy();
   });
 });

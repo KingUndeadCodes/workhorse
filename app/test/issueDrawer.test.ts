@@ -469,13 +469,13 @@ describe('assignees', () => {
 
   it('opens a picker of people (not agents), and adds or removes with the checkboxes', async () => {
     const view = await open({ issue: { assigneeIds: ['u1'] } });
-    expect(view.q('.assignee-popover')).toBeNull();
+    expect(view.q('.picker')).toBeNull();
     view.q<HTMLButtonElement>('.assignee-field .assignee-add')!.click();
     await view.settle();
-    const options = view.qa<HTMLLabelElement>('.assignee-popover .assignee-option');
+    const options = view.qa('.assignee-field .picker-row');
     expect(options.map((o) => o.textContent?.trim())).toEqual(['Ada Lovelace', 'Grace Hopper']);
-    expect(options[0].querySelector('input')!.checked).toBe(true);
-    options[1].querySelector('input')!.click();
+    expect(options[0].getAttribute('aria-selected')).toBe('true');
+    options[1].click();
     await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { assigneeIds: ['u1', 'u2'] }));
     view.destroy();
   });
@@ -486,7 +486,7 @@ describe('assignees', () => {
     await view.settle();
     document.body.click();
     await view.settle();
-    expect(view.q('.assignee-popover')).toBeNull();
+    await vi.waitFor(() => expect(view.q('.assignee-field .picker')).toBeNull());
     view.destroy();
   });
 });

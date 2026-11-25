@@ -886,5 +886,10 @@
   "errors": {
     "generic": "Algo deu errado. Tente novamente.",
     "network": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente."
+  },
+  "assigneePicker": {
+    "searchPlaceholder": "Buscar pessoas…",
+    "assignToMe": "Atribuir a mim",
+    "noMatches": "Ninguém corresponde"
   }
 }

@@ -884,5 +884,10 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "Couldn't reach the server. Check your connection and try again."
+  },
+  "assigneePicker": {
+    "searchPlaceholder": "Search people…",
+    "assignToMe": "Assign to me",
+    "noMatches": "No one matches"
   }
 }

@@ -7,6 +7,7 @@
   import LinkedIssues from './LinkedIssues.svelte';
   import MarkdownEditor from './MarkdownEditor.svelte';
   import CommentThread from './CommentThread.svelte';
+  import AssigneePicker from './AssigneePicker.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import AgentOverviewModal from './AgentOverviewModal.svelte';
   import { tick } from 'svelte';
@@ -264,20 +265,13 @@
     updateIssue(issue.id, { priority: value as typeof issue.priority });
   }
 
-  let showAssigneePicker = false;
-  /** Svelte action: closes the assignee popover on any click outside the node it's attached to. */
+  /** Svelte action: closes a popover on any click outside the node it's attached to. */
   function closeOnClickOutside(node: HTMLElement, close: () => void) {
     function handleClick(event: MouseEvent) {
       if (!node.contains(event.target as Node)) close();
     }
     document.addEventListener('click', handleClick, true);
     return { destroy: () => document.removeEventListener('click', handleClick, true) };
-  }
-  function toggleAssignee(userId: string) {
-    if (!issue) return;
-    const current = issue.assigneeIds;
-    const next = current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId];
-    updateIssue(issue.id, { assigneeIds: next });
   }
 
   let showAgentPicker = false;
@@ -466,63 +460,10 @@
       </div>
 
       <div class="field-grid">
-        {#if $isMobile}
-          <div class="field assignee-field">
-            <span class="field-label">{$t('issueDrawer.assigneesLabel')}</span>
-            <div class="assignee-control">
-              {#each issue.assigneeIds as uid (uid)}
-                {@const u = $users.find((usr) => usr.id === uid)}
-                {#if u}
-                  <span class="assignee-chip">
-                    <span class="profile-link" use:profileTrigger={u.id}><Avatar userId={u.id} name={displayName(u)} avatarUrl={u.avatarUrl} kind={u.kind} size={16} />
-                    {displayName(u)}</span>
-                    <button type="button" class="chip-remove" aria-label={$t('common.removeNamed', { name: displayName(u) })} on:click={() => toggleAssignee(u.id)}><Icon name="x" size={10} /></button>
-                  </span>
-                {/if}
-              {/each}
-              <button type="button" class="assignee-add" on:click={() => (showAssigneePicker = true)}>{$t('issueDrawer.addChip')}</button>
-            </div>
-          </div>
-          <BottomSheet open={showAssigneePicker} title={$t('issueDrawer.assigneesLabel')} onClose={() => (showAssigneePicker = false)}>
-            <div class="sheet-picker-list">
-              {#each humanUsers as u (u.id)}
-                <label class="sheet-picker-option">
-                  <input type="checkbox" checked={issue.assigneeIds.includes(u.id)} on:change={() => toggleAssignee(u.id)} />
-                  <Avatar userId={u.id} name={u.displayName} avatarUrl={u.avatarUrl} size={20} />
-                  <span class="sheet-picker-label">{u.displayName}</span>
-                </label>
-              {/each}
-            </div>
-          </BottomSheet>
-        {:else}
-          <div class="field assignee-field" use:closeOnClickOutside={() => (showAssigneePicker = false)}>
-            <span class="field-label">{$t('issueDrawer.assigneesLabel')}</span>
-            <div class="assignee-control">
-              {#each issue.assigneeIds as uid (uid)}
-                {@const u = $users.find((usr) => usr.id === uid)}
-                {#if u}
-                  <span class="assignee-chip">
-                    <span class="profile-link" use:profileTrigger={u.id}><Avatar userId={u.id} name={displayName(u)} avatarUrl={u.avatarUrl} kind={u.kind} size={16} />
-                    {displayName(u)}</span>
-                    <button type="button" class="chip-remove" aria-label={$t('common.removeNamed', { name: displayName(u) })} on:click={() => toggleAssignee(u.id)}><Icon name="x" size={10} /></button>
-                  </span>
-                {/if}
-              {/each}
-              <button type="button" class="assignee-add" on:click={() => (showAssigneePicker = !showAssigneePicker)}>{$t('issueDrawer.addChip')}</button>
-              {#if showAssigneePicker}
-                <div class="assignee-popover">
-                  {#each humanUsers as u (u.id)}
-                    <label class="assignee-option">
-                      <input type="checkbox" checked={issue.assigneeIds.includes(u.id)} on:change={() => toggleAssignee(u.id)} />
-                      <Avatar userId={u.id} name={u.displayName} avatarUrl={u.avatarUrl} size={16} />
-                      {u.displayName}
-                    </label>
-                  {/each}
-                </div>
-              {/if}
-            </div>
-          </div>
-        {/if}
+        <div class="field assignee-field">
+          <span class="field-label">{$t('issueDrawer.assigneesLabel')}</span>
+          <AssigneePicker value={issue.assigneeIds} onChange={(ids) => updateIssue(issue.id, { assigneeIds: ids })} />
+        </div>
         {#if $featureFlags.labels}
           <div class="field">
             <span class="field-label">{$t('issueDrawer.labelsLabel')}</span>
@@ -905,13 +846,7 @@
     background: var(--warning-soft); border-radius: var(--r-md); padding: 8px 10px; margin: -8px 0 18px;
   }
   .assignee-field { position: relative; }
-  .assignee-control { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .assignee-chip {
-    display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-sm); color: var(--text);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 8px 3px 5px;
-  }
-  .chip-remove { display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-3); cursor: pointer; padding: 0; }
-  .chip-remove:hover { color: var(--text); }
+  /* The dashed "+ Add" pill and the checklist popover of the AI Agents section (and the branch button): the assignee picker has its own copy of the pill. */
   .assignee-add {
     font-size: var(--fs-sm); color: var(--text-3); background: var(--surface-2); border: 1px dashed var(--border);
     border-radius: var(--r-pill); padding: 3px 10px; cursor: pointer;
@@ -1028,9 +963,9 @@
        with this drawer's other mobile chips (assignee-chip, due-chip), not blown up like the
        old `<select>`-as-pill was. */
     .status-pill { padding: 7px 13px; font-size: var(--fs-sm); }
-    .assignee-chip, .agent-chip { padding: 5px 10px 5px 6px; font-size: var(--fs-md); }
+    .agent-chip { padding: 5px 10px 5px 6px; font-size: var(--fs-md); }
     .assignee-add { padding: 6px 12px; font-size: var(--fs-md); }
-    .chip-remove :global(svg) { width: 13px; height: 13px; }
+      .chip-remove :global(svg) { width: 13px; height: 13px; }
     .tabs button { padding: 9px 4px 10px; font-size: var(--fs-md); margin-right: 18px; }
     .activity-row { padding: 8px 4px; min-height: 44px; }
     .activity-child { padding: 6px 4px; }

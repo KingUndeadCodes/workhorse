@@ -886,5 +886,10 @@
   "errors": {
     "generic": "Algo salió mal. Inténtalo de nuevo.",
     "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "assigneePicker": {
+    "searchPlaceholder": "Buscar personas…",
+    "assignToMe": "Asignarme a mí",
+    "noMatches": "Nadie coincide"
   }
 }

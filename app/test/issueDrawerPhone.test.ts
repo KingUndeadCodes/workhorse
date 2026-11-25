@@ -65,10 +65,10 @@ describe('IssueDrawer on a phone', () => {
     await view.settle();
     const sheet = document.body.querySelector('[role="dialog"]')!;
     expect(sheet.getAttribute('aria-label')).toBe('Assignees');
-    expect(view.q('.assignee-popover')).toBeNull();
-    const options = [...sheet.querySelectorAll<HTMLLabelElement>('.sheet-picker-option')];
+    expect(view.q('.pop')).toBeNull(); // no floating panel
+    const options = [...sheet.querySelectorAll<HTMLElement>('.picker-row:not(.me)')];
     expect(options.map((o) => o.textContent?.trim())).toEqual(['Ada Lovelace', 'Grace Hopper']);
-    options[1].querySelector('input')!.click();
+    options[1].click();
     await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { assigneeIds: ['u2'] }));
     view.destroy();
   });
