@@ -278,6 +278,8 @@
 <BoardScope />
 <div class="board-frame">
   <KeyboardNavHint message={$t('board.keyboardNav.hint')} {announcement} />
+  <!-- With nothing to show (an empty project, or a search and filters that match no issue) the columns have nothing to head: the message below stands alone. -->
+  {#if !emptyMode}
   <div class="board-head-clip" bind:this={headClip} style="--cols:{Math.max(columns.length, 1)}; padding-right: {20 + scrollbarWidth}px">
     <div class="board-head">
       {#each columns as col, i}
@@ -294,6 +296,7 @@
       {/each}
     </div>
   </div>
+  {/if}
 
   <div class="board-wrap" bind:this={scroller} on:scroll={syncHeader}>
   <div class="board-inner" style="--cols:{Math.max(columns.length, 1)}">
@@ -426,10 +429,13 @@
   .board-frame { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   .board-frame > :global(.keyboard-nav-hint) { margin: 16px 20px 0; flex: none; }
   .board-head-clip { flex: none; overflow: hidden; padding: 0 20px; background: var(--bg); }
-  .board-wrap { flex: 1; overflow: auto; padding: 0 20px 28px; min-width: 0; min-height: 0; }
+  /* A column so the board can stretch to the area's height: the empty-board message uses that to fill the screen. */
+  .board-wrap { flex: 1; overflow: auto; padding: 0 20px 28px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   /* --cols is set inline from the board's real column count; the grids below size to it so a 3-column board
      fills the width and a 6-column one stays on a single row instead of wrapping under the header. */
   .board-inner, .board-head { min-width: calc(var(--cols, 4) * 200px + (var(--cols, 4) - 1) * 14px); }
+  .board-inner { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .board-inner > :global(.swimlane) { flex: none; }
   .board-head {
     display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(200px, 1fr)); gap: 14px;
     padding: 12px 0 10px;

@@ -32,12 +32,15 @@
 {#if creating}<NewIssueModal onClose={() => (creating = false)} />{/if}
 
 <style>
+  /* Fills what the board has left (both boards are a column with room to spare) and centres its content, so an empty board reads as
+     one deliberate screen instead of a small card lost in the top corner. The min-height keeps it a card on a short window. */
   .empty {
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
-    margin: 56px auto 0; padding: 40px 24px; max-width: 460px; border: 1px dashed var(--border); border-radius: var(--r-lg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px;
+    flex: 1 1 auto; min-height: 260px; margin: 16px 0 0; padding: 40px 24px; box-sizing: border-box;
+    border: 1px dashed var(--border); border-radius: var(--r-lg);
   }
   .mark { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-sunken); color: var(--text-2); margin-bottom: 4px; }
   h2 { margin: 0; font-size: var(--fs-lg); font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
-  p { margin: 0 0 10px; font-size: var(--fs-sm); line-height: 1.55; color: var(--text-2); }
-  @media (max-width: 768px) { .empty { margin: 32px 12px 0; } }
+  p { margin: 0 0 10px; max-width: 420px; font-size: var(--fs-sm); line-height: 1.55; color: var(--text-2); }
+  @media (max-width: 768px) { .empty { margin-top: 12px; } }
 </style>
