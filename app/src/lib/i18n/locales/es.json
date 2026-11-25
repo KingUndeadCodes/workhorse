@@ -158,7 +158,9 @@
     "commentPlaceholder": "Añade un comentario… (se admite markdown)",
     "commentSubmitLabel": "Comentar",
     "panelLabel": "Detalles de la tarea",
-    "labelsLabel": "Etiquetas"
+    "labelsLabel": "Etiquetas",
+    "epicLabel": "Épica",
+    "noEpic": "Sin épica"
   },
   "settings": {
     "tabs": {

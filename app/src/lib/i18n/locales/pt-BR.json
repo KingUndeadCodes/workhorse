@@ -163,7 +163,9 @@
     "commentPlaceholder": "Adicione um comentário… (markdown compatível)",
     "commentSubmitLabel": "Comentar",
     "panelLabel": "Detalhes da tarefa",
-    "labelsLabel": "Etiquetas"
+    "labelsLabel": "Etiquetas",
+    "epicLabel": "Épico",
+    "noEpic": "Sem épico"
   },
   "settings": {
     "tabs": {

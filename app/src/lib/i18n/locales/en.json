@@ -162,7 +162,9 @@
     "commentPlaceholder": "Add a comment… (markdown supported)",
     "commentSubmitLabel": "Comment",
     "panelLabel": "Issue details",
-    "labelsLabel": "Labels"
+    "labelsLabel": "Labels",
+    "epicLabel": "Epic",
+    "noEpic": "No epic"
   },
   "settings": {
     "tabs": {

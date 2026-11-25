@@ -4,9 +4,9 @@
   import PriorityIcon from './PriorityIcon.svelte';
   import Select from './ui/Select.svelte';
   import { dur } from '../motion';
-  import { createIssue, currentView, issueTypes, sprints, users, featureFlags } from '../stores/workspace';
+  import { createIssue, currentView, issueTypes, issuesStore, sprints, users, featureFlags } from '../stores/workspace';
   import { boardScope } from '../stores/issueFilters';
-  import { splitHumansAndAgents } from '../util';
+  import { epicsAmong, splitHumansAndAgents } from '../util';
   import { t } from '../i18n';
 
   export let onClose: () => void;
@@ -16,10 +16,19 @@
   let priority: 'highest' | 'high' | 'medium' | 'low' | 'lowest' = 'medium';
   let assigneeIds: string[] = [];
   let labelIds: string[] = [];
+  /** The epic the new issue is filed under, or '' for none. */
+  let parentId = '';
   let submitting = false;
   let error = '';
 
   $: if (!issueTypeId && $issueTypes.length) issueTypeId = $issueTypes.find((t) => t.name === 'Story')?.id ?? $issueTypes[0].id;
+  // An epic groups other issues, so it is not itself assigned, sprinted or filed under an epic; anything else can be filed under one.
+  $: isEpic = $issueTypes.find((it) => it.id === issueTypeId)?.name === 'Epic';
+  $: epics = epicsAmong($issuesStore, $issueTypes);
+  $: if (isEpic) {
+    parentId = '';
+    assigneeIds = [];
+  }
   // Agents can't be assignees — see IssueDrawer's "AI Agents" section, added after creation.
   $: ({ humans: humanUsers } = splitHumansAndAgents($users));
 
@@ -34,8 +43,8 @@
     try {
       // From a board scoped to the running sprint, a new issue joins that sprint: with no sprint it would be filtered out of
       // the very board it was created from, and look as if creating it had failed.
-      const activeSprint = $currentView === 'board' && $boardScope === 'sprint' ? $sprints.find((s) => s.state === 'active') : undefined;
-      await createIssue({ title: title.trim(), issueTypeId, priority, assigneeIds, labelIds, ...(activeSprint ? { sprintId: activeSprint.id } : {}) });
+      const activeSprint = !isEpic && $currentView === 'board' && $boardScope === 'sprint' ? $sprints.find((s) => s.state === 'active') : undefined;
+      await createIssue({ title: title.trim(), issueTypeId, priority, assigneeIds, labelIds, ...(parentId ? { parentId } : {}), ...(activeSprint ? { sprintId: activeSprint.id } : {}) });
       onClose();
     } catch (err) {
       error = err instanceof Error ? err.message : $t('newIssueModal.failedCreate');
@@ -64,7 +73,7 @@
         <label class="field">
           <span>{$t('newIssueModal.typeLabel')}</span>
           <select bind:value={issueTypeId}>
-            {#each $issueTypes.filter((it) => it.name !== 'Epic') as issueType (issueType.id)}<option value={issueType.id}>{issueType.name}</option>{/each}
+            {#each $issueTypes as issueType (issueType.id)}<option value={issueType.id}>{issueType.name}</option>{/each}
           </select>
         </label>
         {#if $featureFlags.priority}
@@ -82,6 +91,16 @@
           </div>
         {/if}
       </div>
+      {#if !isEpic && epics.length}
+        <label class="field">
+          <span>{$t('issueDrawer.epicLabel')}</span>
+          <select bind:value={parentId}>
+            <option value="">{$t('issueDrawer.noEpic')}</option>
+            {#each epics as epic (epic.id)}<option value={epic.id}>{epic.title}</option>{/each}
+          </select>
+        </label>
+      {/if}
+      {#if !isEpic}
       <label class="field">
         <span>{$t('newIssueModal.assigneesLabel')}</span>
         <div class="assignee-checks">
@@ -93,6 +112,7 @@
           {/each}
         </div>
       </label>
+      {/if}
       {#if $featureFlags.labels}
         <div class="field">
           <span>{$t('issueDrawer.labelsLabel')}</span>

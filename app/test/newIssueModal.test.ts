@@ -142,3 +142,82 @@ describe('New Issue modal labels', () => {
     view.destroy();
   });
 });
+
+describe('New Issue modal and epics', () => {
+  const epics = [{ id: 'e1', key: 'PRJ-1', title: 'Faster checkout', issueTypeId: 'type_epic' }, { id: 'e2', key: 'PRJ-2', title: 'Reliability', issueTypeId: 'type_epic' }];
+  beforeEach(() => {
+    setup();
+    ws.issueTypes.set([{ id: 'type_story', name: 'Story' }, { id: 'type_epic', name: 'Epic' }] as never);
+    ws.issuesStore.set(epics as never);
+    ws.sprints.set([]);
+    vi.mocked(api.createIssue).mockResolvedValue({ issue: { id: 'i1' } } as never);
+  });
+  const typeTitle = async (view: ReturnType<typeof render>, text: string) => {
+    const title = view.q<HTMLInputElement>('input[type="text"]')!;
+    title.value = text;
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    await view.settle();
+  };
+  const submit = async (view: ReturnType<typeof render>) => {
+    view.q<HTMLFormElement>('form')!.requestSubmit();
+    await view.settle();
+  };
+  const pick = async (view: ReturnType<typeof render>, select: HTMLSelectElement, value: string) => {
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await view.settle();
+  };
+  const selects = (view: ReturnType<typeof render>) => view.qa<HTMLSelectElement>('select');
+
+  it('offers Epic as a type, and the epics to file a new issue under', async () => {
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    const [type, epic] = selects(view);
+    expect([...type.options].map((o) => o.textContent)).toEqual(['Story', 'Epic']);
+    expect([...epic.options].map((o) => o.textContent)).toEqual(['No epic', 'Faster checkout', 'Reliability']);
+    await typeTitle(view, 'Apple Pay');
+    await pick(view, epic, 'e2');
+    await submit(view);
+    await vi.waitFor(() => expect(api.createIssue).toHaveBeenCalledWith(expect.objectContaining({ title: 'Apple Pay', parentId: 'e2' })));
+    view.destroy();
+  });
+
+  it('files under no epic by default', async () => {
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    await typeTitle(view, 'Loose');
+    await submit(view);
+    await vi.waitFor(() => expect(api.createIssue).toHaveBeenCalled());
+    expect(vi.mocked(api.createIssue).mock.calls[0][0]).not.toHaveProperty('parentId');
+    view.destroy();
+  });
+
+  it('creates an epic with no epic picker, no assignees and no sprint', async () => {
+    ws.sprints.set([{ id: 's1', name: 'Sprint 1', state: 'active', projectId: 'p1' }] as never);
+    ws.currentView.set('board');
+    boardScope.set('sprint');
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    const [type, epic] = selects(view);
+    await pick(view, epic, 'e1'); // chosen first, then the type is switched to Epic
+    await pick(view, type, 'type_epic');
+    expect(selects(view).length).toBe(1); // only the type select is left
+    expect(view.q('.assignee-checks')).toBeNull();
+    await typeTitle(view, 'New epic');
+    await submit(view);
+    await vi.waitFor(() => expect(api.createIssue).toHaveBeenCalled());
+    const body = vi.mocked(api.createIssue).mock.calls[0][0] as Record<string, unknown>;
+    expect(body).toMatchObject({ title: 'New epic', issueTypeId: 'type_epic', assigneeIds: [] });
+    expect(body).not.toHaveProperty('parentId');
+    expect(body).not.toHaveProperty('sprintId');
+    view.destroy();
+  });
+
+  it('has no epic picker in a project with no epics yet', async () => {
+    ws.issuesStore.set([]);
+    const view = render(NewIssueModal as never, { onClose: vi.fn() });
+    await view.settle();
+    expect(selects(view).length).toBe(1);
+    view.destroy();
+  });
+});

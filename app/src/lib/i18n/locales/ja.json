@@ -155,7 +155,9 @@
     "commentPlaceholder": "コメントを追加…（Markdown対応）",
     "commentSubmitLabel": "コメントする",
     "panelLabel": "課題の詳細",
-    "labelsLabel": "ラベル"
+    "labelsLabel": "ラベル",
+    "epicLabel": "エピック",
+    "noEpic": "エピックなし"
   },
   "settings": {
     "tabs": {

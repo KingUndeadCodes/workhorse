@@ -245,6 +245,7 @@ export class IssueRepository {
       originalEstimateSeconds: 'original_estimate_seconds',
       remainingEstimateSeconds: 'remaining_estimate_seconds',
       labelIds: 'label_ids',
+      parentId: 'parent_id',
     };
     const jsonFields = new Set(['labelIds']);
     const set: Record<string, unknown> = { updated_at: occurredAt };

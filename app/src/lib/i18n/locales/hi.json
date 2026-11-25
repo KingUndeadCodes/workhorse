@@ -157,7 +157,9 @@
     "commentPlaceholder": "टिप्पणी जोड़ें… (मार्कडाउन समर्थित)",
     "commentSubmitLabel": "टिप्पणी करें",
     "panelLabel": "इश्यू का विवरण",
-    "labelsLabel": "लेबल"
+    "labelsLabel": "लेबल",
+    "epicLabel": "एपिक",
+    "noEpic": "कोई एपिक नहीं"
   },
   "settings": {
     "tabs": {

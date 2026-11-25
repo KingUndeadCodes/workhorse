@@ -161,7 +161,9 @@
     "commentPlaceholder": "Додайте коментар… (підтримується markdown)",
     "commentSubmitLabel": "Коментувати",
     "panelLabel": "Відомості про задачу",
-    "labelsLabel": "Мітки"
+    "labelsLabel": "Мітки",
+    "epicLabel": "Епік",
+    "noEpic": "Без епіку"
   },
   "settings": {
     "tabs": {

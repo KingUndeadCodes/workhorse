@@ -154,6 +154,12 @@ export function priorityIcon(priority: string): string {
   }
 }
 
+/** The epics among `issues`: those of the issue type named "Epic" (the board draws a lane for each), oldest first as listed. */
+export function epicsAmong<T extends { issueTypeId: string }>(issues: T[], types: { id: string; name: string }[]): T[] {
+  const epicTypeId = types.find((t) => t.name === 'Epic')?.id;
+  return epicTypeId ? issues.filter((i) => i.issueTypeId === epicTypeId) : [];
+}
+
 /** Maps an issue type's display name to the icon name that represents it. */
 export function typeIcon(typeName: string): string {
   if (typeName === 'Bug') return 'bug';

@@ -370,6 +370,46 @@ describe('fields', () => {
   });
 });
 
+describe('the epic field', () => {
+  const epic = (id: string, title: string) => issue({ id, key: `PRJ-${id}`, title, issueTypeId: 'type_epic' });
+  async function openWithEpics(over: Parameters<typeof seed>[0] = {}, epics = [epic('e1', 'Faster checkout'), epic('e2', 'Reliability')]) {
+    seed(over);
+    ws.issueTypes.set([{ id: 'type_story', name: 'Story' }, { id: 'type_epic', name: 'Epic' }] as never);
+    ws.issuesStore.set([issue(over.issue), ...epics]);
+    const view = render(IssueDrawer as never);
+    await view.settle();
+    return view;
+  }
+
+  it('files the issue under an epic, and takes it out again', async () => {
+    const view = await openWithEpics();
+    expect(field(view, 'Epic').textContent).toContain('No epic');
+    await choose(view, 'Epic', 'Faster checkout');
+    await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { parentId: 'e1' }));
+    await choose(view, 'Epic', 'No epic');
+    await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { parentId: null }));
+    view.destroy();
+  });
+
+  it('lists only the epics, and shows the one the issue is already in', async () => {
+    const view = await openWithEpics({ issue: { parentId: 'e2' } });
+    expect(field(view, 'Epic').querySelector('.trigger')!.textContent).toContain('Reliability');
+    field(view, 'Epic').querySelector<HTMLButtonElement>('.trigger')!.click();
+    await view.settle();
+    expect(field(view, 'Epic').querySelectorAll('[role="option"]').length).toBe(3); // no epic, plus the two
+    view.destroy();
+  });
+
+  it('is not offered on an epic itself, nor when the project has no epics', async () => {
+    const asEpic = await openWithEpics({ issue: { issueTypeId: 'type_epic' } });
+    expect(asEpic.qa('.field-label').map((l) => l.textContent?.trim())).not.toContain('Epic');
+    asEpic.destroy();
+    const none = await openWithEpics({}, []);
+    expect(none.qa('.field-label').map((l) => l.textContent?.trim())).not.toContain('Epic');
+    none.destroy();
+  });
+});
+
 describe('priority icons', () => {
   it('shows the current priority\'s icon in the field and an icon beside each choice in its menu', async () => {
     const view = await open({ issue: { priority: 'highest' } });

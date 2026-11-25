@@ -102,6 +102,12 @@ async function validateIssueFields(body: Record<string, unknown>, projectId: str
   if ('parentId' in body && body.parentId != null) {
     const parent = typeof body.parentId === 'string' && body.parentId !== selfId ? await issueRepo.get(body.parentId) : undefined;
     if (!parent) return 'parentId is not an existing issue';
+    if (parent.projectId !== projectId) return 'parentId is not an issue of this project';
+    // Walking up from the parent must never come back to this issue, or the two would be each other's ancestors.
+    for (let ancestor: typeof parent | undefined = parent, hops = 0; ancestor?.parentId && hops < 50; hops++) {
+      if (ancestor.parentId === selfId) return 'parentId would make the issue its own ancestor';
+      ancestor = await issueRepo.get(ancestor.parentId);
+    }
   }
   return undefined;
 }
@@ -179,7 +185,7 @@ issuesRouter.post('/issues', async (c) => {
  * see EventEngine.classifyStatusTransition), `assigneeIds` -> `issue.assigneesChanged`,
  * `sprintId` -> `issue.sprintChanged`, `priority` -> `issue.priorityChanged`, `labelIds` ->
  * `issue.labelsChanged`, `dueDate` -> `issue.dueDateChanged`, everything else (title,
- * description, points, estimates) -> a single `issue.updated` with a
+ * description, points, estimates, the parent epic via `parentId`) -> a single `issue.updated` with a
  * `changes` map — those stay lumped together since nothing has needed to filter on them
  * individually yet; pull one out the same way priority/labels/dueDate were if that changes.
  * Custom field values are handled by PATCH /api/issues/:id/fields/:fieldId instead.
@@ -252,13 +258,14 @@ issuesRouter.patch('/issues/:id', async (c) => {
     });
   }
 
-  const genericFields = ['title', 'description', 'storyPoints', 'originalEstimateSeconds', 'remainingEstimateSeconds'] as const;
+  const genericFields = ['title', 'description', 'storyPoints', 'originalEstimateSeconds', 'remainingEstimateSeconds', 'parentId'] as const;
   const changes: Record<string, unknown> = {};
   for (const field of genericFields) {
     if (!(field in body)) continue;
     const next = body[field];
     const current = (issue as unknown as Record<string, unknown>)[field];
-    if (JSON.stringify(next) !== JSON.stringify(current)) changes[field] = next;
+    // A cleared value arrives as null and is stored as absent: those are the same state, not a change.
+    if (JSON.stringify(next ?? null) !== JSON.stringify(current ?? null)) changes[field] = next;
   }
   if (Object.keys(changes).length > 0) {
     await engine.emitEvent({ actor, subject: { type: 'issue', id }, payload: { type: 'issue.updated', issueId: id, changes } });

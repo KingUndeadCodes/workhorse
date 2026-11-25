@@ -122,6 +122,50 @@ describe('editing issues', () => {
   });
 });
 
+describe('an issue\'s parent (its epic)', () => {
+  it('sets, changes and clears the parent, logging one issue.updated for each real change', async () => {
+    const { create, me, eventTypes } = await boot();
+    const epic = (await create({ title: 'Epic' })).issue;
+    const other = (await create({ title: 'Other epic' })).issue;
+    const child = (await create({ title: 'Child' })).issue;
+
+    let res = await me.call('PATCH', `/issues/${child.id}`, { parentId: epic.id });
+    expect(res.status).toBe(200);
+    expect(((await json(res)).issue as J).parentId).toBe(epic.id);
+
+    res = await me.call('PATCH', `/issues/${child.id}`, { parentId: other.id });
+    expect(((await json(res)).issue as J).parentId).toBe(other.id);
+
+    res = await me.call('PATCH', `/issues/${child.id}`, { parentId: null });
+    expect(((await json(res)).issue as J).parentId ?? null).toBeNull();
+
+    const before = (await eventTypes(child.id)).length;
+    await me.call('PATCH', `/issues/${child.id}`, { parentId: null }); // already clear: nothing changed
+    expect((await eventTypes(child.id)).length).toBe(before);
+    expect((await eventTypes(child.id)).filter((t) => t === 'issue.updated').length).toBe(3);
+  });
+
+  it('refuses a parent that does not exist, the issue itself, or one that would make a loop', async () => {
+    const { create, me } = await boot();
+    const a = (await create({ title: 'A' })).issue;
+    const b = (await create({ title: 'B' })).issue;
+    expect((await me.call('PATCH', `/issues/${a.id}`, { parentId: 'nope' })).status).toBe(400);
+    expect((await me.call('PATCH', `/issues/${a.id}`, { parentId: a.id })).status).toBe(400);
+    expect((await me.call('PATCH', `/issues/${b.id}`, { parentId: a.id })).status).toBe(200);
+    const loop = await me.call('PATCH', `/issues/${a.id}`, { parentId: b.id });
+    expect(loop.status).toBe(400);
+    expect(((await json(loop)).error as string)).toMatch(/ancestor/);
+  });
+
+  it('keeps the audit happy after parent changes', async () => {
+    const { create, me, audit } = await boot();
+    const epic = (await create({ title: 'Epic' })).issue;
+    const child = (await create({ title: 'Child' })).issue;
+    await me.call('PATCH', `/issues/${child.id}`, { parentId: epic.id });
+    expect((await audit()).findings).toEqual([]);
+  });
+});
+
 describe('deleting issues', () => {
   it('deletes an issue and its related rows, and keeps guests out', async () => {
     const { me, create, container, actor } = await boot();

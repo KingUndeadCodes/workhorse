@@ -38,7 +38,7 @@
     workspaceFeatures,
   } from '../stores/workspace';
   import { createBranch as apiCreateBranch, deleteBranch as apiDeleteBranch, fetchEventDetail, fetchIssueEvents, getBranch, triggerAgent, type ActivityEventSummary } from '../api';
-  import { describeEvent, describeEventType, displayName, formatHours, formatRelativeDate, groupActivityEvents, legalTargetStatusIds, splitHumansAndAgents, storyPointColor, storyPointDueDateWarning, typeIcon } from '../util';
+  import { describeEvent, describeEventType, displayName, epicsAmong, formatHours, formatRelativeDate, groupActivityEvents, legalTargetStatusIds, splitHumansAndAgents, storyPointColor, storyPointDueDateWarning, typeIcon } from '../util';
   import { lineNumbers } from '../actions/lineNumbers';
   import { profileTrigger } from '../actions/profileTrigger';
   import { renderMarkdown } from '../markdown';
@@ -61,6 +61,9 @@
 
   $: issue = $issuesStore.find((i) => i.id === $selectedIssueId);
   $: issueType = issue ? $issueTypes.find((t) => t.id === issue.issueTypeId) : undefined;
+  // An epic groups other issues, so it has no epic of its own; anything else can be filed under one (this project's epics).
+  $: isEpic = issueType?.name === 'Epic';
+  $: epics = epicsAmong($issuesStore, $issueTypes);
   $: status = issue ? $workflow?.statuses.find((s) => s.id === issue.statusId) : undefined;
   $: category = status ? $statusCategories.find((c) => c.id === status.categoryId) : undefined;
   $: reporter = issue ? $users.find((u) => u.id === issue.reporterId) : undefined;
@@ -371,6 +374,11 @@
     branch = null;
   }
 
+  function handleEpicChange(value: string) {
+    if (!issue) return;
+    updateIssue(issue.id, { parentId: value || null } as Partial<Issue>);
+  }
+
   function handleSprintChange(value: string) {
     if (!issue) return;
     updateIssue(issue.id, { sprintId: value || null } as Partial<Issue>);
@@ -519,6 +527,17 @@
           <div class="field">
             <span class="field-label">{$t('issueDrawer.labelsLabel')}</span>
             <LabelPicker selectedIds={issue.labelIds} onChange={(ids) => updateIssue(issue.id, { labelIds: ids })} />
+          </div>
+        {/if}
+        {#if !isEpic && (epics.length || issue.parentId)}
+          <div class="field">
+            <span class="field-label">{$t('issueDrawer.epicLabel')}</span>
+            <Select
+              ariaLabel={$t('issueDrawer.epicLabel')}
+              value={issue.parentId && epics.some((e) => e.id === issue.parentId) ? issue.parentId : ''}
+              options={[{ value: '', label: $t('issueDrawer.noEpic') }, ...epics.map((e) => ({ value: e.id, label: e.title }))]}
+              onChange={handleEpicChange}
+            />
           </div>
         {/if}
         {#if $featureFlags.reporters}
