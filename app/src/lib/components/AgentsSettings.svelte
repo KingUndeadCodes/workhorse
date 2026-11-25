@@ -175,19 +175,21 @@
             <span class="agent-name">{agent.name}<span class="ai-badge">{$t('agentsSettings.aiBadge')}</span><span class="status-dot" class:enabled={agent.enabled}></span></span>
             <span class="agent-instructions">{agent.description ?? ''}</span>
           </div>
-          <span class="model-chip mono">{agent.model}</span>
+          <span class="model-chip mono" title={agent.model}>{agent.model}</span>
           {#if totalTokensFor(agent.userId) > 0}
             <span class="model-chip mono" title={$t('agentsSettings.totalTokensTitle')}>{formatTokenCount(totalTokensFor(agent.userId))} tok</span>
           {/if}
-          <label class="toggle">
-            <input
-              type="checkbox"
-              checked={agent.enabled}
-              on:click|stopPropagation
-              on:change={(e) => toggleAgent(agent.userId, (e.target as HTMLInputElement).checked)}
-            />{$t('settings.enabledLabel')}
-          </label>
-          <Icon name={expandedAgentId === agent.userId ? 'chevup' : 'chevdown'} size={12} />
+          <span class="head-controls">
+            <label class="toggle">
+              <input
+                type="checkbox"
+                checked={agent.enabled}
+                on:click|stopPropagation
+                on:change={(e) => toggleAgent(agent.userId, (e.target as HTMLInputElement).checked)}
+              />{$t('settings.enabledLabel')}
+            </label>
+            <Icon name={expandedAgentId === agent.userId ? 'chevup' : 'chevdown'} size={12} />
+          </span>
         </div>
 
         {#if expandedAgentId === agent.userId}
@@ -291,10 +293,13 @@
   .new-agent-body { padding: 4px 14px 16px; border-top: 1px solid var(--border); }
   .new-agent-body :global(.agent-form) { margin-top: 12px; }
   .agent-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
-  .agent-card-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; cursor: pointer; }
+  /* The row wraps when it is tight: the model and token chips drop to a line of their own instead of squeezing the name into a sliver and drawing over it. */
+  .agent-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; text-align: left; padding: 10px 12px; cursor: pointer; }
   .agent-card-head:hover { background: var(--surface-sunken); }
   .avatar-ring { display: flex; padding: 3px; border-radius: 50%; background: var(--agent-accent-soft); flex: 0 0 auto; }
-  .agent-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  /* The enabled switch and the chevron move as one, so a wrapped row never leaves the chevron on a line by itself. */
+  .head-controls { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; margin-left: auto; }
+  .agent-info { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .agent-name { display: flex; align-items: center; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
   .agent-instructions { font-size: var(--fs-xs); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); margin-left: 8px; flex: 0 0 auto; }
@@ -307,7 +312,7 @@
   .runtime-detail { color: var(--text-3); }
   .refresh-btn { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); text-transform: none; letter-spacing: normal; margin-left: 8px; }
   .refresh-btn:hover { color: var(--text); }
-  .model-chip { font-size: var(--fs-xs); color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 9px; flex: 0 0 auto; }
+  .model-chip { font-size: var(--fs-xs); color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 9px; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .toggle { display: flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; flex: 0 0 auto; }
   .agent-card-body { padding: 4px 14px 16px; border-top: 1px solid var(--border); }
   .agent-card-body :global(.agent-form) { margin-top: 12px; }
