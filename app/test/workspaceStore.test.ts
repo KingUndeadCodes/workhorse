@@ -182,6 +182,14 @@ describe('issues', () => {
     expect(get(ws.issuesStore).map((i) => i.id)).toEqual(['n']);
   });
 
+  it('does not list a new issue twice when the live event already added it before the response arrived', async () => {
+    ws.currentProjectId.set('p1');
+    ws.issuesStore.set([issue('n')]); // what the `issue.created` event did
+    vi.mocked(api.createIssue).mockResolvedValueOnce({ issue: issue('n'), event: {} } as never);
+    await ws.createIssue({ title: 'T', issueTypeId: 't' });
+    expect(get(ws.issuesStore).map((i) => i.id)).toEqual(['n']);
+  });
+
   it('replaces an issue with the server\'s version after an edit, an agent change or a field change', async () => {
     ws.issuesStore.set([issue('a'), issue('b')]);
     vi.mocked(api.updateIssue).mockResolvedValueOnce({ issue: issue('a', { title: 'Renamed' }) } as never);

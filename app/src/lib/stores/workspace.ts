@@ -275,7 +275,9 @@ function replaceIssue(issue: Issue): void {
 /** Creates a new issue and adds it to {@link issuesStore}. Defaults `projectId` to the active project when the caller doesn't supply one. */
 export async function createIssue(fields: Partial<Issue> & { title: string; issueTypeId: string }): Promise<Issue> {
   const { issue } = await apiCreateIssue({ projectId: get(currentProjectId) ?? undefined, ...fields });
-  issuesStore.update((list) => [...list, issue]);
+  // The `issue.created` live event (ws.ts) usually lands before this response does and has already added the issue: adding
+  // it again would list it twice, and any keyed list showing issues (the board's lanes, the epic picker) then throws.
+  issuesStore.update((list) => (list.some((i) => i.id === issue.id) ? list : [...list, issue]));
   return issue;
 }
 
