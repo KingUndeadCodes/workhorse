@@ -90,7 +90,8 @@
 
   .no-activity { font-size: var(--fs-sm); color: var(--text-3); font-style: italic; margin: 0; }
 
-  .bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 8px 0; }
+  /* The bottom padding holds the tilted labels: rotating them drops their far ends below the columns. */
+  .bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 136px; padding: 8px 0 24px; }
   .bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; }
   /* A visible baseline the whole chart sits on — without it, 29 near-invisible zero-height
      tracks next to one tall bar just reads as blank space with a stray bar in it, not a chart. */
@@ -115,7 +116,7 @@
     .stats-view { padding: 16px; }
     .header { margin-bottom: 16px; }
     h1 { font-size: var(--fs-xl); }
-    .bar-chart { height: 90px; }
+    .bar-chart { height: 90px; padding-bottom: 8px; } /* no labels here */
     .bar-label { display: none; }
     .ticket-title { min-width: 60px; }
     .ticket-bar { width: 56px; }

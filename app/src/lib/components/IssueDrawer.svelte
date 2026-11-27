@@ -808,7 +808,8 @@
     width: 100%; flex: 1; min-width: 0; background: var(--surface);
     display: flex; flex-direction: column; height: 100%; overflow: hidden;
   }
-  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 10px; border-bottom: 1px solid var(--border); flex: 0 0 auto; }
+  /* The left side lines up with .drawer-body's 24px. The right is smaller because the close button pads its own icon. */
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 10px 24px; border-bottom: 1px solid var(--border); flex: 0 0 auto; }
   .crumb { font-size: var(--fs-xs); color: var(--text-3); }
   .crumb b { color: var(--text-2); font-weight: 600; }
   .drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 32px; }

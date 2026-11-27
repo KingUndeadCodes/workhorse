@@ -470,13 +470,13 @@
 </form>
 
 <style>
-  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .hint { font-size: var(--fs-xs); color: var(--text-3); }
   .delete-error { font-size: var(--fs-xs); color: var(--critical); margin: -6px 0 10px; }
-  .inline-form { display: flex; gap: 6px; }
+  .inline-form { display: flex; gap: 8px; }
   .inline-input, .inline-select {
     font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: var(--r-md); padding: 5px 7px;
+    border-radius: var(--r-md); padding: 7px 9px;
   }
   .inline-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: var(--r-md); padding: 5px 10px; white-space: nowrap; }
   .inline-btn.ghost { color: var(--text-2); background: var(--surface-2); }
@@ -527,16 +527,17 @@
   .edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
 
   .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
-  .list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
-  .row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-md); background: var(--surface-2); font-size: var(--fs-sm); }
+  /* Rows, lists and forms are spaced as in Settings.svelte, whose scoped styles don't reach this component. */
+  .list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); font-size: var(--fs-sm); }
   .row-name { font-weight: 600; color: var(--text); flex: 1; }
   .row-tag { color: var(--text-3); font-size: var(--fs-xs); }
   .icon-btn.small { width: 20px; height: 20px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: var(--r-sm); color: var(--text-3); }
   .icon-btn.small:hover { background: var(--surface-sunken); color: var(--critical); }
-  .add-form { display: flex; gap: 6px; }
+  .add-form { display: flex; gap: 8px; }
   .add-form input, .add-form select {
     font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: var(--r-md); padding: 6px 8px; flex: 1; min-width: 0;
+    border-radius: var(--r-md); padding: 7px 9px; flex: 1; min-width: 0;
   }
   .add-form button { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); border-radius: var(--r-md); padding: 6px 12px; flex: 0 0 auto; }
 </style>

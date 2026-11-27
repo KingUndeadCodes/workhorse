@@ -152,7 +152,11 @@
   .view-tabs { display: flex; align-items: center; gap: 2px; background: var(--surface-sunken); border-radius: var(--r-md); padding: 3px; flex-shrink: 0; }
   .view-tab { padding: 5px 12px; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); border-radius: var(--r-md); }
   .view-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
-  .topbar-right { display: flex; align-items: center; gap: var(--sp-2); flex: 0 0 auto; }
+  /* The icons are evened out by what you see, not by their boxes. Each icon button has about 11px of empty space either side of
+     its icon, so 2px between buttons leaves about 23px between icons. The avatar fills its whole button, so it takes a 12px
+     gap to sit the same distance from the bell. */
+  .topbar-right { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+  .user-menu-wrap { margin-left: 10px; }
   /* --component-create-button-bg/-fg come from ui.config.json's colorSchemes.*.components
      ("create-button" entry) — see index.html — and fall back to the normal accent colors when a
      scheme doesn't override them. Hover uses a brightness filter rather than a second configured
@@ -172,8 +176,8 @@
   .project-item { display: flex; align-items: center; gap: 8px; min-width: 180px; }
   .project-dot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
   .project-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* Stats and Settings sit together, set off from the create button and the personal controls by a hairline. */
-  .action-group { display: flex; align-items: center; gap: 2px; padding-left: var(--sp-2); border-left: 1px solid var(--border); }
+  /* A hairline sets the icons off from the create button, midway between that button and the first icon. */
+  .action-group { display: flex; align-items: center; gap: 2px; margin-left: var(--sp-3); padding-left: 2px; border-left: 1px solid var(--border); }
   .dropdown-sep { height: 1px; background: var(--border); margin: 4px 2px; }
   .user-menu-info { padding: 8px 10px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
   .user-menu-name { font-size: var(--fs-sm); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

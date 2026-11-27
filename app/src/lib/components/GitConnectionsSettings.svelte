@@ -107,7 +107,7 @@
     {#if githubOAuth && !showTokenForm}
       <div class="add-form column">
         <p class="field-hint">{$t('gitConnections.oauthHint')}</p>
-        <button type="button" disabled={busy} on:click={connectWithGithub}><span class="gh-mark" style="--s: 16px" aria-hidden="true"></span>{$t('gitConnections.connectGithub')}</button>
+        <button type="button" class="btn primary" disabled={busy} on:click={connectWithGithub}><span class="gh-mark" style="--s: 16px" aria-hidden="true"></span>{$t('gitConnections.connectGithub')}</button>
         <button type="button" class="text-btn" on:click={() => (showTokenForm = true)}>{$t('gitConnections.usePatInstead')}</button>
       </div>
     {:else}

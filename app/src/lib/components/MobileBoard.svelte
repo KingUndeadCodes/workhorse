@@ -139,11 +139,12 @@
   /* Same reason as Board.svelte's .board-wrap: padding-top here would leave an unclipped strip
      above every stuck .status-head for cards to paint into. The 12px moves to the first section,
      where it scrolls away instead of sitting permanently above the sticky heads. */
+  /* Everything starts at this 12px, the same edge as the search bar and the phone Backlog's cards. */
   .mobile-board { flex: 1; overflow-y: auto; padding: 0 12px 24px; display: flex; flex-direction: column; gap: 4px; }
   .status-section { margin-bottom: 10px; }
   .status-section:first-child { margin-top: 12px; }
   .status-head {
-    display: flex; align-items: center; gap: 8px; padding: 8px 4px;
+    display: flex; align-items: center; gap: 8px; padding: 8px 0;
     position: sticky; top: 0; background: var(--bg); z-index: 5;
   }
   .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: 0 0 auto; }
@@ -153,10 +154,10 @@
   .status-count { font-size: var(--fs-xs); color: var(--text-3); margin-left: auto; }
   .status-empty {
     display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: var(--fs-sm);
-    min-height: 44px; border: 1px dashed var(--border); border-radius: var(--r-md); margin: 0 4px;
+    min-height: 44px; border: 1px dashed var(--border); border-radius: var(--r-md);
   }
-  .epic-subhead { display: flex; align-items: center; gap: 8px; padding: 10px 6px 6px; }
+  .epic-subhead { display: flex; align-items: center; gap: 8px; padding: 10px 0 6px; }
   .epic-dot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
   .epic-name { font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); }
-  .card-wrap { padding: 0 4px 10px; }
+  .card-wrap { padding-bottom: 10px; }
 </style>

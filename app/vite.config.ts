@@ -193,15 +193,42 @@ function localeCompletenessPlugin(): Plugin {
   };
 }
 
+/**
+ * Dev server only. A component's styles are a separate request (`Foo.svelte?svelte&type=style&lang.css`) that the Svelte
+ * plugin can only answer once it has compiled `Foo.svelte`. A freshly started server hasn't yet, so if a tab left over from
+ * the previous run asks for the styles first, Vite hands the whole .svelte file to PostCSS, which fails with
+ * `Unknown word <script`. Compiling the component before answering avoids that.
+ */
+function compileBeforeStylePlugin(): Plugin {
+  return {
+    name: 'compile-component-before-its-style',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const [file, query = ''] = (req.url ?? '').split('?');
+        if (!file.startsWith('/src/') || !file.endsWith('.svelte') || !/(^|&)type=style(&|$)/.test(query)) return next();
+        // A failure here (a missing file, a syntax error) is left for the style request itself to report.
+        server.transformRequest(file).then(() => next(), () => next());
+      });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [svelte(), uiConfigHtmlPlugin(), localeCompletenessPlugin()],
+  plugins: [svelte(), compileBeforeStylePlugin(), uiConfigHtmlPlugin(), localeCompletenessPlugin()],
   resolve: {
     alias: {
       $domain: path.resolve(__dirname, '../domain'),
     },
   },
   server: {
+    fs: {
+      // The shared code in ../domain sits outside this folder. Vite only lets it through once it has seen a file import it,
+      // so name it here too, or a request made before that (just after a restart) is refused. Only that folder: the rest of
+      // the repository, including the server's data, stays off limits. Setting `allow` replaces the default, hence '.'.
+      allow: ['.', '../domain'],
+    },
     proxy: {
       '/api': 'http://localhost:8787',
       '/ws': { target: 'ws://localhost:8787', ws: true },
