@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import PasswordToggle from './PasswordToggle.svelte';
   import { login, signup } from '../stores/auth';
 
@@ -15,6 +16,9 @@
   let displayName = '';
   let error = '';
   let busy = false;
+  let nameInput: HTMLInputElement;
+  let emailInput: HTMLInputElement;
+  let passwordInput: HTMLInputElement;
 
   $: document.title = mode === 'login' ? 'Log in — Workhorse' : 'Create an account — Workhorse';
 
@@ -29,6 +33,11 @@
     } finally {
       busy = false;
     }
+    if (!error) return;
+    // The button that was pressed was switched off meanwhile, which drops focus: put it on what there is to correct.
+    await tick();
+    const field = /password/i.test(error) ? passwordInput : /name/i.test(error) && !/email/i.test(error) ? nameInput : emailInput;
+    field?.focus();
   }
 
   function toggleMode() {
@@ -46,21 +55,22 @@
     {#if mode === 'signup'}
       <label>
         <span>Display name</span>
-        <input type="text" name="name" autocomplete="name" placeholder="Ada Lovelace" bind:value={displayName} required />
+        <input bind:this={nameInput} type="text" name="name" autocomplete="name" placeholder="Ada Lovelace" bind:value={displayName} required />
       </label>
     {/if}
     <label>
       <span>Email</span>
-      <input type="email" name="email" placeholder="you@example.com" bind:value={email} required autocomplete="email" />
+      <input bind:this={emailInput} type="email" name="email" placeholder="you@example.com" bind:value={email} required autocomplete="email" />
     </label>
     <label>
       <span id="login-password-label">Password</span>
       <span class="pw-field">
-        <input type={showPassword ? 'text' : 'password'} name="password" placeholder="••••••••" bind:value={password} required minlength="8" autocomplete={mode === 'login' ? 'current-password' : 'new-password'} aria-labelledby="login-password-label" />
+        <input bind:this={passwordInput} aria-describedby={mode === 'signup' ? 'password-rule' : undefined} type={showPassword ? 'text' : 'password'} name="password" placeholder="••••••••" bind:value={password} required minlength="8" autocomplete={mode === 'login' ? 'current-password' : 'new-password'} aria-labelledby="login-password-label" />
         <PasswordToggle bind:visible={showPassword} showLabel="Show password" hideLabel="Hide password" />
       </span>
     </label>
-    {#if error}<p class="error">{error}</p>{/if}
+    {#if mode === 'signup'}<p class="hint" id="password-rule">At least 8 characters.</p>{/if}
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button type="submit" class="primary" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Sign up'}</button>
     <button type="button" class="link" on:click={toggleMode}>
       {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Log in'}
@@ -128,6 +138,7 @@
     outline: 2px solid var(--lp-accent);
     outline-offset: 1px;
   }
+  .hint { margin: -6px 0 0; font-size: var(--fs-xs); color: var(--text-2); }
   .error {
     font-size: var(--fs-md);
     color: var(--lp-critical);
