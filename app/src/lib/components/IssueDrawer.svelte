@@ -578,7 +578,7 @@
               ariaLabel={$t('issueDrawer.storyPointsLabel')}
               value={issue.storyPoints ? String(issue.storyPoints) : ''}
               options={[{ value: '', label: '—' }, ...STORY_POINT_VALUES.map((p) => ({ value: String(p), label: String(p) }))]}
-              tone={issue.storyPoints ? `background:${storyPointColor(issue.storyPoints).bg};color:${storyPointColor(issue.storyPoints).text};font-weight:700` : ''}
+              chipStyle={issue.storyPoints ? `background:${storyPointColor(issue.storyPoints).bg};color:${storyPointColor(issue.storyPoints).text}` : ''}
               onChange={handlePointsChange}
             />
           </div>
@@ -903,8 +903,8 @@
     padding: 5px 10px; border-radius: var(--r-pill);
     font-size: var(--fs-xs); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; background: var(--surface-2); color: var(--text-2);
   }
-  .status-pill.inprogress { background: var(--info-soft); color: var(--info); }
-  .status-pill.done { background: var(--success-soft); color: var(--success); }
+  .status-pill.inprogress { background: var(--info-soft); color: var(--info-text); }
+  .status-pill.done { background: var(--success-soft); color: var(--success-text); }
   .status-pill-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; cursor: pointer; appearance: none; }
   .title-input {
     width: 100%; font: inherit; font-size: 16.5px; font-weight: 700; line-height: 1.35; margin: 0 0 16px;

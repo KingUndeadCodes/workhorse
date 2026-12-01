@@ -6,7 +6,7 @@
   import BoardScope from './BoardScope.svelte';
   import KeyboardNavHint from './KeyboardNavHint.svelte';
   import EmptyBoard from './EmptyBoard.svelte';
-  import { columnKind, legalColumnTarget } from '../util';
+  import { colorForEpic, columnKind, legalColumnTarget } from '../util';
   import { board, draggedIssueId, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, sprints, statusCategories, workflow } from '../stores/workspace';
   import { boardScope, effectiveFilters, issueMatchesFilters, scopeIssues } from '../stores/issueFilters';
   import { t } from '../i18n';
@@ -171,15 +171,6 @@
         if (!(e.target as HTMLElement).classList.contains('card')) { e.preventDefault(); toggleHold(); }
         break;
     }
-  }
-
-  /** Display-only grouping color, not domain data — falls back to the accent for any epic beyond the ones we have a curated color for. */
-  const EPIC_PALETTE = ['var(--epic-a)', 'var(--epic-b)', 'var(--epic-c)', 'var(--info)', 'var(--success)', 'var(--warning)'];
-  function colorForEpic(epicId: string): string {
-    // A stable pick per epic id, so any epic gets a color and it doesn't change between renders.
-    let hash = 0;
-    for (let i = 0; i < epicId.length; i++) hash = (hash * 31 + epicId.charCodeAt(i)) >>> 0;
-    return EPIC_PALETTE[hash % EPIC_PALETTE.length];
   }
 
   /**

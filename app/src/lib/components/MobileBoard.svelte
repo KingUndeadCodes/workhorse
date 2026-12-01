@@ -19,20 +19,11 @@
   import SearchFilterBar from './SearchFilterBar.svelte';
   import BoardScope from './BoardScope.svelte';
   import EmptyBoard from './EmptyBoard.svelte';
-  import { columnKind } from '../util';
+  import { colorForEpic, columnKind } from '../util';
   import { board, issueTypes, issuesStore, moveIssueToColumn, selectedIssueId, sprints, statusCategories, workflow } from '../stores/workspace';
   import { boardScope, effectiveFilters, issueMatchesFilters, scopeIssues } from '../stores/issueFilters';
   import { t } from '../i18n';
 
-  /** Same curated epic colors as Board.svelte's swimlane headers, kept in sync by eye — there's no shared source for this display-only mapping. */
-  const epicColors: Record<string, string> = {
-    epic_checkout: 'var(--epic-a)',
-    epic_fraud: 'var(--epic-b)',
-    epic_platform: 'var(--epic-c)',
-  };
-  function colorForEpic(epicId: string): string {
-    return epicColors[epicId] ?? 'var(--accent)';
-  }
 
   function issuesInColumn(all: Issue[], statusIds: string[]): Issue[] {
     return all.filter((i) => statusIds.includes(i.statusId));

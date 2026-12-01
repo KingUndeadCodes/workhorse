@@ -325,6 +325,18 @@ describe('fields', () => {
     view.destroy();
   });
 
+  it('tints only a chip around the story points, not the whole field', async () => {
+    const view = await open({ issue: { storyPoints: 8 } });
+    const trigger = field(view, 'Story points').querySelector<HTMLButtonElement>('.trigger')!;
+    expect(trigger.getAttribute('style')).toBeNull();
+    expect(trigger.querySelector('.val.chip')!.getAttribute('style')).toContain('background');
+    view.destroy();
+
+    const none = await open();
+    expect(field(none, 'Story points').querySelector('.val.chip')).toBeNull();
+    none.destroy();
+  });
+
   it('sets and clears story points', async () => {
     const view = await open();
     await choose(view, 'Story points', '5');

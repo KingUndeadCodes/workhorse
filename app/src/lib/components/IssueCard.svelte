@@ -273,8 +273,9 @@
   .bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; }
   .bottom-left { display: flex; align-items: center; gap: 9px; color: var(--text-3); }
   .bottom-right { display: flex; align-items: center; gap: 6px; }
+  /* A rounded square, unlike the round avatars beside it, so it doesn't read as one more person. */
   .points-badge {
-    width: 19px; height: 19px; border-radius: 50%;
+    width: 20px; height: 18px; border-radius: var(--r-sm);
     display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); font-weight: 700;
   }
   .due-chip { font-size: var(--fs-xs); font-weight: 700; padding: 2px 6px; border-radius: var(--r-sm); }

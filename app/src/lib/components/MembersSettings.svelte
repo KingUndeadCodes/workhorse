@@ -202,4 +202,14 @@
     background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 7px 8px; flex: 0 0 auto;
   }
   .error { font-size: var(--fs-sm); color: var(--critical); margin: 8px 0 0; }
+
+  /* After the base rules, which it has to override. */
+  @media (max-width: 767px) {
+    /* Beside the name, the role menu left too little room for an email. It goes underneath. */
+    .member-row:not(.invite-row) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 8px; }
+    .member-row:not(.invite-row) > :global(:first-child) { grid-area: 1 / 1; align-self: start; }
+    .member-row:not(.invite-row) .member-info { grid-area: 1 / 2; }
+    .member-row:not(.invite-row) :is(.role-select, .role-badge) { grid-area: 2 / 2; justify-self: start; }
+    .member-row:not(.invite-row) .icon-btn { grid-area: 1 / 3; align-self: start; }
+  }
 </style>

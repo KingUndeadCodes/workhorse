@@ -537,3 +537,12 @@ export function openBlockerKeys(links: IssueLink[], issues: { id: string; key: s
 export function labelChipStyle(color?: string): string {
   return `--label:${color ?? 'var(--text-3)'}`;
 }
+
+/** Display-only grouping colour, not domain data. Shared by both boards, so an epic looks the same on each. */
+const EPIC_PALETTE = ['var(--epic-a)', 'var(--epic-b)', 'var(--epic-c)', 'var(--info)', 'var(--success)', 'var(--warning)'];
+export function colorForEpic(epicId: string): string {
+  // A stable pick per epic id, so any epic gets a colour and it doesn't change between renders.
+  let hash = 0;
+  for (let i = 0; i < epicId.length; i++) hash = (hash * 31 + epicId.charCodeAt(i)) >>> 0;
+  return EPIC_PALETTE[hash % EPIC_PALETTE.length];
+}

@@ -7,8 +7,9 @@
   /**
    * A choose-one control. On a desktop it is a quiet pill that opens a small themed menu (the browser's own select popup
    * ignores the theme and looks out of place); on a phone it stays a native select, because the OS picker is the best
-   * one there is. `tone` is an optional inline style for the pill (story points tint theirs). An `icon` slot, given the
-   * option, puts a small icon before each label and in the pill (the phone's native picker can't show it).
+   * one there is. `tone` is an optional inline style for the whole pill. `chipStyle` draws the value as a small chip in
+   * that style (story points); a tint across the whole field looks like a stuck hover or an error. An `icon` slot, given
+   * the option, puts a small icon before each label and in the pill. The phone's native picker can show neither.
    */
   export let value: string;
   export let options: { value: string; label: string }[];
@@ -16,6 +17,7 @@
   /** One that saves must return its promise: a phone's menu waits for it before showing what was saved. */
   export let onChange: (value: string) => unknown;
   export let tone = '';
+  export let chipStyle = '';
 
   let open = false;
   let list: HTMLDivElement | undefined;
@@ -67,7 +69,7 @@
   <div class="select">
     <Popover bind:open let:close>
       <button slot="trigger" type="button" data-popover-trigger class="trigger" style={tone || undefined} aria-haspopup="listbox" aria-expanded={open} aria-label={ariaLabel} on:click={toggle}>
-        {#if current}<slot name="icon" option={current} />{/if}<span class="val">{current?.label ?? '—'}</span><Icon name="chevdown" size={10} />
+        {#if current}<slot name="icon" option={current} />{/if}<span class="val" class:chip={!!chipStyle} style={chipStyle || undefined}>{current?.label ?? '—'}</span><Icon name="chevdown" size={10} />
       </button>
       <div class="list" role="listbox" tabindex="-1" aria-label={ariaLabel} bind:this={list} on:keydown={handleListKeydown}>
         {#each options as o (o.value)}
@@ -94,6 +96,7 @@
   .trigger > :global(svg) { color: var(--text-3); flex: 0 0 auto; }
   .opt-label { flex: 1; min-width: 0; }
   .trigger .val { flex: 1; }
+  .trigger .val.chip { flex: 0 0 auto; min-width: 20px; padding: 0 5px; line-height: 18px; text-align: center; font-weight: 700; border-radius: var(--r-sm); }
   .val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .opt {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 7px 8px; text-align: left;

@@ -5,8 +5,7 @@ import {
   labelChipStyle,
   agentRunStatusLabel, avatarColor, legalColumnTarget, legalTargetStatusIds, describeAutomationAction, describeEvent, describeEventType, formatBucketLabel, formatDuration, formatHours,
   formatRelativeDate, formatTokenCount, groupActivityEvents, groupIssueLinks, initials, openBlockerKeys, relationFor, relationToStored, openAssignedIssueCount, priorityIcon, recentRunsForAgent, removeCommentSubtree, splitHumansAndAgents,
-  storyPointColor, storyPointDueDateWarning, totalTokensForAgent, typeIcon,
-} from '../src/lib/util';
+  storyPointColor, storyPointDueDateWarning, totalTokensForAgent, typeIcon, colorForEpic } from '../src/lib/util';
 
 // Echoes the key and params, so assertions check *which* message was chosen and *what* it was filled with.
 const t = (key: string, params?: Record<string, string | number>) => (params ? `${key}${JSON.stringify(params)}` : key);
@@ -352,3 +351,12 @@ describe('labelChipStyle', () => {
     expect(labelChipStyle(undefined)).toBe('--label:var(--text-3)');
   });
 });
+
+describe('colorForEpic', () => {
+  it('gives an epic the same colour every time, and not every epic the same one', () => {
+    const ids = ['epic_a', 'epic_b', 'epic_c', 'epic_d', 'epic_e', 'epic_f'];
+    expect(ids.map(colorForEpic)).toEqual(ids.map(colorForEpic));
+    expect(new Set(ids.map(colorForEpic)).size).toBeGreaterThan(1);
+  });
+});
+
