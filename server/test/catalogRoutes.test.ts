@@ -130,3 +130,29 @@ describe('custom fields', () => {
     expect(((await json(await me.call('GET', '/fields'))) as unknown as J[])).toHaveLength(0);
   });
 });
+
+describe('what guests may not change', () => {
+  it('refuses a guest deleting labels, changing custom fields, or editing and archiving projects, and still lets a member', async () => {
+    const { actor, container } = await bootApi();
+    const guest = await actor('guest');
+    const member = await actor('member');
+    const label = await container.catalogRepo.createLabel('keep');
+    const made = await member.call('POST', '/fields', { key: 'sev', name: 'Severity', type: 'select', options: [], scope: {}, isRequired: false });
+    const field = (await made.json()) as { id: string };
+    for (const [method, path, body] of [
+      ['DELETE', `/labels/${label.id}`],
+      ['POST', '/fields', { key: 'x', name: 'X', type: 'text', scope: {}, isRequired: false }],
+      ['PATCH', `/fields/${field.id}`, { name: 'Renamed' }],
+      ['DELETE', `/fields/${field.id}`],
+      ['PATCH', '/projects/proj_test', { archivedAt: new Date().toISOString() }],
+    ] as const) {
+      expect((await guest.call(method, path, body)).status, `${method} ${path}`).toBe(403);
+    }
+    expect((await container.catalogRepo.listLabels()).map((l) => l.name)).toContain('keep');
+    expect((await container.catalogRepo.listFieldDefinitions()).map((f) => f.name)).toEqual(['Severity']);
+    expect((await container.projectRepo.getProjectById('proj_test'))?.archivedAt).toBeUndefined();
+    expect((await member.call('DELETE', `/labels/${label.id}`)).status).toBe(200);
+    expect((await member.call('PATCH', '/projects/proj_test', { name: 'Renamed' })).status).toBe(200);
+  });
+});
+

@@ -16,6 +16,7 @@
     currentProject,
     fieldDefinitions,
     isWorkspaceAdmin,
+    isGuest,
     labels,
     settingsJumpTab,
     type SettingsTab,
@@ -304,7 +305,7 @@
     {:else if activeTab === 'Labels'}
       <div class="list">
         {#each $labels as l (l.id)}
-          <div class="row"><input type="color" class="swatch" value={swatchValue(l.color)} aria-label={$t('settings.labelColorFor', { name: l.name })} on:change={(e) => recolorLabel(l.id, e.currentTarget.value)} /><span class="row-name">{l.name}</span><button class="icon-btn" aria-label={$t('common.deleteNamed', { name: l.name })} on:click={() => removeLabel(l.id)}><Icon name="trash" size={13} /></button></div>
+          <div class="row"><input type="color" class="swatch" disabled={$isGuest} value={swatchValue(l.color)} aria-label={$t('settings.labelColorFor', { name: l.name })} on:change={(e) => recolorLabel(l.id, e.currentTarget.value)} /><span class="row-name">{l.name}</span>{#if !$isGuest}<button class="icon-btn" aria-label={$t('common.deleteNamed', { name: l.name })} on:click={() => removeLabel(l.id)}><Icon name="trash" size={13} /></button>{/if}</div>
         {:else}
           <p class="empty-note">{$t('settings.emptyLabels')}</p>
         {/each}
@@ -317,17 +318,21 @@
     {:else if activeTab === 'Fields'}
       <div class="list">
         {#each $fieldDefinitions as f (f.id)}
-          <div class="row"><span class="row-name">{f.name}</span><span class="row-tag">{f.type}</span><button class="icon-btn" aria-label={$t('common.deleteNamed', { name: f.name })} on:click={() => removeField(f.id)}><Icon name="trash" size={13} /></button></div>
+          <div class="row"><span class="row-name">{f.name}</span><span class="row-tag">{f.type}</span>{#if !$isGuest}<button class="icon-btn" aria-label={$t('common.deleteNamed', { name: f.name })} on:click={() => removeField(f.id)}><Icon name="trash" size={13} /></button>{/if}</div>
         {:else}
           <p class="empty-note">{$t('settings.emptyFields')}</p>
         {/each}
       </div>
-      <form class="add-form column" on:submit|preventDefault={addField}>
-        <input type="text" placeholder={$t('settings.fieldNamePlaceholder')} bind:value={newFieldName} />
-        <input type="text" placeholder={$t('settings.fieldKeyPlaceholder')} bind:value={newFieldKey} />
-        <input type="text" placeholder={$t('settings.fieldOptionsPlaceholder')} bind:value={newFieldOptions} />
-        <button type="submit" class="btn primary">{$t('settings.addFieldButton')}</button>
-      </form>
+      {#if $isGuest}
+        <p class="empty-note">{$t('settings.guestReadOnly')}</p>
+      {:else}
+        <form class="add-form column" on:submit|preventDefault={addField}>
+          <input type="text" placeholder={$t('settings.fieldNamePlaceholder')} bind:value={newFieldName} />
+          <input type="text" placeholder={$t('settings.fieldKeyPlaceholder')} bind:value={newFieldKey} />
+          <input type="text" placeholder={$t('settings.fieldOptionsPlaceholder')} bind:value={newFieldOptions} />
+          <button type="submit" class="btn primary">{$t('settings.addFieldButton')}</button>
+        </form>
+      {/if}
     {:else if activeTab === 'Workflow'}
       <div class="subsection-label">{$t('settings.statusCategoriesLabel')}</div>
       {#if categoryError}<p class="error">{categoryError}</p>{/if}

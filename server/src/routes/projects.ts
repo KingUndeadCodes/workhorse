@@ -67,6 +67,8 @@ projectsRouter.post('/projects', async (c) => {
  * mutation in this file.
  */
 projectsRouter.patch('/projects/:id', async (c) => {
+  const forbidden = await requireNonGuest(c, 'change or archive projects');
+  if (forbidden) return c.json({ error: forbidden }, 403);
   const id = c.req.param('id');
   const before = await projectRepo.getProjectById(id);
   if (!before) return c.json({ error: 'Not found' }, 404);

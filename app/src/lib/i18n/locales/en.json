@@ -277,7 +277,8 @@
     "webhookEventCount": {
       "one": "{count} event type",
       "other": "{count} event types"
-    }
+    },
+    "guestReadOnly": "Guests can look but not change this."
   },
   "gitConnections": {
     "hint": "Agents commit by proxy, using the GitHub account of the person they're acting for, so connect yours once here. It isn't tied to any project.",

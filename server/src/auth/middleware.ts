@@ -32,9 +32,9 @@ export const requireAuth = createMiddleware<{ Variables: AuthVariables }>(async 
 });
 
 /**
- * Shared guard for configuration that acts workspace-wide against every matching future event
- * (automation rules, webhooks, git repo links) — guests (read-mostly by convention, see
- * WorkspaceRole) may not define them. Returns an error message to 403 with, or `undefined` if
+ * Shared guard for what guests (read-mostly by convention, see WorkspaceRole) may not do: define things that act on every
+ * matching future event (automation rules, webhooks, git repo links), delete labels, change custom fields or projects,
+ * and the other destructive actions that call this. Returns an error message to 403 with, or `undefined` if
  * the caller may proceed.
  */
 export async function requireNonGuest(c: { get: (k: 'user') => { id: string } }, action: string): Promise<string | undefined> {

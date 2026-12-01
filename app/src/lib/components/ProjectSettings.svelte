@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import { currentProject, currentProjectId, featureFlags, gitRepoLink, settingsJumpTab, workspaceFeatures, linkGitRepo, unlinkGitRepo, setFeatureFlag, updateCurrentProject } from '../stores/workspace';
+  import { currentProject, currentProjectId, featureFlags, gitRepoLink, settingsJumpTab, workspaceFeatures, isGuest, linkGitRepo, unlinkGitRepo, setFeatureFlag, updateCurrentProject } from '../stores/workspace';
   import * as api from '../api';
   import { PROJECT_COLORS, type GitRepoSummary, type ProjectFeatureFlags } from '$domain';
   import { t } from '../i18n';
@@ -175,7 +175,7 @@
     {#if $currentProject}
       <div class="field-row">
         <label class="field-label" for="proj-name-input">{$t('projectSettings.nameLabel')}</label>
-        <input id="proj-name-input" type="text" bind:value={editProjectName} on:focus={() => (editingProjectName = true)} on:blur={saveProjectName} on:keydown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+        <input id="proj-name-input" disabled={$isGuest} type="text" bind:value={editProjectName} on:focus={() => (editingProjectName = true)} on:blur={saveProjectName} on:keydown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
       </div>
       <div class="field-row">
         <span class="field-label">{$t('projectSettings.keyLabel')}</span>
@@ -196,6 +196,7 @@
                   title={colorName(c)}
                   aria-label={$t('projectSettings.colorSwatchLabel', { color: colorName(c) })}
                   aria-pressed={c === $currentProject.color}
+                  disabled={$isGuest}
                   on:click={() => setProjectColor(c)}
                 ><Icon name="check" size={12} /></button>
               {/each}
@@ -208,13 +209,17 @@
       <div class="feature-list">
         {#each FEATURE_KEYS as key}
           <label class="toggle feature-toggle">
-            <input type="checkbox" checked={$featureFlags[key]} on:change={(e) => setFeatureFlag(key, (e.target as HTMLInputElement).checked)} />
+            <input type="checkbox" disabled={$isGuest} checked={$featureFlags[key]} on:change={(e) => setFeatureFlag(key, (e.target as HTMLInputElement).checked)} />
             {$t(FEATURE_LABEL_KEYS[key])}
           </label>
         {/each}
       </div>
 
-      <button type="button" class="text-btn danger" on:click={archiveProject}>{$t('projectSettings.archiveButton')}</button>
+      {#if $isGuest}
+        <p class="guest-note">{$t('settings.guestReadOnly')}</p>
+      {:else}
+        <button type="button" class="text-btn danger" on:click={archiveProject}>{$t('projectSettings.archiveButton')}</button>
+      {/if}
     {/if}
   {:else if tab === 'Git'}
     <p class="section-hint">{$t('projectSettings.gitHint')}</p>
@@ -262,6 +267,8 @@
 </div>
 
 <style>
+  .swatch:disabled { opacity: .45; cursor: default; }
+  .guest-note { margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
   @media (max-width: 768px) {
     .row { padding: 11px 12px; font-size: var(--fs-md); }
     .icon-btn { padding: 8px; }

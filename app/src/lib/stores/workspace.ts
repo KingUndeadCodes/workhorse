@@ -123,6 +123,8 @@ export const isWorkspaceAdmin = derived([workspaceMembers, currentUser], ([$memb
 });
 /** Whether the signed-in user owns the workspace, which is what changing teams takes. */
 export const isWorkspaceOwner = derived([workspaceMembers, currentUser], ([$members, $me]) => $members.find((m) => m.userId === $me?.id)?.role === 'owner');
+/** Whether the signed-in user is a guest, who can look at the workspace's setup but not change most of it. */
+export const isGuest = derived([workspaceMembers, currentUser], ([$members, $me]) => $members.find((m) => m.userId === $me?.id)?.role === 'guest');
 /** The workspace's organizational structure: nested teams, a flat list linked by `parentId`. */
 export const teams = writable<Team[]>([]);
 

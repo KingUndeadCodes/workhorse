@@ -40,6 +40,8 @@ catalogRouter.patch('/labels/:id', async (c) => {
 });
 
 catalogRouter.delete('/labels/:id', async (c) => {
+  const forbidden = await requireNonGuest(c, 'delete labels');
+  if (forbidden) return c.json({ error: forbidden }, 403);
   await catalogRepo.deleteLabel(c.req.param('id'));
   return c.json({ ok: true });
 });
@@ -49,6 +51,8 @@ catalogRouter.delete('/labels/:id', async (c) => {
 catalogRouter.get('/fields', async (c) => c.json(await catalogRepo.listFieldDefinitions()));
 
 catalogRouter.post('/fields', async (c) => {
+  const forbidden = await requireNonGuest(c, 'add custom fields');
+  if (forbidden) return c.json({ error: forbidden }, 403);
   const body = await c.req.json<Omit<FieldDefinition, 'id' | 'workspaceId'>>();
   if (!body.key?.trim() || !body.name?.trim()) return c.json({ error: 'key and name are required' }, 400);
   const workspace = await workspaceRepo.getWorkspace();
@@ -58,6 +62,8 @@ catalogRouter.post('/fields', async (c) => {
 });
 
 catalogRouter.patch('/fields/:id', async (c) => {
+  const forbidden = await requireNonGuest(c, 'edit custom fields');
+  if (forbidden) return c.json({ error: forbidden }, 403);
   const { id: _id, workspaceId: _workspaceId, ...changes } = await c.req.json<Partial<FieldDefinition>>();
   const updated = await catalogRepo.updateField(c.req.param('id'), changes);
   if (!updated) return c.json({ error: 'Not found' }, 404);
@@ -65,6 +71,8 @@ catalogRouter.patch('/fields/:id', async (c) => {
 });
 
 catalogRouter.delete('/fields/:id', async (c) => {
+  const forbidden = await requireNonGuest(c, 'delete custom fields');
+  if (forbidden) return c.json({ error: forbidden }, 403);
   await catalogRepo.deleteField(c.req.param('id'));
   return c.json({ ok: true });
 });

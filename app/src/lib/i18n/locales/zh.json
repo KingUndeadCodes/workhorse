@@ -269,7 +269,8 @@
     "webhooksEmptyHint": "添加端点后，工作区内每当有事件发生，Workhorse 都会向它发送一个用密钥签名的 HTTP 请求。",
     "webhookEventCount": {
       "other": "{count} 种事件"
-    }
+    },
+    "guestReadOnly": "访客只能查看，不能更改。"
   },
   "gitConnections": {
     "hint": "代理通过代理方式提交，使用其所代表之人的 GitHub 账号, 因此请在此连接一次你自己的账号。它不与任何项目绑定。",
