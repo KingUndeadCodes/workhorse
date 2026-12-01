@@ -5,7 +5,7 @@ import {
   labelChipStyle,
   agentRunStatusLabel, avatarColor, legalColumnTarget, legalTargetStatusIds, describeAutomationAction, describeEvent, describeEventType, formatBucketLabel, formatDuration, formatHours,
   formatRelativeDate, formatTokenCount, groupActivityEvents, groupIssueLinks, initials, openBlockerKeys, relationFor, relationToStored, openAssignedIssueCount, priorityIcon, recentRunsForAgent, removeCommentSubtree, splitHumansAndAgents,
-  storyPointColor, storyPointDueDateWarning, totalTokensForAgent, typeIcon, colorForEpic } from '../src/lib/util';
+  storyPointColor, storyPointDueDateWarning, totalTokensForAgent, typeIcon, colorForEpic, chartCeiling, shortDate } from '../src/lib/util';
 
 // Echoes the key and params, so assertions check *which* message was chosen and *what* it was filled with.
 const t = (key: string, params?: Record<string, string | number>) => (params ? `${key}${JSON.stringify(params)}` : key);
@@ -360,3 +360,17 @@ describe('colorForEpic', () => {
   });
 });
 
+describe('chartCeiling', () => {
+  const hours = (n: number) => chartCeiling(n * 3600) / 3600;
+  it('tops a chart with a round number of hours, never below the tallest bar', () => {
+    expect([0, 0.5, 1, 1.5, 3, 9, 11, 44, 130].map(hours)).toEqual([1, 1, 1, 2, 4, 10, 20, 60, 200]);
+  });
+});
+
+describe('shortDate', () => {
+  it('leaves the year off only for this year, and keeps the day it was given', () => {
+    const today = new Date(2026, 11, 1);
+    expect(shortDate('2026-12-03', 'en', today)).toBe('Dec 3');
+    expect(shortDate('2027-01-01', 'en', today)).toBe('Jan 1, 2027');
+  });
+});

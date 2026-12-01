@@ -389,6 +389,8 @@
     "window30d": "30 días",
     "timeSpentLabel": "Tiempo dedicado",
     "mostActiveLabel": "Tickets más activos",
+    "ticketColumn": "Ticket",
+    "activityColumn": "Actividad",
     "noActivity": "Todavía no hay actividad.",
     "loading": "Cargando estadísticas…",
     "loadFailed": "No se pudieron cargar las estadísticas."

@@ -8,9 +8,9 @@
   import Avatar from './Avatar.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import { draggedIssueId, issueTypes, users, labels, featureFlags, openBlockers, workflow, workspaceFeatures } from '../stores/workspace';
-  import { displayName, labelChipStyle, legalColumnTarget, storyPointColor, typeIcon } from '../util';
+  import { displayName, labelChipStyle, legalColumnTarget, storyPointColor, typeIcon, shortDate } from '../util';
   import PriorityIcon from './PriorityIcon.svelte';
-  import { t } from '../i18n';
+  import { locale, t } from '../i18n';
 
   export let issue: Issue;
   export let selected = false;
@@ -41,6 +41,10 @@
   export let held = false;
   /** `'row'` (Backlog, desktop): one compact line per issue for scanning a long list. Phones always get the card. */
   export let variant: 'card' | 'row' = 'card';
+  /** For a list that mixes projects: the project's name, shown on the card. */
+  export let projectName = '';
+  /** Show the due date itself, not only an "overdue" or "due soon" mark. */
+  export let showDueDate = false;
   /**
    * When provided (Board.svelte/Backlog.svelte), Space picks the card up instead of opening it —
    * the standard accessible drag-and-drop pattern (focus, Space to grab, arrow keys to move,
@@ -171,6 +175,7 @@
 
   <div class="bottom">
     <div class="bottom-left">
+      {#if projectName}<span class="project-chip" title={projectName}>{projectName}</span>{/if}
       {#if blockers.length}
         <span class="due-chip blocked mono" title={$t('linkedIssues.blockedByTitle', { keys: blockers.join(', ') })}>{$t('linkedIssues.blockedBadge')}</span>
       {/if}
@@ -178,6 +183,9 @@
         <span class="due-chip overdue mono">{$t('issueCard.overdueLabel')}</span>
       {:else if $featureFlags.dueDates && isDueSoon}
         <span class="due-chip due-soon mono">{$t('issueCard.dueSoonLabel')}</span>
+      {/if}
+      {#if showDueDate && $featureFlags.dueDates}
+        <span class="due-date">{issue.dueDate ? shortDate(issue.dueDate, $locale) : ''}</span>
       {/if}
     </div>
     <div class="bottom-right">
@@ -278,6 +286,10 @@
     width: 20px; height: 18px; border-radius: var(--r-sm);
     display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); font-weight: 700;
   }
+  .project-chip { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--text-2); background: var(--surface-2); padding: 2px 6px; border-radius: var(--r-sm); }
+  /* A fixed width, filled or not, so what follows it lines up down a list. */
+  .due-date { white-space: nowrap; font-size: var(--fs-xs); color: var(--text-2); }
+  @media (min-width: 768px) { .card.row .due-date { min-width: 52px; text-align: right; } }
   .due-chip { font-size: var(--fs-xs); font-weight: 700; padding: 2px 6px; border-radius: var(--r-sm); }
   .due-chip.overdue { background: var(--critical-soft); color: var(--critical-text); }
   .due-chip.due-soon { background: var(--warning-soft); color: var(--warning-text); }

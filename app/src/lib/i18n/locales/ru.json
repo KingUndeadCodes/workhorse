@@ -394,6 +394,8 @@
     "window30d": "30 дней",
     "timeSpentLabel": "Затраченное время",
     "mostActiveLabel": "Самые активные задачи",
+    "ticketColumn": "Задача",
+    "activityColumn": "Активность",
     "noActivity": "Пока нет активности.",
     "loading": "Загрузка статистики…",
     "loadFailed": "Не удалось загрузить статистику."

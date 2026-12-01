@@ -388,6 +388,8 @@
     "window30d": "30 दिन",
     "timeSpentLabel": "व्यतीत समय",
     "mostActiveLabel": "सबसे सक्रिय टिकट",
+    "ticketColumn": "टिकट",
+    "activityColumn": "गतिविधि",
     "noActivity": "अभी तक कोई गतिविधि नहीं।",
     "loading": "आँकड़े लोड हो रहे हैं…",
     "loadFailed": "आँकड़े लोड नहीं हो सके।"

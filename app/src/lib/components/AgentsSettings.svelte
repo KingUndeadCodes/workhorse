@@ -261,7 +261,7 @@
 </div>
 
 <style>
-  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
+  .subsection-label { font-size: var(--fs-md); font-weight: 700; color: var(--text); margin: 24px 0 8px; }
   .subsection-label:first-child { margin-top: 0; }
 
   .ai-badge {

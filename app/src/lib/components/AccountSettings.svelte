@@ -308,14 +308,11 @@
 </div>
 
 <style>
-  /* Cards, like the Appearance tab's panels, so this screen reads as part of the same Settings. */
-  .profile { display: flex; flex-direction: column; gap: 16px; max-width: 640px; }
-  .card {
-    --pad-x: 22px; --pad-y: 20px;
-    display: flex; flex-direction: column; gap: 18px; padding: var(--pad-y) var(--pad-x);
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-lg);
-  }
-  .card-title { font-size: var(--fs-lg); font-weight: 700; color: var(--text); margin: 0; }
+  /* Plain sections with a line between them, like the rest of Settings. */
+  .profile { display: flex; flex-direction: column; gap: 24px; }
+  .card { --pad-x: 0px; display: flex; flex-direction: column; gap: 18px; }
+  .card + .card { padding-top: 24px; border-top: 1px solid var(--border); }
+  .card-title { font-size: var(--fs-md); font-weight: 700; color: var(--text); margin: 0; }
   /* The whole header row is the button: padded out to a 44px target and pulled back with a negative margin so it looks unchanged. */
   .card-toggle {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box;
@@ -368,7 +365,7 @@
   .details dd.role { text-transform: capitalize; }
 
   @media (max-width: 768px) {
-    .card { --pad-x: 16px; --pad-y: 16px; gap: 16px; }
+    .card { gap: 16px; }
     .field input { padding: 11px 12px; font-size: var(--fs-lg); }
     .card-footer { flex-direction: column; align-items: stretch; }
     .card-footer .btn.primary { width: 100%; }

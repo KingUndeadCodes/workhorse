@@ -163,12 +163,9 @@
     .invite-form { flex-wrap: wrap; }
   }
   .sub { font-size: var(--fs-sm); color: var(--text-2); margin: 0 0 18px; }
-  .member-list { display: flex; flex-direction: column; gap: 2px; }
-  .member-row {
-    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-md);
-    border: 1px solid var(--border); background: var(--surface);
-  }
-  .member-row + .member-row { margin-top: 6px; }
+  .member-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+  .member-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+  .member-row + .member-row { border-top: 1px solid var(--border); }
   .member-info { flex: 1; min-width: 0; }
   .member-name { font-size: var(--fs-md); font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 7px; }
   .you { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); background: var(--surface-2); padding: 1px 6px; border-radius: var(--r-pill); text-transform: uppercase; letter-spacing: .03em; }

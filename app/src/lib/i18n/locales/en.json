@@ -395,6 +395,8 @@
     "window30d": "30 days",
     "timeSpentLabel": "Time spent",
     "mostActiveLabel": "Most active tickets",
+    "ticketColumn": "Ticket",
+    "activityColumn": "Activity",
     "noActivity": "No activity yet.",
     "loading": "Loading stats…",
     "loadFailed": "Couldn't load stats."

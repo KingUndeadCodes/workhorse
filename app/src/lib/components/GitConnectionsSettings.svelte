@@ -112,7 +112,7 @@
       </div>
     {:else}
       <form class="add-form column" on:submit|preventDefault={connectWithToken}>
-        <input aria-label={$t('gitConnections.tokenPlaceholder')} type="password" placeholder={$t('gitConnections.tokenPlaceholder')} bind:value={token} autocomplete="off" />
+        <label class="form-field"><span>{$t('gitConnections.tokenPlaceholder')}</span><input type="password" bind:value={token} autocomplete="off" /></label>
         <p class="field-hint">{$t('gitConnections.tokenHint')}</p>
         <button type="submit" class="btn primary" disabled={busy || !token.trim()}>{busy ? $t('gitConnections.connecting') : $t('gitConnections.connectToken')}</button>
         {#if githubOAuth}
@@ -127,18 +127,25 @@
 <style>
   /* public/github.svg as a mask, so the mark takes the surrounding text color in every theme instead of staying black. */
   .gh-mark { flex: none; display: inline-block; width: var(--s, 16px); height: var(--s, 16px); background-color: currentColor; -webkit-mask: url('/github.svg') center / contain no-repeat; mask: url('/github.svg') center / contain no-repeat; }
-  .section-hint { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-3); margin: 0 0 12px; max-width: 520px; }
+  .section-hint { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-3); margin: 0 0 12px; }
   .field-hint { font-size: var(--fs-xs); line-height: 1.4; color: var(--text-3); margin: 0; }
-  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-sm); max-width: 520px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-sm); }
   .row-name { color: var(--text); font-weight: 500; }
   .row-tag { color: var(--text-3); font-size: var(--fs-xs); flex: 1; }
   .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); text-align: left; }
   .text-btn.danger { color: var(--critical-text); }
   .error { color: var(--critical); font-size: var(--fs-sm); margin: 8px 0 0; }
   .add-form { display: flex; gap: 8px; }
-  .add-form.column { flex-direction: column; align-items: stretch; max-width: 360px; }
+  .add-form.column { flex-direction: column; align-items: stretch; }
   .add-form input { font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 7px 9px; }
   @media (max-width: 767px) {
     .add-form input { padding: 9px 11px; }
   }
+
+  /* A form with its labels above the fields, and a button no wider than its words. */
+  .add-form.column { gap: 12px; }
+  .form-field { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
+  .form-field input { flex: none; }
+  .add-form.column .btn { align-self: flex-start; }
+  @media (max-width: 767px) { .add-form.column .btn { align-self: stretch; } }
 </style>

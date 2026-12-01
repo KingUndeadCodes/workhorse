@@ -394,6 +394,8 @@
     "window30d": "30 dias",
     "timeSpentLabel": "Tempo gasto",
     "mostActiveLabel": "Tarefas mais ativas",
+    "ticketColumn": "Tarefa",
+    "activityColumn": "Atividade",
     "noActivity": "Nenhuma atividade ainda.",
     "loading": "Carregando estatísticas…",
     "loadFailed": "Não foi possível carregar as estatísticas."

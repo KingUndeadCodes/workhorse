@@ -106,6 +106,16 @@
   /* The board, backlog and other views are written to fill a column: this keeps them doing so next to the ticket panel. */
   .view { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .drawer-panel { flex: 0 0 auto; width: min(520px, 45vw); min-width: 0; display: flex; border-left: 1px solid var(--border); background: var(--surface); }
+  /* Without room for both, the ticket lies over the board or backlog instead of squeezing it. The view underneath keeps
+     its full width. 15 keeps it under the menus and popovers that open from the top bar and the search row. */
+  @media (max-width: 1199px) {
+    .content { position: relative; }
+    .drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 15; width: min(520px, 100%); box-shadow: var(--shadow-lg); }
+  }
+  /* The same widths that get the phone's bottom bar: the ticket takes the whole area. */
+  @media (max-width: 768px) {
+    .drawer-panel { width: 100%; border-left: none; }
+  }
   /* The skip link's jump target — not part of the normal Tab order (tabindex="-1"), so no
      focus ring is needed here; the visible effect of "skipping" is the content scrolling into
      view, not a ring around the whole landmark. */

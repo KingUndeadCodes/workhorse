@@ -227,7 +227,7 @@
     {/if}
 
   <div class="panel">
-   <div class="panel-body">
+   <div class="panel-body" class:wide={activeTab === 'Workflow' || activeTab === 'Teams'}>
     {#if !$isMobile}
       <header class="panel-head">
         <h2 class="panel-title">{$t(TAB_LABEL_KEYS[activeTab])}</h2>
@@ -334,9 +334,9 @@
         <p class="empty-note">{$t('settings.guestReadOnly')}</p>
       {:else}
         <form class="add-form column" on:submit|preventDefault={addField}>
-          <input aria-label={$t('settings.fieldNamePlaceholder')} type="text" placeholder={$t('settings.fieldNamePlaceholder')} bind:value={newFieldName} />
-          <input aria-label={$t('settings.fieldKeyPlaceholder')} type="text" placeholder={$t('settings.fieldKeyPlaceholder')} bind:value={newFieldKey} />
-          <input aria-label={$t('settings.fieldOptionsPlaceholder')} type="text" placeholder={$t('settings.fieldOptionsPlaceholder')} bind:value={newFieldOptions} />
+          <label class="form-field"><span>{$t('settings.fieldNamePlaceholder')}</span><input type="text" bind:value={newFieldName} /></label>
+          <label class="form-field"><span>{$t('settings.fieldKeyPlaceholder')}</span><input type="text" bind:value={newFieldKey} /></label>
+          <label class="form-field"><span>{$t('settings.fieldOptionsPlaceholder')}</span><input type="text" bind:value={newFieldOptions} /></label>
           <button type="submit" class="btn primary">{$t('settings.addFieldButton')}</button>
         </form>
       {/if}
@@ -399,7 +399,8 @@
   .tab.active { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
   .panel { flex: 1; overflow-y: auto; padding: 20px 24px; }
   /* A settings page is a column to read down, not a form to stretch across a wide screen. */
-  .panel-body { max-width: 720px; }
+  .panel-body { max-width: 640px; }
+  .panel-body.wide { max-width: 720px; } /* a diagram and a table of teams need the extra room */
   .panel-head { margin-bottom: 18px; }
   .panel-title { margin: 0 0 4px; font-size: var(--fs-xl); font-weight: 700; color: var(--text); }
   .panel-desc { margin: 0; font-size: var(--fs-sm); color: var(--text-2); line-height: 1.5; }
@@ -438,16 +439,19 @@
     .row { padding: 11px 12px; font-size: var(--fs-md); }
     .icon-btn { padding: 8px; }
     .toggle { font-size: var(--fs-md); }
-    .appearance-row { padding: 18px 16px; gap: 18px; }
+    .appearance-row { gap: 18px; }
     .theme-picker { gap: 18px; }
     .language-option { min-height: 44px; }
     .add-form { flex-wrap: wrap; }
     .add-form input, .add-form select { padding: 9px 11px; }
   }
-  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
+  .subsection-label { font-size: var(--fs-md); font-weight: 700; color: var(--text); margin: 24px 0 8px; }
   .subsection-label:first-child { margin-top: 0; }
-  .list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-sm); }
+  /* One bordered list with a line between rows, the same on every tab. */
+  .list { display: flex; flex-direction: column; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+  .list .empty-note { padding: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: var(--fs-sm); }
+  .row + .row { border-top: 1px solid var(--border); }
   .row.column { flex-direction: column; align-items: stretch; }
   .row-name { color: var(--text); font-weight: 500; }
   .row-tag { color: var(--text-3); font-size: var(--fs-xs); flex: 1; }
@@ -458,13 +462,13 @@
   .swatch::-moz-color-swatch { border: none; border-radius: calc(var(--r-sm) - 1px); }
   .appearance-row {
     display: flex; flex-direction: column; gap: 20px; width: 100%; box-sizing: border-box;
-    padding: 24px 28px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-lg);
+    padding: 0;
     /* Lets the language options below pick their column count from the card's own width, not the viewport's. */
     container-type: inline-size;
   }
-  .appearance-row + .appearance-row { margin-top: 20px; }
+  .appearance-row + .appearance-row { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
   .appearance-copy { display: flex; flex-direction: column; gap: 5px; }
-  .row-name { font-size: var(--fs-lg); }
+  .appearance-copy .row-name { font-size: var(--fs-md); font-weight: 700; }
   .row-hint { color: var(--text-3); font-size: var(--fs-sm); max-width: 480px; }
 
   /* iOS-Settings-style theme picker: each option is a large, abstract preview of this app's
@@ -472,7 +476,7 @@
      always-active --preview-light- and --preview-dark- vars (see index.html) — rather than a
      generic icon, so it's a real preview of what changes, not decoration. Sized to fill most of
      the available panel width rather than sitting as a small control. */
-  .theme-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px; width: 100%; }
+  .theme-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; width: 100%; } /* three across the column */
   .theme-option { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .theme-preview {
     display: flex; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden;
@@ -545,7 +549,7 @@
   .add-row-btn { text-align: left; align-self: flex-start; }
   .toggle { display: flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
   .add-form { display: flex; gap: 8px; }
-  .add-form.column { flex-direction: column; align-items: stretch; max-width: 360px; }
+  .add-form.column { flex-direction: column; align-items: stretch; }
   .add-form input, .add-form select {
     font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--r-md); padding: 7px 9px; flex: 1;
@@ -555,4 +559,11 @@
     display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-xs); font-weight: 600;
     letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin-top: 4px;
   }
+
+  /* A form with its labels above the fields, and a button no wider than its words. */
+  .add-form.column { gap: 12px; }
+  .form-field { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
+  .form-field :is(input, select) { flex: none; }
+  .add-form.column .btn { align-self: flex-start; }
+  @media (max-width: 767px) { .add-form.column .btn { align-self: stretch; } }
 </style>

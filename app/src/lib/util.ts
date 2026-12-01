@@ -546,3 +546,21 @@ export function colorForEpic(epicId: string): string {
   for (let i = 0; i < epicId.length; i++) hash = (hash * 31 + epicId.charCodeAt(i)) >>> 0;
   return EPIC_PALETTE[hash % EPIC_PALETTE.length];
 }
+
+/** A due date (`YYYY-MM-DD`) as "Dec 3", with the year only when it isn't this one. */
+export function shortDate(day: string, localeId = 'en', today: Date = new Date()): string {
+  const date = new Date(`${day}T00:00:00`); // local midnight, so the day doesn't shift with the time zone
+  const year = date.getFullYear() === today.getFullYear() ? undefined : 'numeric';
+  return date.toLocaleDateString(localeId, { month: 'short', day: 'numeric', year });
+}
+
+/** The top of a time chart: the first round number of hours at or above `seconds`, chosen so that half of it is round too. */
+export function chartCeiling(seconds: number): number {
+  const hours = seconds / 3600;
+  if (hours <= 1) return 3600;
+  for (let scale = 1; ; scale *= 10) {
+    const top = [2, 4, 6, 8, 10].map((step) => step * scale).find((value) => value >= hours);
+    if (top) return top * 3600;
+  }
+}
+

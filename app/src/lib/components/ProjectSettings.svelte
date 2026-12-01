@@ -235,9 +235,11 @@
     {:else}
       <form class="add-form column" on:submit|preventDefault={submitGitRepoLink}>
         {#if availableGitProviders.length > 1}
-          <select aria-label={$t('projectSettings.providerLabel')} bind:value={newRepoProvider}>
-            {#each availableGitProviders as p}<option value={p}>{p}</option>{/each}
-          </select>
+          <label class="form-field"><span>{$t('projectSettings.providerLabel')}</span>
+            <select bind:value={newRepoProvider}>
+              {#each availableGitProviders as p}<option value={p}>{p}</option>{/each}
+            </select>
+          </label>
         {/if}
         {#if usePicker}
           <input type="search" placeholder={$t('projectSettings.repoSearchPlaceholder')} bind:value={repoFilter} aria-label={$t('projectSettings.repoSearchPlaceholder')} />
@@ -249,10 +251,10 @@
           </select>
         {:else}
           {#if reposState === 'loading'}<p class="field-hint">{$t('projectSettings.reposLoading')}</p>{/if}
-          <input aria-label={$t('projectSettings.ownerPlaceholder')} type="text" placeholder={$t('projectSettings.ownerPlaceholder')} bind:value={newRepoOwner} />
-          <input aria-label={$t('projectSettings.repoPlaceholder')} type="text" placeholder={$t('projectSettings.repoPlaceholder')} bind:value={newRepoName} />
+          <label class="form-field"><span>{$t('projectSettings.ownerPlaceholder')}</span><input type="text" bind:value={newRepoOwner} /></label>
+          <label class="form-field"><span>{$t('projectSettings.repoPlaceholder')}</span><input type="text" bind:value={newRepoName} /></label>
         {/if}
-        <input aria-label={$t('projectSettings.defaultBranchPlaceholder')} type="text" placeholder={$t('projectSettings.defaultBranchPlaceholder')} bind:value={newRepoDefaultBranch} />
+        <label class="form-field"><span>{$t('projectSettings.defaultBranchPlaceholder')}</span><input type="text" bind:value={newRepoDefaultBranch} /></label>
         {#if needsConnection}
           <p class="field-hint">{$t('projectSettings.connectAccountHint')}</p>
           <button type="button" class="text-btn" on:click={() => settingsJumpTab.set('Git')}>{$t('projectSettings.connectAccountButton')}</button>
@@ -280,16 +282,16 @@
     .toggle { font-size: var(--fs-md); }
     .toggle input[type="checkbox"] { width: 18px; height: 18px; }
   }
-  .section-hint { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-3); margin: 0 0 12px; max-width: 520px; }
+  .section-hint { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-3); margin: 0 0 12px; }
   .field-hint { font-size: var(--fs-xs); line-height: 1.4; color: var(--text-3); margin: -4px 0 0; }
-  .subsection-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 18px 0 8px; }
+  .subsection-label { font-size: var(--fs-md); font-weight: 700; color: var(--text); margin: 24px 0 8px; }
   .feature-list { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 8px 20px; margin-bottom: 18px; }
   .toggle { display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--text); white-space: nowrap; }
   .field-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
   .field-label { flex: 0 0 60px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
   .field-row input[type='text'] {
     font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: var(--r-md); padding: 6px 10px; max-width: 320px; width: 100%;
+    border-radius: var(--r-md); padding: 6px 10px; flex: 1; min-width: 0;
   }
   .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-sm); }
   .row-name { color: var(--text); font-weight: 500; }
@@ -300,7 +302,7 @@
   .text-btn.danger { color: var(--critical-text); }
   .error { color: var(--critical); font-size: var(--fs-sm); margin: 0 0 8px; }
   .add-form { display: flex; gap: 8px; }
-  .add-form.column { flex-direction: column; align-items: stretch; max-width: 360px; }
+  .add-form.column { flex-direction: column; align-items: stretch; }
   .add-form input, .add-form select { font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 7px 9px; flex: 1; }
   .field-row.top { align-items: flex-start; }
   .field-row.top .field-label { padding-top: 5px; }
@@ -322,4 +324,11 @@
     .swatch-row { display: grid; grid-template-columns: repeat(5, 36px); gap: 14px 16px; }
     .swatch { width: 36px; height: 36px; }
   }
+
+  /* A form with its labels above the fields, and a button no wider than its words. */
+  .add-form.column { gap: 12px; }
+  .form-field { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
+  .form-field :is(input, select) { flex: none; }
+  .add-form.column .btn { align-self: flex-start; }
+  @media (max-width: 767px) { .add-form.column .btn { align-self: stretch; } }
 </style>
