@@ -124,8 +124,11 @@
       {#if held}<span class="held-badge">{$t('issueCard.pickedUpLabel')}</span>{/if}
     </div>
     <div class="top-right">
-      {#if $featureFlags.priority && issue.priority !== 'medium'}
-        <PriorityIcon priority={issue.priority} size={11} />
+      <!-- A backlog row keeps the slot when there is no mark, so points and avatars line up from row to row. -->
+      {#if $featureFlags.priority && (variant === 'row' || issue.priority !== 'medium')}
+        <span class="priority-slot">
+          {#if issue.priority !== 'medium'}<PriorityIcon priority={issue.priority} size={11} />{/if}
+        </span>
       {/if}
       {#if onMove && moveTargets.length > 0}
         {#if moveMenuMode === 'sheet'}
@@ -221,6 +224,7 @@
   }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .top-right { display: flex; align-items: center; gap: 4px; }
+  .priority-slot { display: flex; flex: 0 0 11px; width: 11px; }
   /* Tap-to-move menu — the mobile replacement for drag-and-drop (native HTML5 DnD, used by the
      column drop targets in Board.svelte, never fires from touch). Hidden by default so it
      doesn't clutter the card anywhere drag-and-drop already works; shown only at the same width
@@ -291,9 +295,11 @@
     .card.row.selected { box-shadow: none; background: var(--accent-soft); }
     .card.row .top, .card.row .bottom { display: contents; }
     .card.row .key-type { order: 0; flex: 0 0 auto; min-width: 84px; }
-    .card.row .title { order: 1; flex: 1 1 0; min-width: 0; -webkit-line-clamp: 1; line-clamp: 1; }
-    .card.row .labels { order: 2; flex: 0 1 auto; flex-wrap: nowrap; overflow: hidden; }
-    .card.row .bottom-left { order: 3; }
+    .card.row .title { order: 1; flex: 0 1 auto; min-width: 0; -webkit-line-clamp: 1; line-clamp: 1; }
+    /* The title takes its own width and labels get what is left, so a title is only cut when it doesn't fit on its own.
+       A label that no longer fits wraps onto a line that is cut off, so it goes whole instead of being sliced. */
+    .card.row .labels { order: 2; flex: 1 1 0; min-width: 0; justify-content: flex-end; max-height: 22px; row-gap: 12px; overflow: hidden; }
+    .card.row .bottom-left { order: 3; margin-left: auto; } /* keeps the right side in place when a row has no labels */
     .card.row .bottom-right { order: 4; }
     .card.row .top-right { order: 5; }
     .card.row .bottom { margin-top: 0; }

@@ -296,7 +296,7 @@
   .issue-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
   .empty { color: var(--text-3); font-size: var(--fs-sm); padding: 12px; }
   .new-sprint { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px dashed var(--border); border-radius: var(--r-md); color: var(--text-3); }
-  .new-sprint:focus-within { border-color: var(--accent); }
+  .new-sprint:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
   .new-sprint input { flex: 1; font: inherit; font-size: var(--fs-sm); color: var(--text); background: none; border: none; outline: none; }
   .new-sprint button { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); padding: 6px 10px; border-radius: var(--r-md); }
   .new-sprint button:disabled { opacity: .5; }

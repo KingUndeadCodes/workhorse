@@ -246,6 +246,7 @@
 <style>
   .wrap { display: flex; flex-direction: column; gap: 10px; }
   .editor { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); overflow: hidden; }
+  .editor:has(textarea:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
   .toolbar { display: flex; gap: 2px; padding: 6px 8px; border-bottom: 1px solid var(--border); background: var(--surface-sunken); }
   .toolbar button { width: 26px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-sm); color: var(--text-3); }
   .toolbar button:hover { background: var(--surface); color: var(--text); }

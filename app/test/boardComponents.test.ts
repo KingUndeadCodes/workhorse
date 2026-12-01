@@ -138,6 +138,17 @@ describe('IssueCard', () => {
     done.view.destroy();
   });
 
+  it('keeps an empty priority slot in a backlog row so the columns line up, but not on a board card', () => {
+    const row = mountCard(issue('1'), { variant: 'row' });
+    expect(row.view.q('.priority-slot')).not.toBeNull();
+    expect(row.view.q('.priority-flag')).toBeNull(); // the default priority still shows no mark
+    row.view.destroy();
+
+    const card = mountCard(issue('2'));
+    expect(card.view.q('.priority-slot')).toBeNull();
+    card.view.destroy();
+  });
+
   it('shows priority (except the default), story points, labels and who it is assigned to', () => {
     ws.labels.set([{ id: 'l1', name: 'bug', color: '#f00' }] as never);
     ws.users.set([{ id: 'u1', displayName: 'Ada', kind: 'human' }, { id: 'a1', displayName: 'Bot', kind: 'agent' }] as never);

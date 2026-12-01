@@ -350,7 +350,7 @@
     box-sizing: border-box; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 0 10px;
     color: var(--text-3);
   }
-  .search-field:focus-within { border-color: var(--accent); }
+  .search-field:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
   .suggest {
     position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30; margin: 0; padding: 4px; list-style: none;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-lg);

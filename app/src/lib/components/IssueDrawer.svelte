@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { autosize, fitHeight } from '../actions/autosize';
   import Icon from './Icon.svelte';
   import LabelPicker from './LabelPicker.svelte';
   import PriorityIcon from './PriorityIcon.svelte';
@@ -229,19 +230,31 @@
 
   async function handleTitleBlur(e: FocusEvent) {
     if (!issue) return;
-    const input = e.target as HTMLInputElement;
+    const input = e.target as HTMLTextAreaElement;
     const saved = issue.title;
-    const value = input.value.trim();
+    // The box wraps, but a title is one line: pasted line breaks become spaces.
+    const value = input.value.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+    const show = (title: string) => {
+      input.value = title;
+      fitHeight(input);
+    };
     if (!value || value === saved) {
-      input.value = saved;
+      show(saved);
       return;
     }
+    show(value);
     try {
       await updateIssue(issue.id, { title: value });
     } catch (err) {
-      input.value = saved; // what is on screen has to be what is saved
+      show(saved); // what is on screen has to be what is saved
       throw err; // for the app-wide handler to say why
     }
+  }
+
+  function handleTitleKeydown(e: KeyboardEvent) {
+    if (e.key !== 'Enter' || e.isComposing) return; // isComposing: Enter is still choosing characters
+    e.preventDefault();
+    (e.target as HTMLTextAreaElement).blur();
   }
 
   let savingDescription = false;
@@ -471,7 +484,7 @@
 
       <!-- Rebuilt per issue: Svelte leaves an unchanged value alone, which would carry unsaved typing over to the next one. -->
       {#key issue.id}
-        <input class="title-input" aria-label={$t('issueDrawer.titleLabel')} value={issue.title} on:blur={handleTitleBlur} on:keydown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+        <textarea class="title-input" rows="1" aria-label={$t('issueDrawer.titleLabel')} value={issue.title} use:autosize={issue.title} on:blur={handleTitleBlur} on:keydown={handleTitleKeydown}></textarea>
       {/key}
 
       <div class="section">
@@ -896,8 +909,9 @@
   .title-input {
     width: 100%; font: inherit; font-size: 16.5px; font-weight: 700; line-height: 1.35; margin: 0 0 16px;
     color: var(--text); background: none; border: 1px solid transparent; border-radius: var(--r-md); padding: 4px 6px; margin-left: -6px;
+    display: block; resize: none; overflow: hidden; overflow-wrap: anywhere;
   }
-  .title-input:hover, .title-input:focus { border-color: var(--border); outline: none; background: var(--surface-2); }
+  .title-input:hover, .title-input:focus { border-color: var(--border); background: var(--surface-2); }
   /* Property rows: the label on the left, the value on the right, so a column of fields reads like a list, not a form. */
   .field-grid { display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; }
   .field { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 34px; }

@@ -76,8 +76,8 @@ const set = async (view: ReturnType<typeof render>, el: HTMLInputElement | HTMLT
   el.dispatchEvent(new Event('input', { bubbles: true }));
   await view.settle();
 };
-/** The description editor's textarea (the comment box below it is a textarea too), or null when it is closed. */
-const descEditor = (view: ReturnType<typeof render>) => view.qa<HTMLTextAreaElement>('textarea').find((t) => !t.closest('.new-comment')) ?? null;
+/** The description editor's textarea (the title and the comment box are textareas too), or null when it is closed. */
+const descEditor = (view: ReturnType<typeof render>) => view.qa<HTMLTextAreaElement>('textarea:not(.title-input)').find((t) => !t.closest('.new-comment')) ?? null;
 const button = (view: ReturnType<typeof render>, text: RegExp | string) =>
   view.qa<HTMLButtonElement>('button').find((b) => (typeof text === 'string' ? b.textContent?.trim() === text : text.test(b.textContent ?? '')))!;
 
@@ -150,7 +150,7 @@ describe('the header', () => {
 describe('the title', () => {
   it('saves a changed title when the field loses focus, trimmed', async () => {
     const view = await open();
-    const input = view.q<HTMLInputElement>('.title-input')!;
+    const input = view.q<HTMLTextAreaElement>('.title-input')!;
     input.value = '  Fix the login page  ';
     input.dispatchEvent(new Event('blur'));
     await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { title: 'Fix the login page' }));
@@ -159,7 +159,7 @@ describe('the title', () => {
 
   it('does not save an unchanged or blank title', async () => {
     const view = await open();
-    const input = view.q<HTMLInputElement>('.title-input')!;
+    const input = view.q<HTMLTextAreaElement>('.title-input')!;
     input.dispatchEvent(new Event('blur'));
     input.value = '   ';
     input.dispatchEvent(new Event('blur'));
@@ -169,11 +169,34 @@ describe('the title', () => {
 
   it('leaves the field on Enter, which is what saves it', async () => {
     const view = await open();
-    const input = view.q<HTMLInputElement>('.title-input')!;
+    const input = view.q<HTMLTextAreaElement>('.title-input')!;
     input.focus();
     input.value = 'New';
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    input.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true); // no new line goes into the title
     await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { title: 'New' }));
+    view.destroy();
+  });
+
+  it('stays in the field when Enter is only choosing characters in an input method', async () => {
+    const view = await open();
+    const input = view.q<HTMLTextAreaElement>('.title-input')!;
+    input.focus();
+    input.value = 'New';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+    expect(document.activeElement).toBe(input);
+    expect(api.updateIssue).not.toHaveBeenCalled();
+    view.destroy();
+  });
+
+  it('saves pasted line breaks as spaces, and shows what it saved', async () => {
+    const view = await open();
+    const input = view.q<HTMLTextAreaElement>('.title-input')!;
+    input.value = 'Fix the\n\nlogin page\n';
+    input.dispatchEvent(new Event('blur'));
+    await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { title: 'Fix the login page' }));
+    expect(input.value).toBe('Fix the login page');
     view.destroy();
   });
 });
@@ -918,7 +941,7 @@ describe('refused and read-only edits', () => {
     process.on('unhandledRejection', swallow); // the refusal is left for the app-wide handler, which tests don't install
     vi.mocked(api.updateIssue).mockReset().mockRejectedValue(new Error('refused'));
     const view = await open({ issue: { dueDate: '2026-12-07' } });
-    const title = view.q<HTMLInputElement>('.title-input')!;
+    const title = view.q<HTMLTextAreaElement>('.title-input')!;
     const was = title.value;
     title.value = 'Something else';
     title.dispatchEvent(new FocusEvent('blur'));

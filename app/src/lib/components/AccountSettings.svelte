@@ -344,7 +344,6 @@
   }
   .field input::placeholder { color: var(--text-3); }
   .field input:hover { border-color: var(--border-strong); }
-  .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .field input[aria-invalid='true'] { border-color: var(--critical); }
   .hint { font-size: var(--fs-sm); color: var(--text-3); line-height: 1.4; }
   .field-error { font-size: var(--fs-sm); font-weight: 500; color: var(--critical); line-height: 1.4; }

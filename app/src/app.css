@@ -91,6 +91,9 @@ body {
 
 button { font-family: inherit; font-size: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* Fields get the same ring instead of the browser's own, whose colour follows the system. :where() keeps this weaker than
+   any component rule, so a borderless field inside a box can still hand the ring to that box. */
+:where(input, textarea, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 svg { display: block; }
 .mono { font-family: 'Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 

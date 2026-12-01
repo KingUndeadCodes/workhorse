@@ -348,7 +348,6 @@
     font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
     border-radius: var(--r-md); padding: 0 10px; height: 32px; min-width: 0;
   }
-  input[type='text']:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .field > input, .field > select { width: 100%; }
   .line { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .line input[type='text'] { flex: 1; }

@@ -80,7 +80,6 @@
     font: inherit; font-size: var(--fs-sm); color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
     border-radius: var(--r-md); padding: 7px 9px; min-width: 0;
   }
-  .search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
   .results li + li { border-top: 1px solid var(--border); }
   .results li.active { background: var(--surface-2); }
