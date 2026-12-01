@@ -396,7 +396,8 @@
     "timeSpentLabel": "Time spent",
     "mostActiveLabel": "Most active tickets",
     "noActivity": "No activity yet.",
-    "loading": "Loading stats…"
+    "loading": "Loading stats…",
+    "loadFailed": "Couldn't load stats."
   },
   "newIssueModal": {
     "title": "New issue",

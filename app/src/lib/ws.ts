@@ -1,4 +1,4 @@
-import { get } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 import type { EventEnvelope, FieldValue } from '$domain';
 import { fetchWsTicket, type NotificationWithContext } from './api';
 import { authToken } from './stores/auth';
@@ -24,6 +24,9 @@ let reconnectAttempt = 0;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
 let connecting = false;
+
+/** Goes up each time the live connection comes back after a drop, for screens that load their own data to try again. */
+export const reconnects = writable(0);
 
 export async function connectWebSocket(): Promise<void> {
   if (!get(authToken)) return;
@@ -53,6 +56,7 @@ export async function connectWebSocket(): Promise<void> {
     if (reconnectAttempt > 0) {
       initWorkspace();
       initNotifications();
+      reconnects.update((n) => n + 1);
     }
     reconnectAttempt = 0;
   });

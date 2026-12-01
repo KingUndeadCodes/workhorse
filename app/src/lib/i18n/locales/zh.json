@@ -386,7 +386,8 @@
     "timeSpentLabel": "花费时间",
     "mostActiveLabel": "最活跃的工单",
     "noActivity": "暂无活动。",
-    "loading": "正在加载统计数据…"
+    "loading": "正在加载统计数据…",
+    "loadFailed": "无法加载统计数据。"
   },
   "newIssueModal": {
     "title": "新建事项",

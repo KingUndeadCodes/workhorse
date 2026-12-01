@@ -1,11 +1,22 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { loadStats, statsWindow, workspaceStats } from '../stores/stats';
+  import { reconnects } from '../ws';
+  import Button from './ui/Button.svelte';
   import { formatBucketLabel, formatDuration } from '../util';
   import { locale, t } from '../i18n';
   import type { StatsWindow } from '$domain';
 
-  onMount(loadStats);
+  let failed = false;
+  async function load() {
+    failed = false;
+    try {
+      await loadStats();
+    } catch {
+      failed = true; // said here, where it stays, with a way to try again
+    }
+  }
+  // Runs as the screen opens, and again whenever the live connection comes back.
+  $: $reconnects, void load();
 
   const WINDOWS: { value: StatsWindow; labelKey: string }[] = [
     { value: '24h', labelKey: 'stats.window24h' },
@@ -30,8 +41,14 @@
     </div>
   </div>
 
+  {#if failed}
+    <div class="load-failed" role="alert">
+      <span>{$t('stats.loadFailed')}</span>
+      <Button size="small" on:click={load}>{$t('app.tryAgain')}</Button>
+    </div>
+  {/if}
   {#if !$workspaceStats}
-    <div class="status-card"><div class="status-title">{$t('stats.loading')}</div></div>
+    {#if !failed}<div class="status-card"><div class="status-title">{$t('stats.loading')}</div></div>{/if}
   {:else if current}
     <div class="subsection-label usage-label">
       {$t('stats.timeSpentLabel')}
@@ -72,6 +89,7 @@
 </div>
 
 <style>
+  .load-failed { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding: 12px 14px; font-size: var(--fs-md); color: var(--text); background: var(--surface); border: 1px solid var(--critical); border-radius: var(--r-md); }
   .stats-view { flex: 1; overflow-y: auto; padding: 28px 32px; max-width: 720px; }
   .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
   h1 { font-size: var(--fs-xl); font-weight: 700; color: var(--text); margin: 0; }

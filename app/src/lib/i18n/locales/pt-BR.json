@@ -395,7 +395,8 @@
     "timeSpentLabel": "Tempo gasto",
     "mostActiveLabel": "Tarefas mais ativas",
     "noActivity": "Nenhuma atividade ainda.",
-    "loading": "Carregando estatísticas…"
+    "loading": "Carregando estatísticas…",
+    "loadFailed": "Não foi possível carregar as estatísticas."
   },
   "newIssueModal": {
     "title": "Nova tarefa",

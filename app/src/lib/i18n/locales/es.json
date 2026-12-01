@@ -390,7 +390,8 @@
     "timeSpentLabel": "Tiempo dedicado",
     "mostActiveLabel": "Tickets más activos",
     "noActivity": "Todavía no hay actividad.",
-    "loading": "Cargando estadísticas…"
+    "loading": "Cargando estadísticas…",
+    "loadFailed": "No se pudieron cargar las estadísticas."
   },
   "newIssueModal": {
     "title": "Nueva tarea",
