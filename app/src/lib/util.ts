@@ -228,7 +228,7 @@ const STORY_POINT_COLORS: Record<StoryPointValue, { bg: string; text: string }> 
   3: { bg: 'color-mix(in srgb, var(--text) 17%, var(--surface))', text: 'var(--text)' },
   5: { bg: 'color-mix(in srgb, var(--warning) 32%, var(--surface))', text: 'var(--text)' },
   8: { bg: 'color-mix(in srgb, var(--critical) 30%, var(--surface))', text: 'var(--text)' },
-  13: { bg: 'var(--critical)', text: 'var(--bg)' },
+  13: { bg: 'var(--critical-solid)', text: 'var(--critical-solid-on)' },
 };
 
 export function storyPointColor(points: number): { bg: string; text: string } {

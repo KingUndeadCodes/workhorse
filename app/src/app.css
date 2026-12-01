@@ -22,6 +22,10 @@
   /* epic-b was a purple (#6E5DC6) — replaced with a muted rose so no epic-color slot falls in
      the purple family (see docs/ui-style-guide.md rule 2). */
   --epic-a: #137A6E; --epic-b: #B5527A; --epic-c: #1A3D64;
+  /* The same hues made readable as small text on their own soft tint (WCAG AA, 4.5:1). `--critical-solid` is for a
+     filled badge, with `--critical-solid-on` as its text. */
+  --info-text: #2B66A3; --success-text: #1F7340; --warning-text: #855509; --critical-text: #B02A40; --agent-text: #94482F;
+  --critical-solid: #B93348; --critical-solid-on: #FFFFFF;
   --agent-accent: #CC785C; --agent-accent-soft: rgba(204,120,92,.14);
   --shadow: 0 1px 2px rgba(12,43,78,.04), 0 8px 24px rgba(12,43,78,.06);
   --shadow-lg: 0 12px 32px rgba(12,43,78,.14), 0 2px 8px rgba(12,43,78,.08);
@@ -48,6 +52,8 @@
     --critical: #E8677C; --critical-soft: rgba(232,103,124,.15);
     --info: #6FA8E4; --info-soft: rgba(111,168,228,.15);
     --epic-a: #3FCBB8; --epic-b: #D97AA0; --epic-c: #6FA8E4;
+    --info-text: #6FA8E4; --success-text: #4FBE7C; --warning-text: #E0A53D; --critical-text: #F58C9D; --agent-text: #E29479;
+    --critical-solid: #E8677C; --critical-solid-on: #161616;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
     --shadow-lg: 0 16px 40px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.4);
   }
@@ -59,6 +65,8 @@
   --critical: #E8677C; --critical-soft: rgba(232,103,124,.15);
   --info: #6FA8E4; --info-soft: rgba(111,168,228,.15);
   --epic-a: #3FCBB8; --epic-b: #D97AA0; --epic-c: #6FA8E4;
+  --info-text: #6FA8E4; --success-text: #4FBE7C; --warning-text: #E0A53D; --critical-text: #F58C9D; --agent-text: #E29479;
+  --critical-solid: #E8677C; --critical-solid-on: #161616;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
   --shadow-lg: 0 16px 40px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.4);
 }
@@ -114,7 +122,7 @@ svg { display: block; }
 .btn.primary:hover:not(:disabled) { background: var(--primary); filter: brightness(.92); }
 .btn.ghost { background: transparent; color: var(--text-2); border-color: transparent; }
 .btn.ghost:hover:not(:disabled) { background: var(--surface-sunken); color: var(--text); border-color: transparent; }
-.btn.danger { color: var(--critical); background: var(--critical-soft); border-color: transparent; }
+.btn.danger { color: var(--critical-text); background: var(--critical-soft); border-color: transparent; }
 .btn.danger:hover:not(:disabled) { background: var(--critical-soft); filter: brightness(.95); border-color: transparent; }
 .btn:disabled { opacity: .5; cursor: default; }
 .icon-btn {

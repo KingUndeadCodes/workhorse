@@ -276,8 +276,8 @@
   .badge {
     position: absolute; top: 3px; right: 3px; min-width: 15px; height: 15px; padding: 0 3px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 9.5px; font-weight: 700; line-height: 1; color: #fff;
-    background: var(--critical, #dc2626); border-radius: var(--r-pill); border: 1.5px solid var(--surface);
+    font-size: 9.5px; font-weight: 700; line-height: 1; color: var(--critical-solid-on, #fff);
+    background: var(--critical-solid, #b93348); border-radius: var(--r-pill); border: 1.5px solid var(--surface);
   }
 
   .panel {

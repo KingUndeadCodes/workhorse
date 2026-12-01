@@ -274,9 +274,9 @@
     display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); font-weight: 700;
   }
   .due-chip { font-size: var(--fs-xs); font-weight: 700; padding: 2px 6px; border-radius: var(--r-sm); }
-  .due-chip.overdue { background: var(--critical-soft); color: var(--critical); }
-  .due-chip.due-soon { background: var(--warning-soft); color: var(--warning); }
-  .due-chip.blocked { background: var(--critical-soft); color: var(--critical); }
+  .due-chip.overdue { background: var(--critical-soft); color: var(--critical-text); }
+  .due-chip.due-soon { background: var(--warning-soft); color: var(--warning-text); }
+  .due-chip.blocked { background: var(--critical-soft); color: var(--critical-text); }
   .assignee-stack { display: flex; }
   .assignee-stack :global(> *) { margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
   .assignee-stack :global(> *:first-child) { margin-left: 0; }

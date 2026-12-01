@@ -113,7 +113,7 @@ describe('time formatting', () => {
 
 describe('story points', () => {
   it('colors known sizes and falls back to theme tokens for others', () => {
-    expect(storyPointColor(13)).toEqual({ bg: 'var(--critical)', text: 'var(--bg)' });
+    expect(storyPointColor(13)).toEqual({ bg: 'var(--critical-solid)', text: 'var(--critical-solid-on)' });
     expect(storyPointColor(4)).toEqual({ bg: 'var(--surface-2)', text: 'var(--text-2)' });
   });
 

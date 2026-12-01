@@ -133,7 +133,7 @@
   .row-name { color: var(--text); font-weight: 500; }
   .row-tag { color: var(--text-3); font-size: var(--fs-xs); flex: 1; }
   .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); text-align: left; }
-  .text-btn.danger { color: var(--critical); }
+  .text-btn.danger { color: var(--critical-text); }
   .error { color: var(--critical); font-size: var(--fs-sm); margin: 8px 0 0; }
   .add-form { display: flex; gap: 8px; }
   .add-form.column { flex-direction: column; align-items: stretch; max-width: 360px; }

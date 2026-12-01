@@ -290,7 +290,7 @@
   .icon-btn { width: auto; height: auto; color: var(--text-3); padding: 4px; border-radius: var(--r-md); margin-left: auto; }
   .icon-btn:hover { background: var(--surface); color: var(--critical); }
   .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); }
-  .text-btn.danger { color: var(--critical); }
+  .text-btn.danger { color: var(--critical-text); }
   .error { color: var(--critical); font-size: var(--fs-sm); margin: 0 0 8px; }
   .add-form { display: flex; gap: 8px; }
   .add-form.column { flex-direction: column; align-items: stretch; max-width: 360px; }

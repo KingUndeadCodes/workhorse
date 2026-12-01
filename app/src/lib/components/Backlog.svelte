@@ -278,8 +278,8 @@
   .sprint-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .sprint-name { font-size: var(--fs-md); font-weight: 700; color: var(--text); }
   .sprint-state { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 7px; border-radius: var(--r-pill); background: var(--surface-sunken); color: var(--text-3); }
-  .sprint-state.active { background: var(--info-soft); color: var(--info); }
-  .sprint-state.closed { background: var(--success-soft); color: var(--success); }
+  .sprint-state.active { background: var(--info-soft); color: var(--info-text); }
+  .sprint-state.closed { background: var(--success-soft); color: var(--success-text); }
   .sprint-goal { font-size: var(--fs-sm); color: var(--text-2); }
   .sprint-spacer { flex: 1; }
   .sprint-points { font-size: var(--fs-xs); color: var(--text-3); }

@@ -308,7 +308,7 @@
 
   /* ---- sections ---- */
   .section { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-  .kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--lp-text-3); }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--lp-text-2); }
   h2 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: var(--lp-text); margin: 0; text-wrap: balance; }
   .section-sub { font-size: 16px; line-height: 1.65; color: var(--lp-text-2); max-width: 580px; margin: 0 0 18px; text-wrap: pretty; }
 
@@ -324,7 +324,7 @@
     width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
     background: var(--lp-accent-soft); color: var(--lp-text); border: 1px solid var(--lp-border);
   }
-  .step-n { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lp-text-3); }
+  .step-n { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lp-text-2); }
   .step-title { font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--lp-text); }
   .step-desc { font-size: 14.5px; line-height: 1.6; color: var(--lp-text-2); margin: 0; }
 

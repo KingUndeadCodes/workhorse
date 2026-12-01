@@ -102,7 +102,7 @@
   .agent-description { font-size: var(--fs-sm); color: var(--text-3); margin: 4px 0 0; line-height: 1.5; }
   .ai-badge {
     display: inline-flex; align-items: center; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em;
-    color: var(--agent-accent); background: var(--agent-accent-soft); border-radius: var(--r-sm); padding: 1px 5px; margin-left: 6px;
+    color: var(--agent-text); background: var(--agent-accent-soft); border-radius: var(--r-sm); padding: 1px 5px; margin-left: 6px;
   }
   .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); margin-left: 8px; flex: 0 0 auto; }
   .status-dot.enabled { background: var(--success); }

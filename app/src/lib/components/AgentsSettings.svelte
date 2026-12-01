@@ -266,7 +266,7 @@
 
   .ai-badge {
     display: inline-flex; align-items: center; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em;
-    color: var(--agent-accent); background: var(--agent-accent-soft); border-radius: var(--r-sm); padding: 1px 5px; margin-left: 6px;
+    color: var(--agent-text); background: var(--agent-accent-soft); border-radius: var(--r-sm); padding: 1px 5px; margin-left: 6px;
   }
 
   .empty-state {
@@ -327,7 +327,7 @@
   .proposed-actions { margin: 6px 0 0; padding-left: 18px; font-size: var(--fs-sm); color: var(--text-2); }
   .pending-actions { display: flex; gap: 12px; margin-top: 8px; }
   .text-btn { font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); }
-  .text-btn.danger { color: var(--critical); }
+  .text-btn.danger { color: var(--critical-text); }
 
   .run-list { display: flex; flex-direction: column; gap: 4px; }
   .run-row { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); padding: 5px 0; }
