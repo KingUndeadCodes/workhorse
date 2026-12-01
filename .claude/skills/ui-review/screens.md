@@ -60,6 +60,8 @@ A tab list on a computer; on a phone, a menu you drill into with a Back button. 
 6. Plan a sprint: create it, move issues in, start it, complete it with unfinished work.
 7. Check the notifications that a second person receives from the steps above.
 
+A flow counts as covered only when every step in it was done, including each way of moving a ticket.
+
 `low` runs flows 2 to 5. Higher levels run all of them, plus create, edit and delete on every Settings tab (do Features
 and Members removal last: they change what the rest of the run can see).
 

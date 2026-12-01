@@ -1,6 +1,24 @@
 # The eight perspectives
 
-Put yourself in each person's place. These lists are a floor: report what else you notice.
+Put yourself in each person's place. These lists are a floor: report what else you notice. What is wrong is a finding;
+what is acceptable but could be better is a suggestion ([suggestions.md](suggestions.md)).
+
+## Try to break it
+
+Do the unkind thing on every screen, to whichever of these its controls allow (only ever in the throwaway copy):
+
+- **Hurry:** double and triple click; press Enter twice; change something, then change it again before it saves; click a
+  second thing while the first is loading.
+- **Interrupt:** close, press Escape, click outside, switch project or screen, reload, or use Back while something is
+  half typed or saving. Was work lost, saved to the wrong thing, or saved without being asked?
+- **Bad input:** nothing, only spaces, leading and trailing spaces, thousands of characters, one unbroken word, emoji,
+  right-to-left text, markup; duplicate names, including ones differing only in case; negative, huge and decimal numbers;
+  past, far-future and half-typed dates.
+- **Change the ground:** delete or rename something that is open or chosen elsewhere; remove the last item; filter
+  everything out; resize or switch theme with a dialog open.
+- **Two places:** change the same thing from the board, the panel and Settings. Do all of them agree afterwards?
+- **Real hands:** drag with the mouse as well as using menus and keys; scroll while a menu is open; open menus near the
+  window's edges and at the bottom of long lists.
 
 ## 1. First-time user (`first-time`)
 
