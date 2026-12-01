@@ -87,7 +87,7 @@
       </Popover>
       <span>/</span><span>{activeSprint?.name ?? $t('topBar.noActiveSprint')}</span>
     </div>
-    <div class="mobile-brand"><Icon name="logo" size={18} />{$t('topBar.workhorseBrand')}</div>
+    <div class="mobile-brand"><Icon name="logo" size={18} /><span class="mobile-brand-name">{$t('topBar.workhorseBrand')}</span></div>
     <div class="view-tabs">
       {#each tabs as tab}
         <button class="view-tab" class:active={tab.view === $currentView && !(selectedIssue && $isMobile)} on:click={() => goToView(tab.view)}>{$t(tab.labelKey)}</button>
@@ -192,11 +192,13 @@
        through a menu, so the icon-only project/workspace settings buttons (now reachable from
        MobileNav's More sheet) stay hidden on mobile too. */
     .action-group { display: none; }
-    .crumb { display: none; }
-    /* Nothing else occupies the bar's left side on mobile (crumb hidden, tabs hidden below) —
-       shows the wordmark instead of leaving it blank, same identity Sidebar's .brand carries
-       on desktop. */
-    .mobile-brand { display: flex; align-items: center; gap: 7px; font-size: var(--fs-lg); font-weight: 700; color: var(--text); white-space: nowrap; }
+    /* The bar's left side says which project this is (and switches it), after the logo. The sprint is named by the board. */
+    .crumb { display: flex; min-width: 0; }
+    .crumb > span { display: none; }
+    .crumb :global(.crumb-trigger) { min-height: 40px; max-width: calc(100vw - 110px); font-size: var(--fs-lg); }
+    .crumb :global(.crumb-trigger b) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mobile-brand { order: -1; display: flex; align-items: center; color: var(--text); }
+    .mobile-brand-name { display: none; }
     .mobile-brand :global(svg) { color: var(--accent); }
     .crumb-tabs { min-width: 0; overflow: hidden; }
     /* The sidebar's own nav already covers Board/Backlog on mobile — drop the duplicate
