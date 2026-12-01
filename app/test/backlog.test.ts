@@ -142,15 +142,59 @@ describe('starting and completing sprints', () => {
     view.destroy();
   });
 
-  it('completes a sprint and shows it as closed', async () => {
+  const dialog = (view: ReturnType<typeof render>) => view.q('[role="dialog"][aria-labelledby="complete-sprint-title"]');
+  const inDialog = (view: ReturnType<typeof render>, text: string) => [...dialog(view)!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === text)!;
+
+  it('asks before completing, then shows the sprint as closed', async () => {
     ws.sprints.set([sprint('s1', 'active')]);
     vi.mocked(api.completeSprint).mockResolvedValueOnce({ sprint: sprint('s1', 'closed'), event: {} } as never);
     const view = render(Backlog as never);
     await view.settle();
     view.q<HTMLButtonElement>('.sprint-head .btn')!.click();
-    await vi.waitFor(() => expect(api.completeSprint).toHaveBeenCalledWith('s1'));
     await view.settle();
-    expect(view.q('.sprint-state')!.textContent).toBe('closed');
+    expect(api.completeSprint).not.toHaveBeenCalled();
+    expect(dialog(view)!.textContent).toContain('Everything in this sprint is done.');
+    inDialog(view, 'Complete sprint').click();
+    await vi.waitFor(() => expect(api.completeSprint).toHaveBeenCalledWith('s1', null));
+    await vi.waitFor(() => expect(view.q('.sprint-state')!.textContent).toBe('closed'));
+    view.destroy();
+  });
+
+  it('counts unfinished work even when it is filtered out, moves it where chosen, and changes nothing on Cancel', async () => {
+    ws.sprints.set([sprint('s1', 'active'), sprint('s2', 'future'), sprint('s0', 'closed')]);
+    ws.issuesStore.set([issue('1', { sprintId: 's1' }), issue('2', { sprintId: 's1' }), issue('3', { sprintId: 's1', statusId: 'st_done' })]);
+    issueFiltersStore.update((f) => ({ ...f, query: 'nothing matches this' }));
+    vi.mocked(api.completeSprint).mockResolvedValueOnce({ sprint: sprint('s1', 'closed'), event: {}, movedIssueIds: ['1', '2'] } as never);
+    const view = render(Backlog as never);
+    await view.settle();
+    const complete = () => view.qa<HTMLButtonElement>('.sprint-head .btn').find((b) => b.textContent?.trim() === 'Complete sprint')!;
+    complete().click();
+    await view.settle();
+    expect(dialog(view)!.textContent).toContain('2 issues in this sprint aren’t done.');
+    expect([...dialog(view)!.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Backlog', 'Sprint s2']);
+    inDialog(view, 'Cancel').click();
+    await view.settle();
+    expect(dialog(view)).toBeNull();
+    expect(api.completeSprint).not.toHaveBeenCalled();
+    complete().click();
+    await view.settle();
+    const select = dialog(view)!.querySelector('select')!;
+    select.value = 's2';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await view.settle();
+    inDialog(view, 'Complete sprint').click();
+    await vi.waitFor(() => expect(api.completeSprint).toHaveBeenCalledWith('s1', 's2'));
+    await vi.waitFor(() => expect(get(ws.issuesStore).map((i) => i.sprintId)).toEqual(['s2', 's2', 's1']));
+    view.destroy();
+  });
+
+  it('switches Start off while another sprint is active, and says why', async () => {
+    ws.sprints.set([sprint('s1', 'active', 'Now'), sprint('s2', 'future')]);
+    const view = render(Backlog as never);
+    await view.settle();
+    const start = view.qa<HTMLButtonElement>('.sprint-head .btn').find((b) => b.textContent?.trim() === 'Start sprint')!;
+    expect(start.disabled).toBe(true);
+    expect(view.q(`#${start.getAttribute('aria-describedby')}`)!.textContent).toBe('Complete Now first');
     view.destroy();
   });
 });

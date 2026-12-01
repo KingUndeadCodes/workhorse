@@ -5,9 +5,9 @@
   import IssueCard from './IssueCard.svelte';
   import SearchFilterBar from './SearchFilterBar.svelte';
   import KeyboardNavHint from './KeyboardNavHint.svelte';
+  import CompleteSprintDialog from './CompleteSprintDialog.svelte';
   import {
     board,
-    completeSprint,
     createSprint,
     featureFlags,
     issueTypes,
@@ -25,6 +25,11 @@
   import { t, tn } from '../i18n';
 
   let newSprintName = '';
+  /** The sprint being asked about before it is completed. */
+  let completingId: string | null = null;
+  $: completing = $sprints.find((s) => s.id === completingId && s.state === 'active');
+  // A project runs one sprint at a time, so while one is active the others can't be started.
+  $: running = $sprints.find((s) => s.state === 'active');
   let creating = false;
 
   $: epicTypeId = $issueTypes.find((t) => t.name === 'Epic')?.id;
@@ -197,9 +202,10 @@
         <span class="sprint-spacer"></span>
         {#if $featureFlags.storyPoints}<span class="sprint-points mono">{$t('backlog.pointsSuffix', { done: donePoints, total: points })}</span>{/if}
         {#if sprint.state === 'future'}
-          <button class="btn small" on:click={() => startSprint(sprint.id)}>{$t('backlog.startSprintButton')}</button>
+          {#if running}<span class="start-blocked" id="start-blocked-{sprint.id}">{$t('backlog.startBlocked', { name: running.name })}</span>{/if}
+          <button class="btn small" disabled={!!running} aria-describedby={running ? `start-blocked-${sprint.id}` : undefined} on:click={() => startSprint(sprint.id)}>{$t('backlog.startSprintButton')}</button>
         {:else if sprint.state === 'active'}
-          <button class="btn small" on:click={() => completeSprint(sprint.id)}>{$t('backlog.completeSprintButton')}</button>
+          <button class="btn small" on:click={() => (completingId = sprint.id)}>{$t('backlog.completeSprintButton')}</button>
         {/if}
       </div>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex: tabindex is only ever -1 (never in the Tab order): it makes an empty section a target the arrow-key navigation can move focus to, which the compiler can't tell from the conditional. -->
@@ -268,6 +274,8 @@
   </form>
 </div>
 
+{#if completing}<CompleteSprintDialog sprint={completing} onClose={() => (completingId = null)} />{/if}
+
 <style>
   /* Empty sections only become focusable (tabindex="-1", see the markup above) once keyboard
      navigation is on, so a held card can still be walked onto a sprint with nothing in it yet. */
@@ -282,6 +290,7 @@
   .sprint-state.closed { background: var(--success-soft); color: var(--success-text); }
   .sprint-goal { font-size: var(--fs-sm); color: var(--text-2); }
   .sprint-spacer { flex: 1; }
+  .start-blocked { font-size: var(--fs-xs); color: var(--text-2); }
   .sprint-points { font-size: var(--fs-xs); color: var(--text-3); }
   /* One bordered list of compact rows (see IssueCard's row variant), not a grid of cards, so a long backlog scans quickly. */
   .issue-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }

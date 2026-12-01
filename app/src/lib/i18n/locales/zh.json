@@ -487,6 +487,15 @@
       "dropped": "已将\"{title}\"移至\"{section}\"。",
       "cancelled": "已取消移动。",
       "hint": "方向键移动焦点,空格键拾取或放下卡片,回车键打开卡片。"
+    },
+    "startBlocked": "请先完成 {name}",
+    "completeDialog": {
+      "title": "要完成 {name} 吗？",
+      "moveLabel": "将未完成的问题移至",
+      "allDone": "此冲刺中的所有工作都已完成。",
+      "unfinished": {
+        "other": "此冲刺中有 {count} 个问题尚未完成。"
+      }
     }
   },
   "agentForm": {

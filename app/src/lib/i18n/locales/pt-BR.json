@@ -501,6 +501,16 @@
       "dropped": "{title} movida para {section}.",
       "cancelled": "Movimentação cancelada.",
       "hint": "As setas movem o foco, Espaço pega ou solta um cartão e Enter o abre."
+    },
+    "startBlocked": "Conclua {name} primeiro",
+    "completeDialog": {
+      "title": "Concluir {name}?",
+      "moveLabel": "Mover tarefas inacabadas para",
+      "allDone": "Tudo neste sprint está concluído.",
+      "unfinished": {
+        "one": "{count} tarefa deste sprint não está concluída.",
+        "other": "{count} tarefas deste sprint não estão concluídas."
+      }
     }
   },
   "agentForm": {

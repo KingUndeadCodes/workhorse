@@ -289,8 +289,9 @@ export function createSavedView(name: string, isShared: boolean, query: FilterQu
 export function deleteSavedView(id: string): Promise<{ ok: true }> {
   return del(`/views/${id}`);
 }
-export function completeSprint(id: string): Promise<{ sprint: Sprint; event: EventEnvelope }> {
-  return post(`/sprints/${id}/complete`, {});
+/** `moveUnfinishedTo` moves what isn't done to that sprint, or with `null` to the backlog; unset, it stays put. */
+export function completeSprint(id: string, moveUnfinishedTo?: string | null): Promise<{ sprint: Sprint; event: EventEnvelope; movedIssueIds?: string[] }> {
+  return post(`/sprints/${id}/complete`, moveUnfinishedTo === undefined ? {} : { moveUnfinishedTo });
 }
 
 // ---- Workflow ---------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bootApi } from './helpers';
+import { bootApi, seedIssue } from './helpers';
 
 vi.stubEnv('JWT_SECRET', 'test-jwt-secret');
 vi.stubEnv('TOKEN_ENCRYPTION_KEY', 'test-encryption-key');
@@ -50,6 +50,44 @@ describe('sprints', () => {
     expect(done.sprint.completedAt).toBeTruthy();
     expect(done.event.payload.type).toBe('sprint.completed');
     expect((await container.planningRepo.getSprint(sprint.id))?.state).toBe('closed');
+  });
+
+  it('runs one sprint at a time in a project, even when two are started at once', async () => {
+    const { actor, container } = await bootApi();
+    const me = await actor();
+    const a = await json(await me.call('POST', '/sprints', { name: 'A', projectId: 'proj_test' }));
+    const b = await json(await me.call('POST', '/sprints', { name: 'B', projectId: 'proj_test' }));
+    const results = await Promise.all([me.call('POST', `/sprints/${a.id}/start`), me.call('POST', `/sprints/${b.id}/start`)]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await container.planningRepo.listSprints('proj_test')).filter((s) => s.state === 'active')).toHaveLength(1);
+    const refused = await json(results.find((r) => r.status === 409)!);
+    expect(refused.error).toMatch(/already active/);
+    const other = await container.planningRepo.createSprint('proj_other', 'Elsewhere');
+    expect((await me.call('POST', `/sprints/${other.id}/start`)).status).toBe(200);
+  });
+
+  it('moves unfinished issues where asked when a sprint is completed, and leaves done ones', async () => {
+    const { actor, container } = await bootApi();
+    const me = await actor();
+    const make = async (name: string) => json(await me.call('POST', '/sprints', { name, projectId: 'proj_test' }));
+    const [now, next, old_] = [await make('Now'), await make('Next'), await make('Old')];
+    await me.call('POST', `/sprints/${old_.id}/start`);
+    await me.call('POST', `/sprints/${old_.id}/complete`);
+    await me.call('POST', `/sprints/${now.id}/start`);
+    const open = await seedIssue(container.issueRepo, { reporterId: me.user.id, sprintId: now.id, statusId: 'st_todo' });
+    const done = await seedIssue(container.issueRepo, { reporterId: me.user.id, sprintId: now.id, statusId: 'st_done' });
+
+    for (const bad of [now.id, old_.id, 'sprint_ghost', 7]) {
+      expect((await me.call('POST', `/sprints/${now.id}/complete`, { moveUnfinishedTo: bad })).status, String(bad)).toBe(400);
+    }
+    const res = await json(await me.call('POST', `/sprints/${now.id}/complete`, { moveUnfinishedTo: next.id }));
+    expect(res.movedIssueIds).toEqual([open.id]);
+    expect((await container.issueRepo.get(open.id))?.sprintId).toBe(next.id);
+    expect((await container.issueRepo.get(done.id))?.sprintId).toBe(now.id);
+
+    await me.call('POST', `/sprints/${next.id}/start`);
+    await me.call('POST', `/sprints/${next.id}/complete`, { moveUnfinishedTo: null });
+    expect((await container.issueRepo.get(open.id))?.sprintId).toBeUndefined();
   });
 
   it('404s when starting or completing a sprint that does not exist', async () => {

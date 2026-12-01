@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { AuthVariables } from '../auth/middleware';
-import { engine, planningRepo, projectRepo, workspaceRepo } from '../container';
+import { engine, issueRepo, planningRepo, projectRepo, workflowRepo, workspaceRepo } from '../container';
 
 export const planningRouter = new Hono<{ Variables: AuthVariables }>();
 
@@ -20,20 +20,59 @@ planningRouter.post('/sprints', async (c) => {
   return c.json(await planningRepo.createSprint(body.projectId, body.name.trim(), body.goal, body.startDate, body.endDate), 201);
 });
 
-/** POST /api/sprints/:id/start — emits `sprint.started`. */
+// Starting and completing read the project's sprints to check the change, then write. Running them one at a time stops two
+// requests that are each fine alone from together leaving a project with two active sprints.
+let sprintLock: Promise<unknown> = Promise.resolve();
+function withSprintLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = sprintLock.then(fn, fn);
+  sprintLock = next.catch(() => undefined);
+  return next;
+}
+
+/** POST /api/sprints/:id/start — emits `sprint.started`. A project runs one sprint at a time: 409 while another is active. */
 planningRouter.post('/sprints/:id/start', async (c) => {
   const id = c.req.param('id');
-  if (!(await planningRepo.getSprint(id))) return c.json({ error: 'Not found' }, 404);
-  const event = await engine.emitEvent({ actor: { kind: 'user', userId: c.get('user').id }, subject: { type: 'sprint', id }, payload: { type: 'sprint.started', sprintId: id } });
-  return c.json({ sprint: await planningRepo.getSprint(id), event });
+  return withSprintLock(async () => {
+    const sprint = await planningRepo.getSprint(id);
+    if (!sprint) return c.json({ error: 'Not found' }, 404);
+    const running = (await planningRepo.listSprints(sprint.projectId)).find((s) => s.state === 'active' && s.id !== id);
+    if (running) return c.json({ error: `"${running.name}" is already active. Complete it before starting another sprint.` }, 409);
+    const event = await engine.emitEvent({ actor: { kind: 'user', userId: c.get('user').id }, subject: { type: 'sprint', id }, payload: { type: 'sprint.started', sprintId: id } });
+    return c.json({ sprint: await planningRepo.getSprint(id), event });
+  });
 });
 
-/** POST /api/sprints/:id/complete — emits `sprint.completed`. */
+/**
+ * POST /api/sprints/:id/complete — emits `sprint.completed`. With `{ moveUnfinishedTo }` (a sprint of the same project
+ * that isn't closed, or `null` for the backlog), every issue in the sprint that isn't done is moved there first, each
+ * with its own `issue.sprintChanged`. Without it they stay in the sprint.
+ */
 planningRouter.post('/sprints/:id/complete', async (c) => {
   const id = c.req.param('id');
-  if (!(await planningRepo.getSprint(id))) return c.json({ error: 'Not found' }, 404);
-  const event = await engine.emitEvent({ actor: { kind: 'user', userId: c.get('user').id }, subject: { type: 'sprint', id }, payload: { type: 'sprint.completed', sprintId: id } });
-  return c.json({ sprint: await planningRepo.getSprint(id), event });
+  const body = await c.req.json<{ moveUnfinishedTo?: unknown }>().catch(() => null);
+  return withSprintLock(async () => {
+    const sprint = await planningRepo.getSprint(id);
+    if (!sprint) return c.json({ error: 'Not found' }, 404);
+    const actor = { kind: 'user' as const, userId: c.get('user').id };
+    const target = body?.moveUnfinishedTo;
+    const movedIssueIds: string[] = [];
+    if (target !== undefined) {
+      if (target !== null) {
+        const to = typeof target === 'string' && target !== id ? await planningRepo.getSprint(target) : undefined;
+        if (!to || to.projectId !== sprint.projectId || to.state === 'closed') return c.json({ error: 'Unfinished work can only move to the backlog or an open sprint of this project' }, 400);
+      }
+      const [workflow, categories] = await Promise.all([workflowRepo.getWorkflow(), workflowRepo.listStatusCategories()]);
+      const doneCategories = new Set(categories.filter((cat) => cat.type === 'done').map((cat) => cat.id));
+      const doneStatuses = new Set(workflow.statuses.filter((s) => doneCategories.has(s.categoryId)).map((s) => s.id));
+      for (const issue of await issueRepo.list(sprint.projectId)) {
+        if (issue.sprintId !== id || doneStatuses.has(issue.statusId)) continue;
+        await engine.emitEvent({ actor, subject: { type: 'issue', id: issue.id }, payload: { type: 'issue.sprintChanged', issueId: issue.id, fromSprintId: id, toSprintId: (target as string | null) ?? undefined } });
+        movedIssueIds.push(issue.id);
+      }
+    }
+    const event = await engine.emitEvent({ actor, subject: { type: 'sprint', id }, payload: { type: 'sprint.completed', sprintId: id } });
+    return c.json({ sprint: await planningRepo.getSprint(id), event, movedIssueIds });
+  });
 });
 
 // ---- Saved views / filters ----------------------------------------------------

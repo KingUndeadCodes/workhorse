@@ -496,6 +496,16 @@
       "dropped": "{title} se movió a {section}.",
       "cancelled": "Movimiento cancelado.",
       "hint": "Las flechas mueven el foco, Espacio recoge o suelta una tarjeta, Enter la abre."
+    },
+    "startBlocked": "Completa {name} primero",
+    "completeDialog": {
+      "title": "¿Completar {name}?",
+      "moveLabel": "Mover las tareas sin terminar a",
+      "allDone": "Todo en este sprint está terminado.",
+      "unfinished": {
+        "one": "{count} tarea de este sprint no está terminada.",
+        "other": "{count} tareas de este sprint no están terminadas."
+      }
     }
   },
   "agentForm": {

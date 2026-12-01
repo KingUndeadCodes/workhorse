@@ -487,6 +487,15 @@
       "dropped": "「{title}」を「{section}」に移動しました。",
       "cancelled": "移動をキャンセルしました。",
       "hint": "矢印キーでフォーカスを移動し、スペースキーでカードを持ち上げたり置いたりします。Enter キーで開きます。"
+    },
+    "startBlocked": "先に{name}を完了してください",
+    "completeDialog": {
+      "title": "{name}を完了しますか？",
+      "moveLabel": "未完了の課題の移動先",
+      "allDone": "このスプリントの作業はすべて完了しています。",
+      "unfinished": {
+        "other": "このスプリントの{count}件の課題が未完了です。"
+      }
     }
   },
   "agentForm": {

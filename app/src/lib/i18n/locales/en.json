@@ -500,6 +500,16 @@
       "dropped": "Moved {title} to {section}.",
       "cancelled": "Move cancelled.",
       "hint": "Arrow keys move focus, Space picks up or drops a card, Enter opens it."
+    },
+    "startBlocked": "Complete {name} first",
+    "completeDialog": {
+      "title": "Complete {name}?",
+      "moveLabel": "Move unfinished issues to",
+      "allDone": "Everything in this sprint is done.",
+      "unfinished": {
+        "one": "{count} issue in this sprint isn’t done.",
+        "other": "{count} issues in this sprint aren’t done."
+      }
     }
   },
   "agentForm": {

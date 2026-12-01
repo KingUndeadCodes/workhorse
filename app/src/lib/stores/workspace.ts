@@ -480,9 +480,14 @@ export async function startSprint(id: string): Promise<void> {
   replaceSprint(sprint);
 }
 
-export async function completeSprint(id: string): Promise<void> {
-  const { sprint } = await apiCompleteSprint(id);
+/** Completes a sprint. `moveUnfinishedTo` is where what isn't done goes: a sprint's id, or `null` for the backlog. */
+export async function completeSprint(id: string, moveUnfinishedTo?: string | null): Promise<void> {
+  const { sprint, movedIssueIds = [] } = await apiCompleteSprint(id, moveUnfinishedTo);
   replaceSprint(sprint);
+  if (movedIssueIds.length) {
+    const moved = new Set(movedIssueIds);
+    issuesStore.update((list) => list.map((i) => (moved.has(i.id) ? { ...i, sprintId: moveUnfinishedTo ?? undefined } : i)));
+  }
 }
 
 /** Switches one optional module on or off for the whole workspace (owners/admins only — the server enforces it). */
