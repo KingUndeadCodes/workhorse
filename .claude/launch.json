@@ -12,6 +12,18 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "server", "run", "dev"],
       "port": 8787
+    },
+    {
+      "name": "ui-review-api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/skills/ui-review/scripts/sandbox.mjs", "api"],
+      "port": 8791
+    },
+    {
+      "name": "ui-review-app",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/skills/ui-review/scripts/sandbox.mjs", "app"],
+      "port": 5183
     }
   ]
 }

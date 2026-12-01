@@ -58,6 +58,9 @@ export function migrateStateDb(): void {
     `CREATE TABLE IF NOT EXISTS workspace_invites (id TEXT PRIMARY KEY, workspace_id TEXT, email TEXT, role TEXT, invited_by TEXT, created_at TEXT)`,
   );
   run(stateDb, `CREATE UNIQUE INDEX IF NOT EXISTS idx_workspace_invites_email ON workspace_invites(email)`);
+  run(stateDb, `CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, workspace_id TEXT, name TEXT, parent_id TEXT, lead_id TEXT, created_at TEXT)`);
+  run(stateDb, `CREATE TABLE IF NOT EXISTS team_members (team_id TEXT, user_id TEXT, PRIMARY KEY (team_id, user_id))`);
+  run(stateDb, `CREATE TABLE IF NOT EXISTS team_loans (team_id TEXT, user_id TEXT, ends_at TEXT NOT NULL, PRIMARY KEY (team_id, user_id))`);
   run(
     stateDb,
     `CREATE TABLE IF NOT EXISTS agents (
@@ -213,6 +216,7 @@ export function migrateStateDb(): void {
   // Every list/count read is scoped to one recipient and ordered newest-first — this is the
   // one index that query actually needs.
   run(stateDb, `CREATE INDEX IF NOT EXISTS idx_notifications_recipient ON notifications(recipient_user_id, created_at)`);
+  addColumnIfMissing('notifications', 'team_details', 'TEXT'); // JSON, set on team notifications
   run(
     stateDb,
     `CREATE TABLE IF NOT EXISTS webhook_deliveries (

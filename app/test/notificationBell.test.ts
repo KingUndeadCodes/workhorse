@@ -363,3 +363,54 @@ describe('keyboard', () => {
     view.destroy();
   });
 });
+
+describe('team notifications', () => {
+  const teamRow = (kind: string, over: Record<string, unknown> = {}) =>
+    row({
+      kind, eventId: undefined, issueId: undefined, issueKey: undefined, issueTitle: undefined, projectId: undefined,
+      team: { id: 't2', name: 'Platform', actorId: 'u1', userId: 'u2' }, teamName: 'Platform', subjectName: 'Grace', ...over,
+    } as never);
+  const text = (el: Element) => el.querySelector('.notif-line')!.textContent!.replace(/\s+/g, ' ').trim();
+
+  it('says what happened and to which team, never calling it a deleted issue', async () => {
+    const view = await openPanel([teamRow('teamAdded'), teamRow('teamRemoved'), teamRow('teamMemberJoined'), teamRow('teamLeadChanged')]);
+    expect(rows(view).map(text)).toEqual([
+      'Ada added you to a team', 'Ada removed you from a team', 'Ada added Grace to your team', 'Ada made Grace lead of your team',
+    ]);
+    expect(rows(view).map((r) => r.querySelector('.notif-issue')!.textContent!.trim())).toEqual(['Platform', 'Platform', 'Platform', 'Platform']);
+    view.destroy();
+  });
+
+  it('words loans, with the date one lasts to', async () => {
+    const until = new Date(2099, 4, 4, 23, 59).toISOString();
+    const view = await openPanel([
+      teamRow('teamLoaned', { team: { id: 't2', name: 'Platform', actorId: 'u1', until } }),
+      teamRow('teamMemberLoaned'),
+      teamRow('teamLoanEnded'),
+    ]);
+    expect(rows(view).map(text)).toEqual(['Ada lent you to a team until May 4, 2099', 'Ada lent Grace to your team', 'Ada ended your loan to a team']);
+    view.destroy();
+  });
+
+  it('words it to you when you are the new lead', async () => {
+    const view = await openPanel([teamRow('teamLeadChanged', { recipientUserId: 'me', team: { id: 't2', name: 'Platform', actorId: 'u1', userId: 'me' } })]);
+    expect(text(rows(view)[0])).toBe('Ada made you a team lead');
+    view.destroy();
+  });
+
+  it('opens the team in Settings when clicked, fetching the teams again', async () => {
+    const list = vi.spyOn(api, 'listTeams').mockResolvedValue([]);
+    ws.selectedIssueId.set('i9');
+    ws.currentView.set('board');
+    ws.settingsJumpTab.set(null);
+    const view = await openPanel([teamRow('teamAdded')]);
+    (rows(view)[0] as HTMLElement).click();
+    await vi.waitFor(() => expect(get(ws.currentView)).toBe('settings'));
+    expect(get(ws.settingsJumpTab)).toBe('Teams');
+    expect(get(ws.teamToOpen)).toBe('t2');
+    expect(get(ws.selectedIssueId)).toBeNull();
+    expect(ws.switchProject).not.toHaveBeenCalled();
+    expect(list).toHaveBeenCalled();
+    view.destroy();
+  });
+});

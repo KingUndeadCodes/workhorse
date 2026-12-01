@@ -866,3 +866,41 @@ describe('activity', () => {
     view.destroy();
   });
 });
+
+describe('moving between tickets with the panel open', () => {
+  it('does not carry an unsubmitted time log over to the next ticket', async () => {
+    const view = await open({ flags: { timeTracking: true } });
+    ws.issuesStore.set([issue(), issue({ id: 'i2', key: 'PRJ-2' })]);
+    const box = (placeholder: 'number' | 'note') => view.q<HTMLInputElement>(placeholder === 'number' ? 'input.inline-input.small[type="number"]' : 'input.inline-input[type="text"]:not(.small)');
+    view.qa<HTMLButtonElement>('button').find((b) => /advanced/i.test(b.textContent ?? ''))?.click();
+    await view.settle();
+    await set(view, box('number')!, '3');
+    await set(view, box('note')!, 'half done');
+    ws.selectedIssueId.set('i2');
+    await view.settle();
+    expect(box('number')!.value).toBe('');
+    expect(box('note')!.value).toBe('');
+    view.destroy();
+  });
+
+  it('sends label picks one at a time, each save keeping the ones before', async () => {
+    const answers: (() => void)[] = [];
+    vi.mocked(api.updateIssue).mockReset().mockImplementation((id, changes) => new Promise((resolve) => answers.push(() => resolve({ issue: issue({ ...changes, id }) } as never))));
+    ws.labels.set([{ id: 'l1', name: 'bug' }, { id: 'l2', name: 'ux' }] as never);
+    const view = await open({ flags: { labels: true } });
+    view.q<HTMLButtonElement>('.label-control .add')!.click();
+    await view.settle();
+    const boxes = () => view.qa<HTMLInputElement>('.label-control .option input');
+    boxes()[0].click();
+    await view.settle();
+    boxes()[1].click();
+    await view.settle();
+    expect(boxes().map((b) => b.checked)).toEqual([true, true]);
+    expect(vi.mocked(api.updateIssue).mock.calls).toEqual([['i1', { labelIds: ['l1'] }]]);
+    answers[0]();
+    await vi.waitFor(() => expect(vi.mocked(api.updateIssue).mock.calls[1]).toEqual(['i1', { labelIds: ['l1', 'l2'] }]));
+    answers[1]();
+    await view.settle();
+    view.destroy();
+  });
+});

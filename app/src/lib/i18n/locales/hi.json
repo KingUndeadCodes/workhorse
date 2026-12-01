@@ -100,7 +100,8 @@
     "shareView": "सबके साथ साझा करें",
     "viewFailed": "व्यू अपडेट नहीं हो सके",
     "tokenNoMatch": "{token} के लिए कोई मिलान नहीं",
-    "suggestions": "खोज सुझाव"
+    "suggestions": "खोज सुझाव",
+    "sectionTeam": "टीम"
   },
   "issueCard": {
     "moveToTitle": "इसमें ले जाएँ…",
@@ -173,7 +174,8 @@
       "webhooks": "वेबहुक",
       "features": "सुविधाएँ",
       "members": "सदस्य",
-      "profile": "प्रोफ़ाइल"
+      "profile": "प्रोफ़ाइल",
+      "teams": "टीमें"
     },
     "appearance": {
       "themeLabel": "थीम",
@@ -243,7 +245,8 @@
       "Agents": "AI एजेंट जो इश्यू पर काम कर सकते हैं।",
       "Git": "GitHub जोड़ें ताकि इश्यू से ब्रांच बन सकें।",
       "Webhooks": "घटनाएँ होने पर किसी अन्य सेवा को HTTP अनुरोध भेजें।",
-      "Features": "सभी के लिए Workhorse के हिस्सों को चालू या बंद करें।"
+      "Features": "सभी के लिए Workhorse के हिस्सों को चालू या बंद करें।",
+      "Teams": "आपका वर्कस्पेस कैसे व्यवस्थित है। टीमें लोगों को खोजने और काम सौंपने में मदद करती हैं; इनसे किसी की पहुँच नहीं बदलती।"
     },
     "emptyLabels": "अभी कोई लेबल नहीं है। नीचे एक जोड़ें।",
     "emptyFields": "अभी कोई कस्टम फ़ील्ड नहीं है। नीचे एक जोड़ें।",
@@ -748,7 +751,15 @@
       "statusChanged": "ने स्थिति बदली",
       "resolved": "ने इसे हल किया",
       "commented": "ने टिप्पणी की",
-      "mentioned": "ने आपको मेंशन किया"
+      "mentioned": "ने आपको मेंशन किया",
+      "teamAdded": "ने आपको एक टीम में जोड़ा",
+      "teamRemoved": "ने आपको एक टीम से हटाया",
+      "teamMemberJoined": "ने {name} को आपकी टीम में जोड़ा",
+      "teamLeadChanged": "ने {name} को आपकी टीम का लीड बनाया",
+      "teamLeadYou": "ने आपको टीम लीड बनाया",
+      "teamLoaned": "ने आपको {date} तक के लिए एक टीम में भेजा",
+      "teamLoanEnded": "ने एक टीम में आपकी अस्थायी अवधि समाप्त की",
+      "teamMemberLoaned": "ने {name} को अस्थायी रूप से आपकी टीम में भेजा"
     },
     "automation": "ऑटोमेशन",
     "unreadCount": "{count} अपठित",
@@ -776,7 +787,9 @@
     "openIssues": {
       "one": "{count} खुला इश्यू",
       "other": "{count} खुले इश्यू"
-    }
+    },
+    "teams": "टीमें",
+    "noTeams": "कोई नहीं"
   },
   "linkedIssues": {
     "addButton": "इश्यू लिंक करें",
@@ -888,6 +901,42 @@
   "assigneePicker": {
     "searchPlaceholder": "लोगों को खोजें…",
     "assignToMe": "मुझे असाइन करें",
-    "noMatches": "कोई मेल नहीं खाता"
+    "noMatches": "कोई मेल नहीं खाता",
+    "teamPeople": {
+      "one": "{count} व्यक्ति",
+      "other": "{count} लोग"
+    }
+  },
+  "teams": {
+    "people": {
+      "one": "{count} व्यक्ति",
+      "other": "{count} लोग"
+    },
+    "nameLabel": "नाम",
+    "parentLabel": "किसके अंतर्गत",
+    "topLevel": "शीर्ष स्तर",
+    "leadLabel": "लीड",
+    "noLead": "कोई लीड नहीं",
+    "leadName": "लीड: {name}",
+    "membersLabel": "सदस्य",
+    "addMe": "मुझे जोड़ें",
+    "noMembers": "इस टीम में अभी कोई नहीं है।",
+    "newPlaceholder": "नई टीम का नाम",
+    "addButton": "टीम जोड़ें",
+    "deleteButton": "टीम हटाएँ",
+    "deleteConfirm": "“{name}” टीम हटाएँ? इसकी उप-टीमें एक स्तर ऊपर चली जाएँगी। कोई व्यक्ति या इश्यू नहीं हटेगा।",
+    "empty": "इस वर्कस्पेस में अभी कोई टीम नहीं है।",
+    "emptyOwner": "अभी कोई टीम नहीं है। एक टीम जोड़ें, फिर वर्कस्पेस की बनावट दिखाने के लिए उसके अंदर और टीमें रखें।",
+    "ownerOnly": "केवल वर्कस्पेस का मालिक टीमें बदल सकता है।",
+    "saveFailed": "टीम सहेजी नहीं जा सकी।",
+    "fromSubteams": "उप-टीमों से",
+    "onLoan": "अस्थायी रूप से शामिल",
+    "onLoanUntil": "{date} तक अस्थायी रूप से शामिल",
+    "loanEndsLabel": "समाप्ति",
+    "loanEndsFor": "{name} की अस्थायी अवधि की समाप्ति तारीख",
+    "lendPerson": "किसी को अस्थायी रूप से भेजें…",
+    "lendButton": "भेजें",
+    "endLoan": "अवधि समाप्त करें",
+    "endLoanFor": "{name} की अस्थायी अवधि समाप्त करें"
   }
 }

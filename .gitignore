@@ -5,6 +5,7 @@ build/
 server/data/
 server/coverage/
 app/coverage/
+.ui-review/
 *.log
 .env
 PROBLEMS.md

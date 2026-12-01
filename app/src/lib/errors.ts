@@ -34,7 +34,11 @@ export function installGlobalErrorHandlers(target: Window = window): () => void 
     pushToast(message, 'error');
   };
   const onRejection = (e: Event) => report((e as PromiseRejectionEvent).reason);
-  const onError = (e: Event) => report((e as ErrorEvent).error ?? new Error((e as ErrorEvent).message));
+  const onError = (e: Event) => {
+    // The browser sends this as an error when watching sizes has to put a measurement off to the next frame. Nothing failed.
+    if (/^ResizeObserver loop/.test((e as ErrorEvent).message ?? '')) return;
+    report((e as ErrorEvent).error ?? new Error((e as ErrorEvent).message));
+  };
   target.addEventListener('unhandledrejection', onRejection);
   target.addEventListener('error', onError);
   return () => {

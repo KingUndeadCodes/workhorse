@@ -14,6 +14,7 @@ vi.mock('../src/lib/stores/notifications', async (importOriginal) => ({
 vi.mock('../src/lib/stores/workspace', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/lib/stores/workspace')>()),
   initWorkspace: vi.fn(),
+  refreshTeams: vi.fn(),
 }));
 
 import * as api from '../src/lib/api';
@@ -176,6 +177,15 @@ describe('live messages', () => {
     const notification = { id: 'n1' };
     socket.receive({ kind: 'notification', notification });
     expect(notif.receiveLiveNotification).toHaveBeenCalledWith(notification);
+  });
+
+  it('fetches the teams again for a team notification, and only for those', async () => {
+    const socket = await connected();
+    vi.mocked(ws.refreshTeams).mockClear();
+    socket.receive({ kind: 'notification', notification: { id: 'n1', issueId: 'i1' } });
+    expect(ws.refreshTeams).not.toHaveBeenCalled();
+    socket.receive({ kind: 'notification', notification: { id: 'n2', team: { id: 't1' } } });
+    expect(ws.refreshTeams).toHaveBeenCalledTimes(1);
   });
 
   it('survives a malformed message', async () => {

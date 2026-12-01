@@ -99,7 +99,8 @@
     "shareView": "与所有人共享",
     "viewFailed": "无法更新视图",
     "tokenNoMatch": "没有匹配 {token}",
-    "suggestions": "搜索建议"
+    "suggestions": "搜索建议",
+    "sectionTeam": "团队"
   },
   "issueCard": {
     "moveToTitle": "移动到…",
@@ -171,7 +172,8 @@
       "webhooks": "Webhook",
       "features": "功能",
       "members": "成员",
-      "profile": "个人资料"
+      "profile": "个人资料",
+      "teams": "团队"
     },
     "appearance": {
       "themeLabel": "主题",
@@ -241,7 +243,8 @@
       "Agents": "可以处理问题的 AI 代理。",
       "Git": "连接 GitHub,让问题可以创建分支。",
       "Webhooks": "事件发生时向其他服务发送 HTTP 请求。",
-      "Features": "为所有人开启或关闭 Workhorse 的部分功能。"
+      "Features": "为所有人开启或关闭 Workhorse 的部分功能。",
+      "Teams": "工作区的组织结构。团队便于查找和分配成员，不会改变任何人的访问权限。"
     },
     "emptyLabels": "还没有标签。请在下方添加。",
     "emptyFields": "还没有自定义字段。请在下方添加。",
@@ -738,7 +741,15 @@
       "statusChanged": "更改了状态",
       "resolved": "解决了该问题",
       "commented": "发表了评论",
-      "mentioned": "提到了你"
+      "mentioned": "提到了你",
+      "teamAdded": "将你加入了团队",
+      "teamRemoved": "将你移出了团队",
+      "teamMemberJoined": "将 {name} 加入了你的团队",
+      "teamLeadChanged": "将 {name} 设为你团队的负责人",
+      "teamLeadYou": "将你设为团队负责人",
+      "teamLoaned": "将你借调到一个团队，直到 {date}",
+      "teamLoanEnded": "结束了你的团队借调",
+      "teamMemberLoaned": "将 {name} 借调到你的团队"
     },
     "automation": "自动化",
     "unreadCount": "{count} 条未读",
@@ -765,7 +776,9 @@
     "disabled": "已停用",
     "openIssues": {
       "other": "{count} 个未完成问题"
-    }
+    },
+    "teams": "团队",
+    "noTeams": "无"
   },
   "linkedIssues": {
     "addButton": "关联问题",
@@ -877,6 +890,40 @@
   "assigneePicker": {
     "searchPlaceholder": "搜索成员…",
     "assignToMe": "分配给我",
-    "noMatches": "没有匹配的成员"
+    "noMatches": "没有匹配的成员",
+    "teamPeople": {
+      "other": "{count} 人"
+    }
+  },
+  "teams": {
+    "people": {
+      "other": "{count} 人"
+    },
+    "nameLabel": "名称",
+    "parentLabel": "上级团队",
+    "topLevel": "顶级",
+    "leadLabel": "负责人",
+    "noLead": "无负责人",
+    "leadName": "负责人：{name}",
+    "membersLabel": "成员",
+    "addMe": "添加我自己",
+    "noMembers": "该团队还没有成员。",
+    "newPlaceholder": "新团队名称",
+    "addButton": "添加团队",
+    "deleteButton": "删除团队",
+    "deleteConfirm": "删除团队“{name}”？其子团队将上移一级。不会删除任何成员或事项。",
+    "empty": "此工作区还没有团队。",
+    "emptyOwner": "还没有团队。添加一个团队，再在其下嵌套其他团队，以呈现工作区的组织结构。",
+    "ownerOnly": "只有工作区所有者可以修改团队。",
+    "saveFailed": "无法保存团队。",
+    "fromSubteams": "来自子团队",
+    "onLoan": "临时借调",
+    "onLoanUntil": "借调至 {date}",
+    "loanEndsLabel": "结束日期",
+    "loanEndsFor": "{name} 的借调结束日期",
+    "lendPerson": "选择要借调的人…",
+    "lendButton": "借调",
+    "endLoan": "结束借调",
+    "endLoanFor": "结束 {name} 的借调"
   }
 }

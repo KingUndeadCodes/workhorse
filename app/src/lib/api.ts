@@ -29,6 +29,7 @@ import type {
   FilterQuery,
   Sprint,
   StatusCategory,
+  Team,
   User,
   WebhookDelivery,
   WebhookSubscription,
@@ -61,6 +62,7 @@ export interface Bootstrap {
   workflow: Workflow;
   projects: Project[];
   currentProjectId: string;
+  teams: Team[];
   issueTypes: IssueType[];
   labels: Label[];
   fieldDefinitions: FieldDefinition[];
@@ -402,6 +404,9 @@ export interface NotificationWithContext extends Notification {
   fromStatusName?: string;
   /** Only set for `kind === 'commented' | 'mentioned'` — a short excerpt of the comment body. */
   commentPreview?: string;
+  /** Set for team notifications: the team's name, and who the news is about. */
+  teamName?: string;
+  subjectName?: string;
 }
 
 export function fetchNotifications(limit = 20, offset = 0): Promise<{ notifications: NotificationWithContext[]; hasMore: boolean }> {
@@ -475,6 +480,36 @@ export function createBranch(issueId: string, name?: string): Promise<{ branch: 
 }
 export function deleteBranch(issueId: string): Promise<{ ok: true }> {
   return del(`/issues/${issueId}/branch`);
+}
+
+// ---- Teams -------------------------------------------------------------------
+
+/** What can be set on a team; `null` clears the parent or the lead. */
+export interface TeamChanges {
+  name?: string;
+  parentId?: string | null;
+  leadId?: string | null;
+  memberIds?: string[];
+}
+export function listTeams(): Promise<Team[]> {
+  return get('/teams');
+}
+export function createTeam(team: TeamChanges & { name: string }): Promise<Team> {
+  return post('/teams', team);
+}
+export function updateTeam(id: string, changes: TeamChanges): Promise<Team> {
+  return patch(`/teams/${id}`, changes);
+}
+/** Lends someone to a team until `endsAt` (an ISO moment), or moves the end of their loan there. */
+export function lendToTeam(teamId: string, userId: string, endsAt: string): Promise<Team> {
+  return put(`/teams/${teamId}/loans/${userId}`, { endsAt });
+}
+export function endTeamLoan(teamId: string, userId: string): Promise<Team> {
+  return del(`/teams/${teamId}/loans/${userId}`);
+}
+/** Answers with every remaining team: deleting one moves its sub-teams. */
+export function deleteTeam(id: string): Promise<Team[]> {
+  return del(`/teams/${id}`);
 }
 
 // ---- Workspace membership ---------------------------------------------------

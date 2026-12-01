@@ -94,6 +94,11 @@
     replyingToId = null;
     activityTab = 'comments';
     draftComment = '';
+    // Anything typed but not submitted belongs to the ticket it was typed on.
+    worklogHours = '';
+    worklogNote = '';
+    branchNameDraft = '';
+    descriptionError = '';
   }
 
   let activityTab: 'comments' | 'activity' = 'comments';
@@ -262,7 +267,7 @@
 
   function handlePriorityChange(value: string) {
     if (!issue) return;
-    updateIssue(issue.id, { priority: value as typeof issue.priority });
+    return updateIssue(issue.id, { priority: value as typeof issue.priority });
   }
 
   /** Svelte action: closes a popover on any click outside the node it's attached to. */
@@ -368,19 +373,23 @@
     branch = null;
   }
 
+  // Each bound to its issue when made: a save waiting its turn may be sent after the panel has moved to another.
+  const assigneeSaver = (issueId: string) => (assigneeIds: string[]) => updateIssue(issueId, { assigneeIds });
+  const labelSaver = (issueId: string) => (labelIds: string[]) => updateIssue(issueId, { labelIds });
+
   function handleEpicChange(value: string) {
     if (!issue) return;
-    updateIssue(issue.id, { parentId: value || null } as Partial<Issue>);
+    return updateIssue(issue.id, { parentId: value || null } as Partial<Issue>);
   }
 
   function handleSprintChange(value: string) {
     if (!issue) return;
-    updateIssue(issue.id, { sprintId: value || null } as Partial<Issue>);
+    return updateIssue(issue.id, { sprintId: value || null } as Partial<Issue>);
   }
 
   function handlePointsChange(value: string) {
     if (!issue) return;
-    updateIssue(issue.id, { storyPoints: value ? Number(value) : null });
+    return updateIssue(issue.id, { storyPoints: value ? Number(value) : null });
   }
 
   function handleDueDateChange(e: Event) {
@@ -391,14 +400,16 @@
 
   function handleFieldChange(fieldId: string, value: string) {
     if (!issue) return;
-    setIssueField(issue.id, fieldId, value);
+    return setIssueField(issue.id, fieldId, value);
   }
 
   async function submitWorklog() {
     if (!issue) return;
     const hours = Number(worklogHours);
     if (!hours || hours <= 0) return;
-    await logWork(issue.id, Math.round(hours * 3600), worklogNote.trim() || undefined);
+    const loggedOn = issue.id;
+    await logWork(loggedOn, Math.round(hours * 3600), worklogNote.trim() || undefined);
+    if (issue?.id !== loggedOn) return; // moved on while it saved: what is in the boxes now is the new ticket's
     worklogHours = '';
     worklogNote = '';
   }
@@ -462,12 +473,15 @@
       <div class="field-grid">
         <div class="field assignee-field">
           <span class="field-label">{$t('issueDrawer.assigneesLabel')}</span>
-          <AssigneePicker value={issue.assigneeIds} onChange={(ids) => updateIssue(issue.id, { assigneeIds: ids })} />
+          <!-- Rebuilt per issue, so an open list and its search don't follow along to the next one. -->
+          {#key issue.id}
+            <AssigneePicker includeTeams saveKey="issue-assignees:{issue.id}" value={issue.assigneeIds} onChange={assigneeSaver(issue.id)} />
+          {/key}
         </div>
         {#if $featureFlags.labels}
           <div class="field">
             <span class="field-label">{$t('issueDrawer.labelsLabel')}</span>
-            <LabelPicker selectedIds={issue.labelIds} onChange={(ids) => updateIssue(issue.id, { labelIds: ids })} />
+            <LabelPicker saveKey="issue-labels:{issue.id}" selectedIds={issue.labelIds} onChange={labelSaver(issue.id)} />
           </div>
         {/if}
         {#if !isEpic && (epics.length || issue.parentId)}

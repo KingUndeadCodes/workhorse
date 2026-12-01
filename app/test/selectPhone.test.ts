@@ -24,6 +24,29 @@ describe('Select on a phone', () => {
     view.destroy();
   });
 
+  it('goes back to the saved value when the change is not taken', async () => {
+    const view = render(Select as never, { value: 'a', options, ariaLabel: 'Letter', onChange: vi.fn() } as never);
+    const native = view.q<HTMLSelectElement>('select')!;
+    native.value = 'b';
+    native.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(native.value).toBe('a'));
+    view.destroy();
+  });
+
+  it('keeps the pick on screen while it is being saved', async () => {
+    let refuse!: () => void;
+    const onChange = vi.fn(() => new Promise<void>((resolve) => (refuse = resolve)));
+    const view = render(Select as never, { value: 'a', options, ariaLabel: 'Letter', onChange } as never);
+    const native = view.q<HTMLSelectElement>('select')!;
+    native.value = 'b';
+    native.dispatchEvent(new Event('change'));
+    await view.settle();
+    expect(native.value).toBe('b');
+    refuse(); // settled, and `value` never moved
+    await vi.waitFor(() => expect(native.value).toBe('a'));
+    view.destroy();
+  });
+
   it('applies a tone as inline style', () => {
     const view = render(Select as never, { value: 'a', options, ariaLabel: 'Letter', onChange: vi.fn(), tone: 'background:red' } as never);
     expect(view.q('select')!.getAttribute('style')).toContain('background');

@@ -3,6 +3,7 @@ import type { AuthVariables } from '../auth/middleware';
 import { issueRepo, notificationRepo, userRepo, workflowRepo } from '../container';
 import { getEventById } from '../eventLog';
 import { actorForEvent, computeNotificationContext } from '../services/notificationContext';
+import { teamNotificationContext } from '../services/teamNotifications';
 import type { Notification } from '../domain';
 
 export const notificationsRouter = new Hono<{ Variables: AuthVariables }>();
@@ -19,7 +20,8 @@ const MAX_LIMIT = 100;
  * show up as "about a since-removed issue" instead of vanishing from someone's list.
  */
 async function enrichNotification(n: Notification) {
-  const [issue, event] = await Promise.all([issueRepo.get(n.issueId), Promise.resolve(getEventById(n.eventId))]);
+  if (n.team) return { ...n, ...(await teamNotificationContext(n)) };
+  const [issue, event] = await Promise.all([n.issueId ? issueRepo.get(n.issueId) : undefined, n.eventId ? getEventById(n.eventId) : undefined]);
   const actor = event ? await actorForEvent(event, userRepo) : undefined;
   const context = await computeNotificationContext(event, issue, actor, workflowRepo);
   return { ...n, ...context };

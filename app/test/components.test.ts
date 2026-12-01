@@ -55,6 +55,7 @@ beforeEach(() => {
   ws.users.set([]);
   ws.agents.set([]);
   ws.workspaceMembers.set([]);
+  ws.teams.set([]);
   ws.automationRules.set([]);
   ws.selectedIssueId.set(null);
   closeProfileCard();
@@ -476,6 +477,36 @@ describe('ProfileCard', () => {
     expect(card.textContent).toContain('Ada Lovelace');
     expect(card.querySelector('a[href="mailto:ada@example.com"]')).not.toBeNull();
     expect(card.textContent).toMatch(/1 open issue/i); // the done one doesn't count
+    view.destroy();
+  });
+
+  it("lists the person's own teams with where they sit, and marks the ones they lead", async () => {
+    const team = (id: string, name: string, memberIds: string[], parentId?: string, leadId?: string) => ({ id, workspaceId: 'w', name, memberIds, parentId, leadId, createdAt: '' });
+    ws.users.set([person]);
+    ws.teams.set([team('t1', 'Engineering', []), team('t2', 'Platform', ['u1'], 't1', 'u1'), team('t3', 'Design', ['u1']), team('t4', 'Sales', ['u9'])]);
+    const view = render(ProfileCard as never);
+    openProfileCard('u1', trigger());
+    await view.settle();
+    // Sorted by path; Engineering isn't listed on its own just because Ada is in a team under it.
+    expect([...document.body.querySelectorAll('.card .team')].map((e) => e.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Design', 'Engineering / PlatformLead']);
+
+    ws.teams.set([team('t4', 'Sales', ['u9'])]);
+    await view.settle();
+    expect(document.body.querySelector('.card .teams-fact dd')!.textContent!.trim()).toBe('None');
+
+    ws.teams.set([]);
+    await view.settle();
+    expect(document.body.querySelector('.card .teams-fact')).toBeNull();
+    view.destroy();
+  });
+
+  it('shows no teams line for an agent', async () => {
+    ws.users.set([bot]);
+    ws.teams.set([{ id: 't1', workspaceId: 'w', name: 'Engineering', memberIds: [], createdAt: '' }]);
+    const view = render(ProfileCard as never);
+    openProfileCard('a1', trigger());
+    await view.settle();
+    expect(document.body.querySelector('.card .teams-fact')).toBeNull();
     view.destroy();
   });
 

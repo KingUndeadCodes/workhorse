@@ -1,6 +1,6 @@
 /**
  * The search box's mini language: free words search titles and keys, and `key:value` words filter, like `assignee:ada`,
- * `label:bug`, `priority:high`, `type:story`, `status:"in progress"`. Values can be a prefix of the name (`assignee:ad`), are
+ * `label:bug`, `priority:high`, `type:story`, `status:"in progress"`, `team:platform` (anyone in it or its sub-teams). Values can be a prefix of the name (`assignee:ad`), are
  * case-insensitive, and are quoted when they contain a space. A value inside closed quotes must be exactly that name
  * (`assignee:"Leon"` does not match "Leon Slavin"); an unquoted one may be just its start. `assignee:me` means the signed-in person.
  *
@@ -8,10 +8,10 @@
  * already understand, and `suggest`/`applySuggestion` drive the predictive dropdown.
  */
 
-export type SearchKey = 'assignee' | 'label' | 'priority' | 'type' | 'status';
-export const SEARCH_KEYS: readonly SearchKey[] = ['assignee', 'label', 'priority', 'type', 'status'];
+export type SearchKey = 'assignee' | 'team' | 'label' | 'priority' | 'type' | 'status';
+export const SEARCH_KEYS: readonly SearchKey[] = ['assignee', 'team', 'label', 'priority', 'type', 'status'];
 
-const ALIASES: Record<string, SearchKey> = { assignee: 'assignee', label: 'label', priority: 'priority', type: 'type', status: 'status' };
+const ALIASES: Record<string, SearchKey> = { assignee: 'assignee', team: 'team', label: 'label', priority: 'priority', type: 'type', status: 'status' };
 
 /** What the words can be matched against: people, labels, issue types, statuses; priorities are fixed. */
 export interface SearchCatalog {
@@ -21,6 +21,8 @@ export interface SearchCatalog {
   labels: { id: string; name: string; color?: string }[];
   types: { id: string; name: string }[];
   statuses: { id: string; name: string }[];
+  /** The workspace's teams; `memberIds` counts the people in their sub-teams too. */
+  teams?: { id: string; name: string; memberIds: string[] }[];
   /** Which keys to offer in suggestions (a project can switch labels or priority off); every key still works when typed. */
   keys?: readonly SearchKey[];
 }
@@ -119,6 +121,9 @@ export interface ResolvedQuery {
   priorities?: string[];
   issueTypeIds?: string[];
   statusIds?: string[];
+  teamIds?: string[];
+  /** Set with {@link teamIds}: the people those teams hold. An issue matches if one of them is assigned, on top of any `assignee:` filter. */
+  teamMemberIds?: string[];
   /** Filter words that matched nothing, as typed (`label:bugz`). */
   invalid: string[];
 }
@@ -146,6 +151,11 @@ export function resolveQuery(text: string, catalog: SearchCatalog): ResolvedQuer
   out.priorities = list('priority');
   out.issueTypeIds = list('type');
   out.statusIds = list('status');
+  out.teamIds = list('team');
+  if (out.teamIds) {
+    const people = [...new Set((catalog.teams ?? []).filter((t) => out.teamIds!.includes(t.id)).flatMap((t) => t.memberIds))];
+    out.teamMemberIds = people.length ? people : [NO_MATCH]; // a team with nobody in it has no issues, not all of them
+  }
   return out;
 }
 
@@ -157,6 +167,8 @@ function resolveValue(key: SearchKey, value: string, c: SearchCatalog, exact = f
       if (value.includes('@')) return c.users.filter((u) => u.email?.toLowerCase() === value.toLowerCase()).map((u) => u.id);
       // Quoted, a person is matched by their display name alone; unquoted, the start of their email name counts too.
       return pick(c.users, exact ? (u) => [u.name] : userNames, value, exact).map((u) => u.id);
+    case 'team':
+      return pick(c.teams ?? [], (t) => [t.name], value, exact).map((t) => t.id);
     case 'label':
       return pick(c.labels, (l) => [l.name], value, exact).map((l) => l.id);
     case 'priority':
@@ -208,6 +220,8 @@ function valuesFor(key: SearchKey, c: SearchCatalog): ValueOption[] {
       // Two people with one name can only be told apart by email, so that is what gets inserted (and shown beside them).
       return c.users.map((u) => ({ id: u.id, label: u.name, ...(shared.has(norm(u.name)) && u.email ? { word: u.email, detail: u.email } : {}), person: { id: u.id, name: u.name, avatarUrl: u.avatarUrl } }));
     }
+    case 'team':
+      return (c.teams ?? []).map((t) => ({ id: t.id, label: t.name }));
     case 'label':
       return c.labels.map((l) => ({ id: l.id, label: l.name, color: l.color }));
     case 'priority':
@@ -233,7 +247,7 @@ export function tokenAt(text: string, caret: number): Token | undefined {
  */
 function appliedValues(text: string, at: Token, ticked: Partial<Record<SearchKey, readonly string[]>>, c: SearchCatalog): Partial<Record<SearchKey, Set<string>>> {
   const rest = resolveQuery(text.slice(0, at.start) + ' ' + text.slice(at.end), c);
-  const typed: Record<SearchKey, string[] | undefined> = { assignee: rest.assigneeIds, label: rest.labelIds, priority: rest.priorities, type: rest.issueTypeIds, status: rest.statusIds };
+  const typed: Record<SearchKey, string[] | undefined> = { assignee: rest.assigneeIds, team: rest.teamIds, label: rest.labelIds, priority: rest.priorities, type: rest.issueTypeIds, status: rest.statusIds };
   const out: Partial<Record<SearchKey, Set<string>>> = {};
   for (const key of SEARCH_KEYS) out[key] = new Set([...(typed[key] ?? []), ...(ticked[key] ?? [])].filter((id) => id !== NO_MATCH));
   return out;
@@ -246,7 +260,7 @@ function appliedValues(text: string, at: Token, ticked: Partial<Record<SearchKey
  *  - an empty box -> the keys, so people can see what is possible.
  */
 export function suggest(text: string, caret: number, catalog: SearchCatalog, limit = 8, ticked: Partial<Record<SearchKey, readonly string[]>> = {}): FilterSuggestion[] {
-  const keys = catalog.keys ?? SEARCH_KEYS;
+  const keys = catalog.keys ?? SEARCH_KEYS.filter((k) => k !== 'team' || !!catalog.teams?.length);
   const token = tokenAt(text, caret);
   if (!token) return text.trim() === '' ? keys.map((key) => ({ kind: 'key', key, label: `${key}:`, insert: `${key}:` })) : [];
   const applied = appliedValues(text, token, ticked, catalog);
@@ -321,6 +335,8 @@ const exactWordFor = (key: SearchKey, id: string, c: SearchCatalog): string | un
       if (!u) return undefined;
       return sharedNames(c).has(norm(u.name)) && u.email ? u.email : q(u.name);
     }
+    case 'team':
+      return q(c.teams?.find((t) => t.id === id)?.name);
     case 'label':
       return q(c.labels.find((l) => l.id === id)?.name);
     case 'priority':

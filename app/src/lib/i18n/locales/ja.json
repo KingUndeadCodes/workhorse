@@ -99,7 +99,8 @@
     "shareView": "全員と共有",
     "viewFailed": "ビューを更新できませんでした",
     "tokenNoMatch": "{token} に一致するものがありません",
-    "suggestions": "検索候補"
+    "suggestions": "検索候補",
+    "sectionTeam": "チーム"
   },
   "issueCard": {
     "moveToTitle": "移動先…",
@@ -171,7 +172,8 @@
       "webhooks": "Webhook",
       "features": "機能",
       "members": "メンバー",
-      "profile": "プロフィール"
+      "profile": "プロフィール",
+      "teams": "チーム"
     },
     "appearance": {
       "themeLabel": "テーマ",
@@ -241,7 +243,8 @@
       "Agents": "課題に取り組める AI エージェント。",
       "Git": "GitHub を接続して、課題からブランチを作成できるようにします。",
       "Webhooks": "イベント発生時に別のサービスへ HTTP リクエストを送信します。",
-      "Features": "Workhorse の機能を全員に対してオン・オフします。"
+      "Features": "Workhorse の機能を全員に対してオン・オフします。",
+      "Teams": "ワークスペースの組織構成です。チームはメンバーの検索や割り当てに役立ちます。アクセス権は変わりません。"
     },
     "emptyLabels": "ラベルはまだありません。下から追加してください。",
     "emptyFields": "カスタムフィールドはまだありません。下から追加してください。",
@@ -738,7 +741,15 @@
       "statusChanged": "さんがステータスを変更しました",
       "resolved": "さんが解決しました",
       "commented": "さんがコメントしました",
-      "mentioned": "さんがあなたにメンションしました"
+      "mentioned": "さんがあなたにメンションしました",
+      "teamAdded": "さんがあなたをチームに追加しました",
+      "teamRemoved": "さんがあなたをチームから外しました",
+      "teamMemberJoined": "さんが{name}さんをあなたのチームに追加しました",
+      "teamLeadChanged": "さんが{name}さんをあなたのチームのリーダーにしました",
+      "teamLeadYou": "さんがあなたをチームリーダーにしました",
+      "teamLoaned": "さんがあなたを{date}までチームに一時参加させました",
+      "teamLoanEnded": "さんがあなたのチームへの一時参加を終了しました",
+      "teamMemberLoaned": "さんが{name}さんをあなたのチームに一時参加させました"
     },
     "automation": "自動化",
     "unreadCount": "未読 {count} 件",
@@ -765,7 +776,9 @@
     "disabled": "無効",
     "openIssues": {
       "other": "未完了の課題 {count} 件"
-    }
+    },
+    "teams": "チーム",
+    "noTeams": "なし"
   },
   "linkedIssues": {
     "addButton": "課題をリンク",
@@ -877,6 +890,40 @@
   "assigneePicker": {
     "searchPlaceholder": "メンバーを検索…",
     "assignToMe": "自分に割り当てる",
-    "noMatches": "該当するメンバーがいません"
+    "noMatches": "該当するメンバーがいません",
+    "teamPeople": {
+      "other": "{count}人"
+    }
+  },
+  "teams": {
+    "people": {
+      "other": "{count}人"
+    },
+    "nameLabel": "名前",
+    "parentLabel": "上位チーム",
+    "topLevel": "最上位",
+    "leadLabel": "リーダー",
+    "noLead": "リーダーなし",
+    "leadName": "リーダー: {name}",
+    "membersLabel": "メンバー",
+    "addMe": "自分を追加",
+    "noMembers": "このチームにはまだ誰もいません。",
+    "newPlaceholder": "新しいチーム名",
+    "addButton": "チームを追加",
+    "deleteButton": "チームを削除",
+    "deleteConfirm": "チーム「{name}」を削除しますか？サブチームは1つ上の階層に移動します。メンバーや課題は削除されません。",
+    "empty": "このワークスペースにはまだチームがありません。",
+    "emptyOwner": "チームはまだありません。チームを追加し、その下に別のチームを配置して組織構成を表しましょう。",
+    "ownerOnly": "チームを変更できるのはワークスペースのオーナーだけです。",
+    "saveFailed": "チームを保存できませんでした。",
+    "fromSubteams": "サブチームから",
+    "onLoan": "一時参加",
+    "onLoanUntil": "{date}まで一時参加",
+    "loanEndsLabel": "終了日",
+    "loanEndsFor": "{name}の一時参加の終了日",
+    "lendPerson": "一時参加させる人を選択…",
+    "lendButton": "参加させる",
+    "endLoan": "終了する",
+    "endLoanFor": "{name}の一時参加を終了"
   }
 }

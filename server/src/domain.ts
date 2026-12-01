@@ -12,4 +12,5 @@ export { parseMentionedUserIds, replaceMentions } from '../../domain/mentions';
 export { PROJECT_COLORS, DEFAULT_FEATURE_FLAGS } from '../../domain/project';
 export { dedupeBoardColumns } from '../../domain/board';
 export { normalizeEmail } from '../../domain/user';
+export { MAX_TEAM_DEPTH, MAX_TEAM_LOAN_DAYS, MAX_TEAM_NAME_LENGTH, activeLoans, canNestTeam, teamOwnPeopleIds, flattenTeamTree, teamDepth, teamHeight, teamNameKey, teamPath, teamPeopleIds, teamSubtreeIds } from '../../domain/team';
 export { DEFAULT_WORKSPACE_FEATURE_FLAGS } from '../../domain/workspace';

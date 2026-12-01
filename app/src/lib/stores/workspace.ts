@@ -20,6 +20,7 @@ import type {
   FilterQuery,
   Sprint,
   StatusCategory,
+  Team,
   User,
   WebhookSubscriptionPublic,
   Workflow,
@@ -30,7 +31,7 @@ import type {
   WorkspaceMember,
   WorkspaceRole,
 } from '$domain';
-import { DEFAULT_FEATURE_FLAGS, DEFAULT_WORKSPACE_FEATURE_FLAGS } from '$domain';
+import { activeLoans, DEFAULT_FEATURE_FLAGS, DEFAULT_WORKSPACE_FEATURE_FLAGS } from '$domain';
 import {
   addAttachment as apiAddAttachment,
   AuthError,
@@ -46,6 +47,13 @@ import {
   deleteComment as apiDeleteComment,
   deleteIssue as apiDeleteIssue,
   createProject as apiCreateProject,
+  createTeam as apiCreateTeam,
+  listTeams as apiListTeams,
+  lendToTeam as apiLendToTeam,
+  endTeamLoan as apiEndTeamLoan,
+  updateTeam as apiUpdateTeam,
+  deleteTeam as apiDeleteTeam,
+  type TeamChanges,
   createWorkspaceInvite as apiCreateWorkspaceInvite,
   fetchBootstrap,
   getGitRepoLink,
@@ -89,7 +97,7 @@ export const currentView = writable<'board' | 'backlog' | 'settings' | 'stats' |
  * type below can be shared: 'Git' is the workspace-level GitHub connections tab, the project's own repo link
  * is 'ProjectGit'.
  */
-export const SETTINGS_TABS = ['Profile', 'Appearance', 'Project', 'ProjectGit', 'Members', 'Labels', 'Fields', 'Workflow', 'Automations', 'Agents', 'Git', 'Webhooks', 'Features'] as const;
+export const SETTINGS_TABS = ['Profile', 'Appearance', 'Project', 'ProjectGit', 'Members', 'Teams', 'Labels', 'Fields', 'Workflow', 'Automations', 'Agents', 'Git', 'Webhooks', 'Features'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 /**
@@ -112,6 +120,22 @@ export const workspaceFeatures = derived(workspace, ($w) => $w?.featureFlags ?? 
 export const isWorkspaceAdmin = derived([workspaceMembers, currentUser], ([$members, $me]) => {
   const role = $members.find((m) => m.userId === $me?.id)?.role;
   return role === 'owner' || role === 'admin';
+});
+/** Whether the signed-in user owns the workspace, which is what changing teams takes. */
+export const isWorkspaceOwner = derived([workspaceMembers, currentUser], ([$members, $me]) => $members.find((m) => m.userId === $me?.id)?.role === 'owner');
+/** The workspace's organizational structure: nested teams, a flat list linked by `parentId`. */
+export const teams = writable<Team[]>([]);
+
+// A loan can run out while the app is open, and nothing is sent when it does. So when the next one is due, it is dropped
+// here, which updates everything built on the teams: counts, search, the profile card.
+let loanTimer: ReturnType<typeof setTimeout> | undefined;
+teams.subscribe((list) => {
+  clearTimeout(loanTimer);
+  const now = Date.now();
+  const next = Math.min(...list.flatMap((t) => activeLoans(t, now)).map((l) => Date.parse(l.endsAt)));
+  if (!Number.isFinite(next)) return;
+  // setTimeout can't count past about 24 days; waking early just schedules the rest.
+  loanTimer = setTimeout(() => teams.update((all) => all.map((t) => ({ ...t, loans: activeLoans(t) }))), Math.min(next - now + 50, 2 ** 31 - 1));
 });
 /** Pending signup pre-approvals — not part of bootstrap (owner/admin-only data, fetched on demand when the Members settings tab mounts for one). */
 export const workspaceInvites = writable<WorkspaceInvite[]>([]);
@@ -179,6 +203,7 @@ export async function initWorkspace(): Promise<void> {
     const freshSelf = data.users.find((u) => u.id === get(currentUser)?.id);
     if (freshSelf) setCurrentUser(freshSelf);
     workspaceMembers.set(data.workspaceMembers);
+    teams.set(data.teams ?? []);
     agents.set(data.agents);
     agentRuns.set(data.agentRuns);
     statusCategories.set(data.statusCategories);
@@ -471,6 +496,45 @@ export async function updateWorkspaceMemberRole(userId: string, role: WorkspaceR
 export async function removeWorkspaceMember(userId: string): Promise<void> {
   await apiRemoveWorkspaceMember(userId);
   workspaceMembers.update((list) => list.filter((m) => m.userId !== userId));
+  // The server takes them out of their teams too.
+  teams.update((list) => list.map((t) => ({ ...t, memberIds: t.memberIds.filter((id) => id !== userId), loans: t.loans?.filter((l) => l.userId !== userId), leadId: t.leadId === userId ? undefined : t.leadId })));
+}
+
+/** A team for Settings' Teams tab to open next time it can — set by clicking a notification about it. Cleared by that tab. */
+export const teamToOpen = writable<string | null>(null);
+
+/** Fetches the teams again. Used on hearing that one changed; if it fails, what is already loaded stays. */
+export async function refreshTeams(): Promise<void> {
+  try {
+    teams.set(await apiListTeams());
+  } catch {
+    // The next full load brings them up to date.
+  }
+}
+
+export async function createTeam(team: TeamChanges & { name: string }): Promise<Team> {
+  const created = await apiCreateTeam(team);
+  teams.update((list) => [...list, created]);
+  return created;
+}
+
+export async function updateTeam(id: string, changes: TeamChanges): Promise<void> {
+  const updated = await apiUpdateTeam(id, changes);
+  teams.update((list) => list.map((t) => (t.id === id ? updated : t)));
+}
+
+export async function lendToTeam(teamId: string, userId: string, endsAt: string): Promise<void> {
+  const updated = await apiLendToTeam(teamId, userId, endsAt);
+  teams.update((list) => list.map((t) => (t.id === teamId ? updated : t)));
+}
+
+export async function endTeamLoan(teamId: string, userId: string): Promise<void> {
+  const updated = await apiEndTeamLoan(teamId, userId);
+  teams.update((list) => list.map((t) => (t.id === teamId ? updated : t)));
+}
+
+export async function deleteTeam(id: string): Promise<void> {
+  teams.set(await apiDeleteTeam(id));
 }
 
 export async function fetchWorkspaceInvites(): Promise<void> {

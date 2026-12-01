@@ -100,7 +100,11 @@ process.on('uncaughtException', (err) => {
 
 const port = Number(process.env.PORT ?? 8787);
 
-const httpServer = serve({ fetch: app.fetch, port }, (info) => {
+// Every interface unless WORKHORSE_HOST names one (/ui-review's throwaway copy listens on this computer only). Not plain
+// HOST: some shells and build tools set that to the machine's name.
+const hostname = process.env.WORKHORSE_HOST?.trim() || undefined;
+
+const httpServer = serve({ fetch: app.fetch, port, hostname }, (info) => {
   console.log(`Workhorse API listening on http://localhost:${info.port}`);
 });
 initWebSocketServer(httpServer);

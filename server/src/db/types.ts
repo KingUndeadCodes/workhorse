@@ -40,6 +40,23 @@ export interface DB {
     created_at: string | null;
     password_changed_at: number | null;
   };
+  teams: {
+    id: string;
+    workspace_id: string | null;
+    name: string | null;
+    parent_id: string | null;
+    lead_id: string | null;
+    created_at: string | null;
+  };
+  team_members: {
+    team_id: string;
+    user_id: string;
+  };
+  team_loans: {
+    team_id: string;
+    user_id: string;
+    ends_at: string;
+  };
   workspace_members: {
     workspace_id: string;
     user_id: string;
@@ -282,6 +299,7 @@ export interface DB {
     recipient_user_id: string | null;
     event_id: string | null;
     issue_id: string | null;
+    team_details: string | null;
     kind: string | null;
     read: number | null;
     read_at: string | null;

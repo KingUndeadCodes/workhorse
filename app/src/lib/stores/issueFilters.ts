@@ -1,9 +1,9 @@
 import { derived, writable, type Readable } from 'svelte/store';
-import type { FilterQuery, Issue, Sprint } from '$domain';
+import { teamPeopleIds, type FilterQuery, type Issue, type Sprint } from '$domain';
 import { NO_MATCH, resolveQuery, stripFilterWords, type SearchCatalog, type SearchKey } from '../searchQuery';
 import { displayName, splitHumansAndAgents } from '../util';
 import { currentUser } from './auth';
-import { featureFlags, issueTypes, labels, users, workflow } from './workspace';
+import { featureFlags, issueTypes, labels, teams, users, workflow } from './workspace';
 
 /**
  * Shared search/filter state for Board.svelte, MobileBoard.svelte, and Backlog.svelte — one
@@ -19,6 +19,9 @@ export interface IssueFilterState {
   priorities: string[];
   issueTypeIds: string[];
   statusIds: string[];
+  /** Only in {@link effectiveFilters}, from typed `team:` words (the box's text is what is stored and saved): those teams, and the people in them. */
+  teamIds?: string[];
+  teamMemberIds?: string[];
 }
 
 function emptyFilters(): IssueFilterState {
@@ -45,6 +48,7 @@ export function issueMatchesFilters(issue: Issue, filters: IssueFilterState): bo
   const query = filters.query.trim().toLowerCase();
   if (query && !issue.title.toLowerCase().includes(query) && !issue.key.toLowerCase().includes(query)) return false;
   if (filters.assigneeIds.length && !issue.assigneeIds.some((id) => filters.assigneeIds.includes(id))) return false;
+  if (filters.teamMemberIds?.length && !issue.assigneeIds.some((id) => filters.teamMemberIds!.includes(id))) return false;
   if (filters.labelIds.length && !issue.labelIds.some((id) => filters.labelIds.includes(id))) return false;
   if (filters.priorities.length && !filters.priorities.includes(issue.priority)) return false;
   if (filters.issueTypeIds.length && !filters.issueTypeIds.includes(issue.issueTypeId)) return false;
@@ -94,16 +98,17 @@ export function scopeIssues(issues: Issue[], activeSprint: Sprint | undefined, s
 }
 
 /** What the search words can mean right now: the people, labels, types and statuses of the open project, and who is signed in. */
-export const searchCatalog: Readable<SearchCatalog> = derived([users, labels, issueTypes, workflow, currentUser, featureFlags], ([$users, $labels, $types, $workflow, $me, $flags]) => {
+export const searchCatalog: Readable<SearchCatalog> = derived([users, labels, issueTypes, workflow, currentUser, featureFlags, teams], ([$users, $labels, $types, $workflow, $me, $flags, $teams]) => {
   const epicId = $types.find((t) => t.name === 'Epic')?.id;
   // `label:` is only worth suggesting when there are labels to complete it with.
-  const keys: SearchKey[] = ['assignee', ...($flags.labels && $labels.length > 0 ? (['label'] as const) : []), ...($flags.priority ? (['priority'] as const) : []), 'type', 'status'];
+  const keys: SearchKey[] = ['assignee', ...($teams.length > 0 ? (['team'] as const) : []), ...($flags.labels && $labels.length > 0 ? (['label'] as const) : []), ...($flags.priority ? (['priority'] as const) : []), 'type', 'status'];
   return {
     users: splitHumansAndAgents($users).humans.map((u) => ({ id: u.id, name: displayName(u), email: u.email, avatarUrl: u.avatarUrl })),
     me: $me?.id,
     labels: $labels.map((l) => ({ id: l.id, name: l.name, color: l.color })),
     types: $types.filter((t) => t.id !== epicId).map((t) => ({ id: t.id, name: t.name })),
     statuses: ($workflow?.statuses ?? []).map((s) => ({ id: s.id, name: s.name })),
+    teams: $teams.map((t) => ({ id: t.id, name: t.name, memberIds: teamPeopleIds($teams, t.id) })),
     keys,
   };
 });
@@ -129,6 +134,7 @@ export function mergeSearch(filters: IssueFilterState, catalog: SearchCatalog): 
     priorities: both(filters.priorities, r.priorities),
     issueTypeIds: both(filters.issueTypeIds, r.issueTypeIds),
     statusIds: both(filters.statusIds, r.statusIds),
+    ...(r.teamMemberIds ? { teamIds: r.teamIds, teamMemberIds: r.teamMemberIds } : {}),
   };
 }
 
@@ -136,5 +142,5 @@ export const effectiveFilters: Readable<IssueFilterState> = derived([issueFilter
 
 /** How many filter choices are applied, the typed ones included (they show ticked in the Filters panel); for the Filters button's badge. The search words themselves aren't counted. */
 export const activeFilterCount: Readable<number> = derived(effectiveFilters, (f) =>
-  [f.assigneeIds, f.labelIds, f.priorities, f.issueTypeIds, f.statusIds].reduce((n, ids) => n + ids.filter((id) => id !== NO_MATCH).length, 0),
+  [f.assigneeIds, f.teamIds ?? [], f.labelIds, f.priorities, f.issueTypeIds, f.statusIds].reduce((n, ids) => n + ids.filter((id) => id !== NO_MATCH).length, 0),
 );

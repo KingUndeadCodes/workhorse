@@ -17,6 +17,7 @@ import { NotificationRepository } from './repositories/NotificationRepository';
 import { PlanningRepository } from './repositories/PlanningRepository';
 import { ProjectRepository } from './repositories/ProjectRepository';
 import { UserGitConnectionRepository } from './repositories/UserGitConnectionRepository';
+import { TeamRepository } from './repositories/TeamRepository';
 import { UserRepository } from './repositories/UserRepository';
 import { WebhookDeliveryRepository } from './repositories/WebhookDeliveryRepository';
 import { WebhookRepository } from './repositories/WebhookRepository';
@@ -48,6 +49,7 @@ export function registerSafely(label: string, register: () => void): void {
 
 export let workspaceRepo: WorkspaceRepository;
 export let userRepo: UserRepository;
+export let teamRepo: TeamRepository;
 export let agentRepo: AgentRepository;
 export let agentRunRepo: AgentRunRepository;
 export let workflowRepo: WorkflowRepository;
@@ -89,6 +91,7 @@ export let agentRuntimes: AgentRuntimeRegistry;
 export function initContainer(): void {
   workspaceRepo = new WorkspaceRepository(db);
   userRepo = new UserRepository(db);
+  teamRepo = new TeamRepository(db);
   agentRepo = new AgentRepository(db);
   agentRunRepo = new AgentRunRepository(db);
   workflowRepo = new WorkflowRepository(db);

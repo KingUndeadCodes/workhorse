@@ -1,13 +1,14 @@
 <script lang="ts">
+  import { activeLoans, teamPath } from '$domain';
   import { fade, fly } from 'svelte/transition';
   import { dur } from '../motion';
   import { onMount, tick } from 'svelte';
   import Avatar from './Avatar.svelte';
   import Icon from './Icon.svelte';
   import { closeProfileCard, openProfileCard, profileCard } from '../stores/profileCard';
-  import { agents, issuesStore, statusCategories, users, workflow, workspaceMembers } from '../stores/workspace';
+  import { agents, issuesStore, statusCategories, teams, users, workflow, workspaceMembers } from '../stores/workspace';
   import { isMobile } from '../stores/viewport';
-  import { displayName, openAssignedIssueCount } from '../util';
+  import { displayName, formatDay, openAssignedIssueCount } from '../util';
   import { locale, t, tn } from '../i18n';
 
   /**
@@ -28,6 +29,16 @@
   $: agent = person?.kind === 'agent' ? $agents.find((a) => a.userId === person!.id) : undefined;
   $: role = person ? $workspaceMembers.find((m) => m.userId === person!.id)?.role : undefined;
   $: openIssues = person ? openAssignedIssueCount(person.id, $issuesStore, $workflow, $statusCategories) : 0;
+  // The teams they are in themselves, each shown with where it sits. Being in a sub-team isn't listed again for its parents.
+  $: memberOf = person
+    ? $teams
+        .flatMap((team) => {
+          const loan = activeLoans(team).find((l) => l.userId === person!.id);
+          if (!loan && !team.memberIds.includes(person!.id)) return [];
+          return [{ id: team.id, path: teamPath($teams, team.id).join(' / '), leads: team.leadId === person!.id, loanedUntil: loan?.endsAt }];
+        })
+        .sort((a, b) => a.path.localeCompare(b.path))
+    : [];
   $: createdAt = person?.createdAt ? new Date(person.createdAt) : undefined;
   $: memberSince = createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt.toLocaleDateString($locale, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
   // A person who has since been removed leaves nothing to show — don't keep an empty card open.
@@ -157,6 +168,19 @@
       {/if}
       {#if memberSince}<div><dt>{$t('profileCard.memberSince')}</dt><dd>{memberSince}</dd></div>{/if}
       <div><dt>{$t('profileCard.assigned')}</dt><dd>{$tn('profileCard.openIssues', openIssues)}</dd></div>
+      <!-- Only people can be in teams, and a workspace without any has nothing to say about it. -->
+      {#if person.kind === 'human' && $teams.length > 0}
+        <div class="teams-fact">
+          <dt>{$t('profileCard.teams')}</dt>
+          <dd>
+            {#each memberOf as team (team.id)}
+              <span class="team">{team.path}{#if team.leads}<span class="lead">{$t('teams.leadLabel')}</span>{/if}{#if team.loanedUntil}<span class="loan-until">{$t('teams.onLoanUntil', { date: formatDay(team.loanedUntil, $locale) })}</span>{/if}</span>
+            {:else}
+              {$t('profileCard.noTeams')}
+            {/each}
+          </dd>
+        </div>
+      {/if}
       {#if agent}
         <div><dt>{$t('profileCard.model')}</dt><dd class="mono">{agent.model}</dd></div>
         {#if !agent.enabled}<div><dt>{$t('profileCard.status')}</dt><dd>{$t('profileCard.disabled')}</dd></div>{/if}
@@ -184,6 +208,10 @@
   dd { margin: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; color: var(--text); }
   dd a { color: var(--accent-strong); text-decoration: none; }
   dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .team { display: block; }
+  .team + .team { margin-top: 4px; }
+  .loan-until { display: block; font-size: var(--fs-xs); color: var(--text-3); }
+  .lead { margin-left: 6px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-2); background: var(--surface-sunken); border-radius: var(--r-pill); padding: 1px 7px; white-space: nowrap; }
   .mono { font-family: Mono, ui-monospace, monospace; font-size: var(--fs-sm); }
 
   .backdrop { position: fixed; inset: 0; z-index: 59; background: var(--backdrop); }

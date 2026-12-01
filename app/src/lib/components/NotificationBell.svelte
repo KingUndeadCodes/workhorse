@@ -15,8 +15,8 @@
     notificationsLoaded,
     unreadCount,
   } from '../stores/notifications';
-  import { currentProjectId, currentView, selectedIssueId, switchProject, users } from '../stores/workspace';
-  import { formatRelativeDate } from '../util';
+  import { currentProjectId, currentView, refreshTeams, selectedIssueId, settingsJumpTab, switchProject, teamToOpen, users } from '../stores/workspace';
+  import { formatDay, formatRelativeDate } from '../util';
   import { locale, t, tn } from '../i18n';
 
   /**
@@ -40,6 +40,13 @@
     resolved: 'check',
     commented: 'comment',
     mentioned: 'reply',
+    teamAdded: 'users',
+    teamRemoved: 'users',
+    teamMemberJoined: 'users',
+    teamLeadChanged: 'users',
+    teamLoaned: 'users',
+    teamLoanEnded: 'users',
+    teamMemberLoaned: 'users',
   };
 
   // Built once per users change, so each row's avatar lookup is O(1). The picture isn't sent with a notification (it can be megabytes), so it comes from the users the app already has.
@@ -49,6 +56,9 @@
   function actorLabel(n: NotificationWithContext): string {
     return n.actorName ?? (n.actorKind === 'automation' ? $t('notifications.automation') : $t('notifications.unknownActor'));
   }
+
+  /** The text key for what happened. Becoming the lead yourself is worded to you rather than about you. */
+  const actionKey = (n: NotificationWithContext) => `notifications.actions.${n.kind === 'teamLeadChanged' && n.team?.userId === n.recipientUserId ? 'teamLeadYou' : n.kind}`;
 
   type Bucket = 'today' | 'yesterday' | 'thisWeek' | 'earlier';
   /** Which day-group a notification falls in, by calendar day rather than hours ago, so 11pm last night is "Yesterday" at 9am. */
@@ -102,10 +112,18 @@
   async function openNotification(n: NotificationWithContext) {
     close();
     await markRead(n.id);
+    if (n.team) {
+      void refreshTeams();
+      teamToOpen.set(n.team.id);
+      settingsJumpTab.set('Teams');
+      $currentView = 'settings';
+      $selectedIssueId = null;
+      return;
+    }
     if (!n.projectId) return; // the issue this was about has since been deleted — nothing to open
     if (n.projectId !== $currentProjectId) await switchProject(n.projectId);
     $currentView = 'board';
-    $selectedIssueId = n.issueId;
+    $selectedIssueId = n.issueId ?? null;
   }
 
   function focusRow() {
@@ -208,9 +226,11 @@
                   <span class="kind-badge kind-{n.kind}"><Icon name={ICON_BY_KIND[n.kind]} size={9} /></span>
                 </span>
                 <div class="notif-body">
-                  <div class="notif-line"><strong class="notif-actor">{actorLabel(n)}</strong> <span class="notif-action">{$t(`notifications.actions.${n.kind}`)}</span></div>
+                  <div class="notif-line"><strong class="notif-actor">{actorLabel(n)}</strong> <span class="notif-action">{$t(actionKey(n), { name: n.subjectName ?? $t('notifications.unknownActor'), date: n.team?.until ? formatDay(n.team.until, $locale) : '' })}</span></div>
                   <div class="notif-issue">
-                    {#if n.issueKey}
+                    {#if n.team}
+                      <span class="issue-title">{n.teamName ?? n.team.name}</span>
+                    {:else if n.issueKey}
                       <span class="issue-key mono">{n.issueKey}</span>{#if n.issueTitle}<span class="issue-title">{n.issueTitle}</span>{/if}
                     {:else}
                       <span class="issue-deleted">{$t('notifications.deletedIssue')}</span>
@@ -309,6 +329,8 @@
   .kind-resolved { color: var(--success); }
   .kind-commented { color: var(--text-2); }
   .kind-mentioned { color: var(--warning); }
+  .kind-teamAdded, .kind-teamMemberJoined, .kind-teamLeadChanged, .kind-teamLoaned, .kind-teamMemberLoaned { color: var(--accent-strong); }
+  .kind-teamRemoved, .kind-teamLoanEnded { color: var(--text-3); }
 
   .notif-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .notif-line { font-size: var(--fs-md); line-height: 1.4; color: var(--text-2); }

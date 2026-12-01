@@ -13,7 +13,8 @@
   export let value: string;
   export let options: { value: string; label: string }[];
   export let ariaLabel: string;
-  export let onChange: (value: string) => void;
+  /** One that saves must return its promise: a phone's menu waits for it before showing what was saved. */
+  export let onChange: (value: string) => unknown;
   export let tone = '';
 
   let open = false;
@@ -37,6 +38,21 @@
     items[next]?.focus();
   }
 
+  let nativeChoices = 0;
+  /**
+   * The phone's own picker keeps what was picked even if saving it fails. So once the save has settled it is set back to
+   * `value`, which by then is the new choice if it was saved and the old one if not. Until then the pick stays on screen.
+   */
+  async function chooseNative(select: HTMLSelectElement) {
+    const choice = ++nativeChoices;
+    try {
+      await onChange(select.value); // a failure carries on to the app-wide handler, which reports it
+    } finally {
+      await tick();
+      if (choice === nativeChoices) select.value = value; // not if something else has been picked since
+    }
+  }
+
   function choose(v: string, close: () => void) {
     if (v !== value) onChange(v);
     close();
@@ -44,7 +60,7 @@
 </script>
 
 {#if $isMobile}
-  <select class="native" aria-label={ariaLabel} {value} style={tone || undefined} on:change={(e) => onChange(e.currentTarget.value)}>
+  <select class="native" aria-label={ariaLabel} {value} style={tone || undefined} on:change={(e) => chooseNative(e.currentTarget)}>
     {#each options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
   </select>
 {:else}

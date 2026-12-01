@@ -24,6 +24,7 @@
   $: sharedPeople = sharedNames($searchCatalog);
   const KEY_SECTION: Record<SearchKey, string> = {
     assignee: 'filters.sectionAssignee',
+    team: 'filters.sectionTeam',
     label: 'filters.sectionLabel',
     priority: 'filters.sectionPriority',
     type: 'filters.sectionType',

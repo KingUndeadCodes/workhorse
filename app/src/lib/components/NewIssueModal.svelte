@@ -97,7 +97,7 @@
       {#if !isEpic}
         <div class="field">
           <span>{$t('newIssueModal.assigneesLabel')}</span>
-          <AssigneePicker value={assigneeIds} onChange={(ids) => (assigneeIds = ids)} />
+          <AssigneePicker includeTeams value={assigneeIds} onChange={(ids) => (assigneeIds = ids)} />
         </div>
       {/if}
       {#if $featureFlags.labels}

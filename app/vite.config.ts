@@ -214,8 +214,15 @@ function compileBeforeStylePlugin(): Plugin {
   };
 }
 
+// Where the API is. These two are only set by /ui-review, which runs a second dev server beside the usual one against a
+// throwaway copy of the API (see .claude/skills/ui-review/scripts/sandbox.mjs).
+const apiUrl = process.env.WORKHORSE_API || 'http://localhost:8787';
+const reviewScripts = process.env.UI_REVIEW_SCRIPTS;
+
 // https://vite.dev/config/
 export default defineConfig({
+  // Two dev servers sharing a dependency cache upset each other, so a second one is given its own.
+  ...(process.env.VITE_CACHE_DIR ? { cacheDir: process.env.VITE_CACHE_DIR } : {}),
   plugins: [svelte(), compileBeforeStylePlugin(), uiConfigHtmlPlugin(), localeCompletenessPlugin()],
   resolve: {
     alias: {
@@ -227,11 +234,11 @@ export default defineConfig({
       // The shared code in ../domain sits outside this folder. Vite only lets it through once it has seen a file import it,
       // so name it here too, or a request made before that (just after a restart) is refused. Only that folder: the rest of
       // the repository, including the server's data, stays off limits. Setting `allow` replaces the default, hence '.'.
-      allow: ['.', '../domain'],
+      allow: ['.', '../domain', ...(reviewScripts ? [reviewScripts] : [])], // the last lets a review load its page checks
     },
     proxy: {
-      '/api': 'http://localhost:8787',
-      '/ws': { target: 'ws://localhost:8787', ws: true },
+      '/api': apiUrl,
+      '/ws': { target: apiUrl.replace(/^http/, 'ws'), ws: true },
     },
   },
   optimizeDeps: {

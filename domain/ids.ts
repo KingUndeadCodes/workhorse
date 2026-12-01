@@ -6,6 +6,7 @@
 
 export type WorkspaceId = string;
 export type UserId = string;
+export type TeamId = string;
 export type ProjectId = string;
 export type IssueId = string;
 export type IssueTypeId = string;

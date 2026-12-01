@@ -3,12 +3,14 @@
   import BottomSheet from './BottomSheet.svelte';
   import Icon from './Icon.svelte';
   import Popover from './ui/Popover.svelte';
+  import { teamPeopleIds, type Team, type User } from '$domain';
   import { profileTrigger } from '../actions/profileTrigger';
+  import { latestList, pendingLists, saveList } from '../stores/pendingLists';
   import { currentUser } from '../stores/auth';
-  import { issuesStore, users } from '../stores/workspace';
+  import { issuesStore, teams, users } from '../stores/workspace';
   import { isMobile } from '../stores/viewport';
   import { displayName, splitHumansAndAgents } from '../util';
-  import { t } from '../i18n';
+  import { t, tn } from '../i18n';
 
   /**
    * Who an issue is assigned to: the chosen people as removable chips with their avatars, and a "+ Add" button that opens a
@@ -18,10 +20,29 @@
    * In the list: type to filter by name or email; Up and Down move, Enter picks or unpicks, Escape closes. "Assign to me" comes
    * first, then the people who already have the most issues in this project, then the rest alphabetically. Two people with the
    * same name are told apart by their email. Agents can't be assignees; they are attached separately.
+   *
+   * With `includeTeams`, teams come before the people: picking one adds everyone in it and its sub-teams, and picking it
+   * again once they are all chosen takes them out. Teams settings reuses the picker, without that, to choose members.
    */
   /** The ids of the chosen people. */
   export let value: string[];
-  export let onChange: (ids: string[]) => void;
+  /** Saves a new choice. One that takes a while must return its promise, so that saves are sent one at a time. */
+  export let onChange: (ids: string[]) => unknown;
+  /** Names what is being saved, for choices saved as they are made, so a save under way outlives this picker. See pendingLists. */
+  export let saveKey: string | undefined = undefined;
+  /** What is being chosen, as the list's accessible name and the phone sheet's title. Assignees unless given. */
+  export let label: string | undefined = undefined;
+  /** The text of the quick row that picks yourself. */
+  export let meLabel: string | undefined = undefined;
+  export let includeTeams = false;
+
+  type Row = { key: string; kind: 'me' | 'person'; user: User } | { key: string; kind: 'team'; team: Team; peopleIds: string[] };
+
+  $: title = label ?? $t('issueDrawer.assigneesLabel');
+
+  const ownKey = `picker:${Math.random().toString(36).slice(2, 10)}`;
+  $: key = saveKey ?? ownKey;
+  $: chosen = $pendingLists[key] ?? value;
 
   let open = false;
   let query = '';
@@ -52,16 +73,39 @@
   $: matches = ordered.filter((u) => !q || displayName(u).toLowerCase().includes(q) || (u.email ?? '').toLowerCase().startsWith(q));
   $: me = people.find((u) => u.id === $currentUser?.id);
   // The quick "Assign to me" row, until I am assigned or someone is searching for a name.
-  $: showMe = !!me && !q && !value.includes(me.id);
-  $: rows = [...(showMe && me ? [{ key: '__me', user: me, isMe: true }] : []), ...matches.map((user) => ({ key: user.id, user, isMe: false }))];
+  $: showMe = !!me && !q && !chosen.includes(me.id);
+  // A team with nobody in it has nothing to assign, so it isn't offered.
+  $: teamRows = includeTeams
+    ? [...$teams]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((team) => ({ team, peopleIds: teamPeopleIds($teams, team.id).filter((id) => people.some((u) => u.id === id)) }))
+        .filter((row) => row.peopleIds.length > 0 && (!q || row.team.name.toLowerCase().includes(q)))
+    : [];
+  let rows: Row[] = [];
+  $: rows = [
+    ...(showMe && me ? [{ key: '__me', kind: 'me' as const, user: me }] : []),
+    ...teamRows.map((row) => ({ key: `team:${row.team.id}`, kind: 'team' as const, ...row })),
+    ...matches.map((user) => ({ key: user.id, kind: 'person' as const, user })),
+  ];
   $: if (active >= rows.length) active = Math.max(0, rows.length - 1);
   $: if (!open) {
     query = '';
     active = 0;
   }
 
+  // `onChange` is read as it is now: by the time a waiting save is sent, the prop may be about something else.
+  const change = (ids: string[]) => saveList(key, ids, onChange);
+
   function toggle(userId: string) {
-    onChange(value.includes(userId) ? value.filter((id) => id !== userId) : [...value, userId]);
+    const current = latestList(key, value);
+    change(current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId]);
+  }
+
+  function pick(row: Row) {
+    if (row.kind !== 'team') return toggle(row.user.id);
+    const current = latestList(key, value);
+    const all = row.peopleIds.every((id) => current.includes(id));
+    change(all ? current.filter((id) => !row.peopleIds.includes(id)) : [...new Set([...current, ...row.peopleIds])]);
   }
 
   function handleKeydown(e: KeyboardEvent) {
@@ -71,7 +115,7 @@
       document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault(); // not a form submit: Enter here picks the highlighted person
-      if (rows[active]) toggle(rows[active].user.id);
+      if (rows[active]) pick(rows[active]);
     }
   }
 
@@ -99,9 +143,9 @@
       on:input={() => (active = 0)}
       use:focusOnOpen
     />
-    <ul class="picker-list" id={listId} role="listbox" aria-multiselectable="true" aria-label={$t('issueDrawer.assigneesLabel')}>
+    <ul class="picker-list" id={listId} role="listbox" aria-multiselectable="true" aria-label={title}>
       {#each rows as row, i (row.key)}
-        {@const selected = value.includes(row.user.id)}
+        {@const selected = row.kind === 'team' ? row.peopleIds.every((id) => chosen.includes(id)) : chosen.includes(row.user.id)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
         <li
           id="{listId}-{i}"
@@ -109,15 +153,22 @@
           aria-selected={selected}
           class="picker-row"
           class:active={i === active}
-          class:me={row.isMe}
+          class:me={row.kind === 'me'}
+          class:team={row.kind === 'team'}
           on:mousedown|preventDefault
           on:mousemove={() => (active = i)}
-          on:click={() => toggle(row.user.id)}
+          on:click={() => pick(row)}
         >
-          <Avatar userId={row.user.id} name={displayName(row.user)} avatarUrl={row.user.avatarUrl} size={20} />
-          <span class="picker-name">{row.isMe ? $t('assigneePicker.assignToMe') : displayName(row.user)}</span>
-          {#if !row.isMe && sharedNames.has(displayName(row.user).trim().toLowerCase())}<span class="picker-detail">{row.user.email}</span>{/if}
-          {#if selected && !row.isMe}<span class="picker-check"><Icon name="check" size={13} /></span>{/if}
+          {#if row.kind === 'team'}
+            <span class="picker-team-icon"><Icon name="users" size={13} /></span>
+            <span class="picker-name">{row.team.name}</span>
+            <span class="picker-detail">{$tn('assigneePicker.teamPeople', row.peopleIds.length)}</span>
+          {:else}
+            <Avatar userId={row.user.id} name={displayName(row.user)} avatarUrl={row.user.avatarUrl} size={20} />
+            <span class="picker-name">{row.kind === 'me' ? (meLabel ?? $t('assigneePicker.assignToMe')) : displayName(row.user)}</span>
+            {#if row.kind === 'person' && sharedNames.has(displayName(row.user).trim().toLowerCase())}<span class="picker-detail">{row.user.email}</span>{/if}
+          {/if}
+          {#if selected && row.kind !== 'me'}<span class="picker-check"><Icon name="check" size={13} /></span>{/if}
         </li>
       {:else}
         <li class="picker-empty">{$t('assigneePicker.noMatches')}</li>
@@ -128,7 +179,7 @@
 
 <div class="assignee-picker">
   <div class="assignee-control">
-    {#each value as uid (uid)}
+    {#each chosen as uid (uid)}
       {@const u = $users.find((usr) => usr.id === uid)}
       {#if u}
         <span class="assignee-chip">
@@ -141,7 +192,7 @@
     {#if $isMobile}
       <button type="button" class="assignee-add" aria-expanded={open} on:click={() => (open = !open)}>{$t('issueDrawer.addChip')}</button>
     {:else}
-      <Popover bind:open fixed label={$t('issueDrawer.assigneesLabel')}>
+      <Popover bind:open fixed label={title}>
         <button slot="trigger" type="button" class="assignee-add" data-popover-trigger aria-expanded={open} on:click={() => (open = !open)}>{$t('issueDrawer.addChip')}</button>
         {@render panel()}
       </Popover>
@@ -149,7 +200,7 @@
   </div>
 
   {#if $isMobile}
-    <BottomSheet {open} title={$t('issueDrawer.assigneesLabel')} onClose={() => (open = false)}>
+    <BottomSheet {open} {title} onClose={() => (open = false)}>
       {@render panel()}
     </BottomSheet>
   {/if}
@@ -186,6 +237,7 @@
   .picker-row.me { color: var(--accent-strong); font-weight: 600; border-bottom: 1px solid var(--border); border-radius: var(--r-sm) var(--r-sm) 0 0; margin-bottom: 3px; }
   .picker-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .picker-detail { flex: 1; min-width: 0; font-size: var(--fs-xs); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker-team-icon { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%; background: var(--surface-sunken); color: var(--text-2); }
   .picker-check { margin-left: auto; display: flex; color: var(--accent-strong); }
   .picker-empty { padding: 10px 8px; font-size: var(--fs-sm); color: var(--text-3); }
 

@@ -6,17 +6,24 @@
   import Popover from './ui/Popover.svelte';
   import { isMobile } from '../stores/viewport';
   import { labels } from '../stores/workspace';
+  import { latestList, pendingLists, saveList } from '../stores/pendingLists';
   import { goToNewLabel } from '../actions/quickCreate';
   import { labelChipStyle } from '../util';
   import { t } from '../i18n';
 
   export let selectedIds: string[] = [];
-  export let onChange: (ids: string[]) => void;
+  /** Saves a new choice. One that takes a while must return its promise, so that saves are sent one at a time. */
+  export let onChange: (ids: string[]) => unknown;
+  /** Names what is being saved, for choices saved as they are made, so a save under way outlives this picker. See pendingLists. */
+  export let saveKey: string | undefined = undefined;
   /** Called just before jumping to Settings to create a label, so a modal this sits in can close first. */
   export let onManage: () => void = () => {};
 
   let open = false;
-  $: chosen = selectedIds.map((id) => $labels.find((l) => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l);
+  const ownKey = `picker:${Math.random().toString(36).slice(2, 10)}`;
+  $: key = saveKey ?? ownKey;
+  $: ticked = $pendingLists[key] ?? selectedIds;
+  $: chosen = ticked.map((id) => $labels.find((l) => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l);
 
   function manage() {
     open = false;
@@ -25,7 +32,8 @@
   }
 
   function toggle(id: string) {
-    onChange(selectedIds.includes(id) ? selectedIds.filter((v) => v !== id) : [...selectedIds, id]);
+    const current = latestList(key, selectedIds);
+    saveList(key, current.includes(id) ? current.filter((v) => v !== id) : [...current, id], onChange);
   }
 </script>
 
@@ -42,7 +50,7 @@
       <div class="sheet-list">
         {#each $labels as l (l.id)}
           <label class="option sheet">
-            <input type="checkbox" checked={selectedIds.includes(l.id)} on:change={() => toggle(l.id)} />
+            <input type="checkbox" checked={ticked.includes(l.id)} on:change={() => toggle(l.id)} />
             <span class="dot" style={labelChipStyle(l.color)}></span>{l.name}
           </label>
         {:else}
@@ -59,7 +67,7 @@
       <div class="list">
         {#each $labels as l (l.id)}
           <label class="option">
-            <input type="checkbox" checked={selectedIds.includes(l.id)} on:change={() => toggle(l.id)} />
+            <input type="checkbox" checked={ticked.includes(l.id)} on:change={() => toggle(l.id)} />
             <span class="dot" style={labelChipStyle(l.color)}></span>{l.name}
           </label>
         {:else}

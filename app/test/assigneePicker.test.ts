@@ -12,11 +12,12 @@ beforeEach(() => {
   currentUser.set(person('u1', 'Ada Lovelace'));
   ws.users.set([person('u1', 'Ada Lovelace'), person('u2', 'Grace Hopper'), person('u3', 'Alan Turing'), person('ag1', 'Triage Bot', 'bot@x.com', 'agent')]);
   ws.issuesStore.set([]);
+  ws.teams.set([]);
 });
 
-async function mount(value: string[] = []) {
+async function mount(value: string[] = [], props: Record<string, unknown> = {}) {
   const onChange = vi.fn();
-  const view = render(AssigneePicker as never, { value, onChange });
+  const view = render(AssigneePicker as never, { value, onChange, ...props });
   await view.settle();
   const open = async () => {
     view.q<HTMLButtonElement>('.assignee-add')!.click();
@@ -39,6 +40,51 @@ async function mount(value: string[] = []) {
 }
 
 describe('the assignee picker', () => {
+  it('still builds on a pick being saved after it is closed and made again', async () => {
+    const answers: (() => void)[] = [];
+    const sent: string[][] = [];
+    const onChange = (ids: string[]) => (sent.push(ids), new Promise<void>((resolve) => answers.push(resolve)));
+    const click = async (m: Awaited<ReturnType<typeof mount>>, name: string) => {
+      m.view.qa<HTMLElement>('.picker-row').find((r) => r.textContent!.trim() === name)!.click();
+      await m.view.settle();
+    };
+    const first = await mount([], { onChange, saveKey: 'issue-assignees:rebuilt' });
+    await first.open();
+    await click(first, 'Grace Hopper');
+    first.view.destroy();
+    const second = await mount([], { onChange, saveKey: 'issue-assignees:rebuilt' });
+    expect(second.view.qa('.assignee-chip')).toHaveLength(1);
+    await second.open();
+    await click(second, 'Alan Turing');
+    expect(sent).toEqual([['u2']]);
+    answers[0]();
+    await vi.waitFor(() => expect(sent).toEqual([['u2'], ['u2', 'u3']]));
+    answers[1]();
+    await vi.waitFor(() => expect(second.view.qa('.assignee-chip')).toHaveLength(0));
+    second.view.destroy();
+  });
+
+  it('keeps a first pick when a second is made before it is saved, sending one save at a time', async () => {
+    const answers: (() => void)[] = [];
+    const sent: string[][] = [];
+    const onChange = (ids: string[]) => (sent.push(ids), new Promise<void>((resolve) => answers.push(resolve)));
+    const { view, open } = await mount([], { onChange });
+    await open();
+    const click = async (name: string) => {
+      view.qa<HTMLElement>('.picker-row').find((r) => r.textContent!.trim() === name)!.click();
+      await view.settle();
+    };
+    await click('Grace Hopper');
+    await click('Alan Turing');
+    expect(sent).toEqual([['u2']]); // the second waits for the first
+    expect(view.qa('.assignee-chip')).toHaveLength(2); // both show at once
+    answers[0]();
+    await vi.waitFor(() => expect(sent).toEqual([['u2'], ['u2', 'u3']]));
+    answers[1]();
+    await vi.waitFor(() => expect(view.qa('.assignee-chip')).toHaveLength(0)); // back to `value`, which this test never moves
+    view.destroy();
+  });
+
   it('opens a search box with everyone who can be assigned, never an agent, and focuses it', async () => {
     const { view, open, rows, search } = await mount();
     expect(view.q('.picker')).toBeNull();
@@ -141,6 +187,42 @@ describe('the assignee picker', () => {
     expect(view.qa('.assignee-chip').map((c) => c.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Grace Hopper', 'Alan Turing']);
     view.qa<HTMLButtonElement>('.chip-remove')[0].click();
     expect(onChange).toHaveBeenCalledWith(['u3']);
+    view.destroy();
+  });
+});
+
+describe('assigning a whole team', () => {
+  const team = (id: string, name: string, memberIds: string[], parentId?: string) => ({ id, workspaceId: 'w', name, memberIds, parentId, createdAt: '' });
+  beforeEach(() => ws.teams.set([team('t1', 'Engineering', ['u2']), team('t2', 'Platform', ['u3', 'ag1'], 't1'), team('t3', 'Empty', [])]));
+
+  it('is offered only where asked for, and only for teams with people in them', async () => {
+    const plain = await mount();
+    await plain.open();
+    expect(plain.view.qa('.picker-row.team')).toHaveLength(0);
+    plain.view.destroy();
+
+    const { view, open, rows } = await mount([], { includeTeams: true });
+    await open();
+    // Sub-team members count towards the parent; the agent in Platform does not count anywhere.
+    expect(rows().slice(0, 3)).toEqual(['Assign to me', 'Engineering 2 people', 'Platform 1 person']);
+    view.destroy();
+  });
+
+  it('adds everyone in the team and its sub-teams without repeating anyone already chosen', async () => {
+    const { view, onChange, open } = await mount(['u1', 'u2'], { includeTeams: true });
+    await open();
+    view.qa('.picker-row.team')[0].click();
+    expect(onChange).toHaveBeenLastCalledWith(['u1', 'u2', 'u3']);
+    view.destroy();
+  });
+
+  it('takes the team out again once all of it is chosen, leaving everyone else', async () => {
+    const { view, onChange, open, type, key } = await mount(['u1', 'u2', 'u3'], { includeTeams: true });
+    await open();
+    await type('engin');
+    expect(view.q('.picker-row.team')!.getAttribute('aria-selected')).toBe('true');
+    await key('Enter');
+    expect(onChange).toHaveBeenLastCalledWith(['u1']);
     view.destroy();
   });
 });

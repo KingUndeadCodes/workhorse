@@ -9,6 +9,7 @@
   import FeaturesSettings from './FeaturesSettings.svelte';
   import GitConnectionsSettings from './GitConnectionsSettings.svelte';
   import MembersSettings from './MembersSettings.svelte';
+  import TeamsSettings from './TeamsSettings.svelte';
   import ProjectSettings from './ProjectSettings.svelte';
   import WebhooksSettings from './WebhooksSettings.svelte';
   import {
@@ -40,6 +41,7 @@
     Project: 'projectSettings.tabs.project',
     ProjectGit: 'projectSettings.tabs.git',
     Members: 'settings.tabs.members',
+    Teams: 'settings.tabs.teams',
     Labels: 'settings.tabs.labels',
     Fields: 'settings.tabs.fields',
     Workflow: 'settings.tabs.workflow',
@@ -53,7 +55,7 @@
   const GROUPS: { id: 'personal' | 'project' | 'workspace'; tabs: Tab[] }[] = [
     { id: 'personal', tabs: ['Profile', 'Appearance'] },
     { id: 'project', tabs: ['Project', 'ProjectGit'] },
-    { id: 'workspace', tabs: ['Members', 'Labels', 'Fields', 'Workflow', 'Automations', 'Agents', 'Git', 'Webhooks', 'Features'] },
+    { id: 'workspace', tabs: ['Members', 'Teams', 'Labels', 'Fields', 'Workflow', 'Automations', 'Agents', 'Git', 'Webhooks', 'Features'] },
   ];
   // Tabs for a module an owner/admin switched off disappear; Features itself is admin-only.
   $: visible = (tab: Tab) =>
@@ -297,6 +299,8 @@
       <ProjectSettings tab={activeTab === 'Project' ? 'Project' : 'Git'} />
     {:else if activeTab === 'Members'}
       <MembersSettings />
+    {:else if activeTab === 'Teams'}
+      <TeamsSettings />
     {:else if activeTab === 'Labels'}
       <div class="list">
         {#each $labels as l (l.id)}

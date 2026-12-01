@@ -167,6 +167,24 @@ export function typeIcon(typeName: string): string {
   return 'story';
 }
 
+/** A calendar day, like "Dec 14, 2026", in the viewer's own time zone. */
+export function formatDay(iso: string, localeId = 'en'): string {
+  return new Date(iso).toLocaleDateString(localeId, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+/** A moment as the `YYYY-MM-DD` a date input holds, in local time. */
+export function toDateInput(date: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
+/** The last moment, local time, of the day a date input holds, as ISO. `undefined` if it doesn't hold a date. */
+export function endOfDayIso(value: string): string | undefined {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!parts) return undefined;
+  return new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]), 23, 59, 59, 999).toISOString();
+}
+
 /** Formats an ISO timestamp as "today", "N days ago", or a locale date beyond a month.
  * `localeId` only affects that last, `toLocaleDateString` case — pass the active `Locale`. */
 export function formatRelativeDate(iso: string, t: Translate, tn: TranslatePlural, localeId = 'en'): string {

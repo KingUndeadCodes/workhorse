@@ -105,7 +105,8 @@
     "shareView": "Share with everyone",
     "viewFailed": "Couldn't update views",
     "tokenNoMatch": "No match for {token}",
-    "suggestions": "Search suggestions"
+    "suggestions": "Search suggestions",
+    "sectionTeam": "Team"
   },
   "issueCard": {
     "moveToTitle": "Move to…",
@@ -178,7 +179,8 @@
       "webhooks": "Webhooks",
       "features": "Features",
       "members": "Members",
-      "profile": "Profile"
+      "profile": "Profile",
+      "teams": "Teams"
     },
     "appearance": {
       "themeLabel": "Theme",
@@ -248,7 +250,8 @@
       "Agents": "AI agents that can work on issues.",
       "Git": "Connect GitHub so issues can create branches.",
       "Webhooks": "Send an HTTP request to another service when events happen.",
-      "Features": "Turn parts of Workhorse on or off for everyone."
+      "Features": "Turn parts of Workhorse on or off for everyone.",
+      "Teams": "How your workspace is organized. Teams help you find and assign people; they don’t change what anyone can access."
     },
     "emptyLabels": "No labels yet. Add one below.",
     "emptyFields": "No custom fields yet. Add one below.",
@@ -753,7 +756,15 @@
       "statusChanged": "changed the status",
       "resolved": "resolved this",
       "commented": "commented",
-      "mentioned": "mentioned you"
+      "mentioned": "mentioned you",
+      "teamAdded": "added you to a team",
+      "teamRemoved": "removed you from a team",
+      "teamMemberJoined": "added {name} to your team",
+      "teamLeadChanged": "made {name} lead of your team",
+      "teamLeadYou": "made you a team lead",
+      "teamLoaned": "lent you to a team until {date}",
+      "teamLoanEnded": "ended your loan to a team",
+      "teamMemberLoaned": "lent {name} to your team"
     },
     "automation": "Automation",
     "unreadCount": "{count} unread",
@@ -776,7 +787,9 @@
     "openIssues": {
       "one": "{count} open issue",
       "other": "{count} open issues"
-    }
+    },
+    "teams": "Teams",
+    "noTeams": "None"
   },
   "linkedIssues": {
     "addButton": "Link issue",
@@ -888,6 +901,42 @@
   "assigneePicker": {
     "searchPlaceholder": "Search people…",
     "assignToMe": "Assign to me",
-    "noMatches": "No one matches"
+    "noMatches": "No one matches",
+    "teamPeople": {
+      "one": "{count} person",
+      "other": "{count} people"
+    }
+  },
+  "teams": {
+    "people": {
+      "one": "{count} person",
+      "other": "{count} people"
+    },
+    "nameLabel": "Name",
+    "parentLabel": "Sits under",
+    "topLevel": "Top level",
+    "leadLabel": "Lead",
+    "noLead": "No lead",
+    "leadName": "Led by {name}",
+    "membersLabel": "Members",
+    "addMe": "Add me",
+    "noMembers": "No one is in this team yet.",
+    "newPlaceholder": "New team name",
+    "addButton": "Add team",
+    "deleteButton": "Delete team",
+    "deleteConfirm": "Delete the team “{name}”? Its sub-teams move up a level. No people or issues are deleted.",
+    "empty": "This workspace has no teams yet.",
+    "emptyOwner": "No teams yet. Add one, then nest others under it to show how your workspace is organized.",
+    "ownerOnly": "Only the workspace owner can change teams.",
+    "saveFailed": "Couldn’t save the team.",
+    "fromSubteams": "From sub-teams",
+    "onLoan": "On loan",
+    "onLoanUntil": "On loan until {date}",
+    "loanEndsLabel": "Ends",
+    "loanEndsFor": "Loan end date for {name}",
+    "lendPerson": "Lend someone…",
+    "lendButton": "Lend",
+    "endLoan": "End loan",
+    "endLoanFor": "End {name}’s loan"
   }
 }

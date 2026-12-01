@@ -51,6 +51,13 @@ describe('installGlobalErrorHandlers', () => {
     expect(messages()).toEqual(['error: Something went wrong. Please try again.']);
   });
 
+  it("ignores the browser's ResizeObserver notices, which come as errors with no error behind them", () => {
+    for (const message of ['ResizeObserver loop completed with undelivered notifications.', 'ResizeObserver loop limit exceeded']) {
+      window.dispatchEvent(Object.assign(new Event('error'), { error: null, message }));
+    }
+    expect(messages()).toEqual([]);
+  });
+
   it('shows nothing for an ended session', () => {
     window.dispatchEvent(rejection(new AuthError()));
     expect(messages()).toEqual([]);

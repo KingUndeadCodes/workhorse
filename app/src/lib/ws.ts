@@ -2,7 +2,7 @@ import { get } from 'svelte/store';
 import type { EventEnvelope, FieldValue } from '$domain';
 import { fetchWsTicket, type NotificationWithContext } from './api';
 import { authToken } from './stores/auth';
-import { attachments, comments, currentProjectId, initWorkspace, issueLinks, issuesStore, sprints, worklogs } from './stores/workspace';
+import { attachments, comments, currentProjectId, initWorkspace, issueLinks, issuesStore, refreshTeams, sprints, worklogs } from './stores/workspace';
 import { initNotifications, receiveLiveNotification } from './stores/notifications';
 import { removeCommentSubtree } from './util';
 
@@ -65,6 +65,8 @@ export async function connectWebSocket(): Promise<void> {
       // a field of its own.
       if (data.kind === 'notification') {
         receiveLiveNotification(data.notification);
+        // Team changes send no event of their own; this is how the people they touch hear that their teams are out of date.
+        if (data.notification.team) void refreshTeams();
       } else {
         applyRemoteEvent(data.event);
       }

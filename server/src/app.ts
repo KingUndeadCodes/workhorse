@@ -14,6 +14,7 @@ import {
   planningRepo,
   projectRepo,
   statsService,
+  teamRepo,
   userRepo,
   webhookRepo,
   workflowRepo,
@@ -31,6 +32,7 @@ import { issuesRouter } from './routes/issues';
 import { notificationsRouter } from './routes/notifications';
 import { planningRouter } from './routes/planning';
 import { projectsRouter } from './routes/projects';
+import { teamsRouter } from './routes/teams';
 import { webhooksRouter } from './routes/webhooks';
 import { workflowRouter } from './routes/workflow';
 import { workspaceRouter } from './routes/workspace';
@@ -108,7 +110,7 @@ app.get('/api/bootstrap', async (c) => {
   return c.json({
     workspace, users, workspaceMembers, agents, agentRuns, statusCategories, workflow,
     labels, fieldDefinitions, automationRules, webhookSubscriptions: webhookSubscriptions.map(toWebhookPublic),
-    projects, currentProjectId: activeProject.id,
+    projects, currentProjectId: activeProject.id, teams: await teamRepo.list(),
     issueTypes, sprints, board, savedViews,
     issues, issueLinks, comments, worklogs, attachments,
   });
@@ -157,5 +159,6 @@ app.route('/api', agentsRouter);
 app.route('/api', webhooksRouter);
 app.route('/api', notificationsRouter);
 app.route('/api', workspaceRouter);
+app.route('/api', teamsRouter);
 app.route('/api', projectsRouter);
 app.route('/api', gitConnectionsRouter);

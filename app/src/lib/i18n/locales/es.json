@@ -100,7 +100,8 @@
     "shareView": "Compartir con todos",
     "viewFailed": "No se pudieron actualizar las vistas",
     "tokenNoMatch": "Sin coincidencias para {token}",
-    "suggestions": "Sugerencias de búsqueda"
+    "suggestions": "Sugerencias de búsqueda",
+    "sectionTeam": "Equipo"
   },
   "issueCard": {
     "moveToTitle": "Mover a…",
@@ -174,7 +175,8 @@
       "webhooks": "Webhooks",
       "features": "Funciones",
       "members": "Miembros",
-      "profile": "Perfil"
+      "profile": "Perfil",
+      "teams": "Equipos"
     },
     "appearance": {
       "themeLabel": "Tema",
@@ -244,7 +246,8 @@
       "Agents": "Agentes de IA que pueden trabajar en las tareas.",
       "Git": "Conecta GitHub para que las tareas puedan crear ramas.",
       "Webhooks": "Envía una solicitud HTTP a otro servicio cuando ocurran eventos.",
-      "Features": "Activa o desactiva partes de Workhorse para todos."
+      "Features": "Activa o desactiva partes de Workhorse para todos.",
+      "Teams": "Cómo se organiza tu espacio de trabajo. Los equipos ayudan a encontrar y asignar personas; no cambian lo que cada una puede ver o hacer."
     },
     "emptyLabels": "Aún no hay etiquetas. Añade una abajo.",
     "emptyFields": "Aún no hay campos personalizados. Añade uno abajo.",
@@ -749,7 +752,15 @@
       "statusChanged": "cambió el estado",
       "resolved": "lo resolvió",
       "commented": "comentó",
-      "mentioned": "te mencionó"
+      "mentioned": "te mencionó",
+      "teamAdded": "te añadió a un equipo",
+      "teamRemoved": "te quitó de un equipo",
+      "teamMemberJoined": "añadió a {name} a tu equipo",
+      "teamLeadChanged": "puso a {name} como responsable de tu equipo",
+      "teamLeadYou": "te puso como responsable de un equipo",
+      "teamLoaned": "te prestó a un equipo hasta el {date}",
+      "teamLoanEnded": "terminó tu préstamo a un equipo",
+      "teamMemberLoaned": "prestó a {name} a tu equipo"
     },
     "automation": "Automatización",
     "unreadCount": "{count} sin leer",
@@ -778,7 +789,9 @@
       "one": "{count} incidencia abierta",
       "many": "{count} incidencias abiertas",
       "other": "{count} incidencias abiertas"
-    }
+    },
+    "teams": "Equipos",
+    "noTeams": "Ninguno"
   },
   "linkedIssues": {
     "addButton": "Vincular incidencia",
@@ -890,6 +903,42 @@
   "assigneePicker": {
     "searchPlaceholder": "Buscar personas…",
     "assignToMe": "Asignarme a mí",
-    "noMatches": "Nadie coincide"
+    "noMatches": "Nadie coincide",
+    "teamPeople": {
+      "one": "{count} persona",
+      "other": "{count} personas"
+    }
+  },
+  "teams": {
+    "people": {
+      "one": "{count} persona",
+      "other": "{count} personas"
+    },
+    "nameLabel": "Nombre",
+    "parentLabel": "Depende de",
+    "topLevel": "Nivel superior",
+    "leadLabel": "Responsable",
+    "noLead": "Sin responsable",
+    "leadName": "Responsable: {name}",
+    "membersLabel": "Miembros",
+    "addMe": "Añadirme",
+    "noMembers": "Todavía no hay nadie en este equipo.",
+    "newPlaceholder": "Nombre del nuevo equipo",
+    "addButton": "Añadir equipo",
+    "deleteButton": "Eliminar equipo",
+    "deleteConfirm": "¿Eliminar el equipo «{name}»? Sus subequipos suben un nivel. No se elimina ninguna persona ni incidencia.",
+    "empty": "Este espacio de trabajo aún no tiene equipos.",
+    "emptyOwner": "Aún no hay equipos. Añade uno y coloca otros debajo para reflejar cómo se organiza tu espacio de trabajo.",
+    "ownerOnly": "Solo el propietario del espacio de trabajo puede cambiar los equipos.",
+    "saveFailed": "No se pudo guardar el equipo.",
+    "fromSubteams": "De los subequipos",
+    "onLoan": "En préstamo",
+    "onLoanUntil": "En préstamo hasta el {date}",
+    "loanEndsLabel": "Termina",
+    "loanEndsFor": "Fecha de fin del préstamo de {name}",
+    "lendPerson": "Prestar a alguien…",
+    "lendButton": "Prestar",
+    "endLoan": "Terminar préstamo",
+    "endLoanFor": "Terminar el préstamo de {name}"
   }
 }

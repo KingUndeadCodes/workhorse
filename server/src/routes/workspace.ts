@@ -3,7 +3,8 @@ import { Hono } from 'hono';
 import type { WorkspaceFeatureFlags, WorkspaceRole } from '../domain';
 import { normalizeEmail } from '../domain';
 import type { AuthVariables } from '../auth/middleware';
-import { userRepo, workspaceRepo } from '../container';
+import { teamRepo, userRepo, workspaceRepo } from '../container';
+import { withTeamLock } from './teams';
 import { disconnectUser } from '../ws';
 
 /**
@@ -102,6 +103,7 @@ workspaceRouter.delete('/workspace-members/:userId', async (c) => {
     }
     const workspace = await workspaceRepo.getWorkspace();
     await workspaceRepo.removeMember(workspace.id, targetId);
+    await withTeamLock(() => teamRepo.removeUser(targetId)); // they leave their teams too
     disconnectUser(targetId);
     return c.json({ ok: true });
   });

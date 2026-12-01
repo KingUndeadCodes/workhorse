@@ -1,6 +1,6 @@
 import type { EventType } from './events';
 import type { EventSubscription } from './subscription';
-import type { EventId, IssueId, NotificationId, UserId, WebhookDeliveryId, WebhookId, WorkspaceId } from './ids';
+import type { EventId, IssueId, NotificationId, TeamId, UserId, WebhookDeliveryId, WebhookId, WorkspaceId } from './ids';
 
 /**
  * The single external-listener primitive — everything that reacts to the log from outside
@@ -59,8 +59,29 @@ export interface WebhookDelivery {
  * decided. Kept as its own small closed set rather than reusing `EventType` directly: only a
  * handful of event types are ever notification-worthy, and a UI row needs one short word to
  * pick an icon/phrasing by, not the full event vocabulary.
+ *
+ * The `team…` kinds are the exception: teams are configuration and write no log events, so routes/teams.ts raises them
+ * itself (see services/teamNotifications.ts). Those rows carry {@link Notification.team} instead of an event and issue.
  */
-export type NotificationKind = 'assigned' | 'statusChanged' | 'resolved' | 'commented' | 'mentioned';
+export type NotificationKind = 'assigned' | 'statusChanged' | 'resolved' | 'commented' | 'mentioned' | TeamNotificationKind;
+
+/**
+ * You joined a team, you left one, someone else joined yours, or yours (maybe with you) has a new lead. For loans: you were
+ * lent to a team (or your end date moved), your loan was ended early, or someone was lent to your team.
+ */
+export type TeamNotificationKind = 'teamAdded' | 'teamRemoved' | 'teamMemberJoined' | 'teamLeadChanged' | 'teamLoaned' | 'teamLoanEnded' | 'teamMemberLoaned';
+
+export interface TeamNotificationDetails {
+  id: TeamId;
+  /** The team's name when this happened, for when it has since been deleted. */
+  name: string;
+  /** Who the news is about: the new member or the new lead. It is the recipient themselves when they became the lead. */
+  userId?: UserId;
+  /** Who made the change. */
+  actorId: UserId;
+  /** For a loan starting or moving: when it ends. */
+  until?: string;
+}
 
 /**
  * One in-app, per-recipient notification — this is the one concrete "notification medium"
@@ -78,9 +99,12 @@ export interface Notification {
   id: NotificationId;
   workspaceId: WorkspaceId;
   recipientUserId: UserId;
-  /** The event that caused this notification — kept for traceability (and so a route can enrich a row with who/what at read time without duplicating that data into every row). */
-  eventId: EventId;
-  issueId: IssueId;
+  /** The event that caused this notification — kept for traceability (and so a route can enrich a row with who/what at read time without duplicating that data into every row). Unset for team notifications. */
+  eventId?: EventId;
+  /** The issue it is about. Unset for team notifications. */
+  issueId?: IssueId;
+  /** Set for the `team…` kinds only. */
+  team?: TeamNotificationDetails;
   kind: NotificationKind;
   read: boolean;
   readAt?: string;

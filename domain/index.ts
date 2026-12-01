@@ -7,6 +7,7 @@
 export * from './ids';
 export * from './user';
 export * from './workspace';
+export * from './team';
 export * from './project';
 export * from './field';
 export * from './workflow';
