@@ -8,6 +8,7 @@
   import { createIssue, currentView, issueTypes, issuesStore, sprints, featureFlags } from '../stores/workspace';
   import { boardScope } from '../stores/issueFilters';
   import { epicsAmong } from '../util';
+  import { modalFocus } from '../actions/modalFocus';
   import { t } from '../i18n';
 
   export let onClose: () => void;
@@ -56,12 +57,12 @@
   on:click={onClose}
   on:keydown={(e) => e.key === 'Escape' && onClose()}
 >
-  <div class="modal" transition:fly|global={{ y: 12, duration: dur(180) }} on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-modal="true" aria-label={$t('newIssueModal.title')} tabindex="-1">
+  <div class="modal" transition:fly|global={{ y: 12, duration: dur(180) }} on:click|stopPropagation on:keydown|stopPropagation use:modalFocus={onClose} role="dialog" aria-modal="true" aria-label={$t('newIssueModal.title')} tabindex="-1">
     <h2 class="modal-title">{$t('newIssueModal.title')}</h2>
     <form on:submit|preventDefault={submit}>
       <label class="field">
         <span>{$t('newIssueModal.titleFieldLabel')}</span>
-        <input type="text" bind:value={title} placeholder={$t('newIssueModal.titlePlaceholder')} />
+        <input type="text" data-autofocus bind:value={title} placeholder={$t('newIssueModal.titlePlaceholder')} />
       </label>
       <div class="row">
         <label class="field">

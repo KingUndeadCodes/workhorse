@@ -54,6 +54,7 @@
   }
 
   function newIssue() {
+    document.querySelector<HTMLElement>('.new-issue-btn')?.focus(); // the menu item is about to go; the dialog returns focus here
     newOpen = false;
     showNewIssue = true;
   }

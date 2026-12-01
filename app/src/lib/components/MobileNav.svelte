@@ -51,6 +51,7 @@
   let showMore = false;
 
   function openNewIssue() {
+    document.querySelector<HTMLElement>('.create-btn')?.focus(); // the sheet row is about to go; the dialog returns focus here
     showNewCreate = false;
     showNewIssue = true;
   }
