@@ -184,14 +184,14 @@
       {#if attachedAgents.length}
         <div class="assignee-stack agent-stack">
           {#each attachedAgents as a (a.id)}
-            <Avatar userId={a.id} name={displayName(a)} kind={a.kind} size={17} />
+            <Avatar named userId={a.id} name={displayName(a)} kind={a.kind} size={17} />
           {/each}
         </div>
       {/if}
       {#if assignees.length}
         <div class="assignee-stack">
           {#each assignees as a (a.id)}
-            <Avatar userId={a.id} name={displayName(a)} avatarUrl={a.avatarUrl} kind={a.kind} size={19} />
+            <Avatar named userId={a.id} name={displayName(a)} avatarUrl={a.avatarUrl} kind={a.kind} size={19} />
           {/each}
         </div>
       {/if}
@@ -278,7 +278,7 @@
   .due-chip.due-soon { background: var(--warning-soft); color: var(--warning-text); }
   .due-chip.blocked { background: var(--critical-soft); color: var(--critical-text); }
   .assignee-stack { display: flex; }
-  .assignee-stack :global(> *) { margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+  .assignee-stack :global(> *) { margin-left: -3px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
   .assignee-stack :global(> *:first-child) { margin-left: 0; }
   .agent-stack { margin-right: 2px; }
 

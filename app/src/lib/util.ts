@@ -76,7 +76,10 @@ export function readableTextOn(hex: string): string {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
   const luminance = 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
-  return luminance > 0.18 ? '#1A1A1A' : '#fff';
+  // Whichever contrasts more. A fixed cut-off got mid-tones wrong. 0.0103 is the luminance of #1A1A1A.
+  const withWhite = 1.05 / (luminance + 0.05);
+  const withDark = (luminance + 0.05) / (0.0103 + 0.05);
+  return withDark > withWhite ? '#1A1A1A' : '#fff';
 }
 
 /** A user's plain display name — callers that render this as visible text should pair it with

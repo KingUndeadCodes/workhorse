@@ -12,6 +12,8 @@
   export let avatarUrl: string | undefined = undefined;
   export let size = 20;
   export let kind: string = 'human';
+  /** Set where the avatar stands alone, so screen readers get the name. Beside a written name it would only be read twice. */
+  export let named = false;
 
   $: agentMarkSrc = $resolvedTheme === 'dark' ? '/agents/ollama-light.svg' : '/agents/ollama-dark.svg';
 
@@ -23,7 +25,7 @@
 </script>
 
 {#if kind === 'agent'}
-  <div class="avatar agent-avatar" style="width:{size}px;height:{size}px" title={name}>
+  <div class="avatar agent-avatar" style="width:{size}px;height:{size}px" title={name} role={named ? 'img' : undefined} aria-label={named ? name : undefined}>
     <img class="agent-mark" src={agentMarkSrc} alt="" style="width:{Math.round(size * 0.62)}px;height:{Math.round(size * 0.62)}px" />
   </div>
 {:else if avatarUrl && !loadFailed}
@@ -32,10 +34,15 @@
        fail to render, so it should never be a dead end. -->
   <img class="avatar" src={avatarUrl} alt={name} title={name} style="width:{size}px;height:{size}px" on:error={() => (loadFailed = true)} />
 {:else}
+  <!-- Small ones draw their initials from an attribute, so they add nothing to the text of the chip or row around them. -->
   <div
     class="avatar"
-    style="width:{size}px;height:{size}px;font-size:{Math.round(size * 0.42)}px;background:{avatarColor(userId)};color:{readableTextOn(avatarColor(userId))}"
+    class:small={size < 22}
+    style="width:{size}px;height:{size}px;font-size:{Math.max(8, Math.round(size * 0.42))}px;background:{avatarColor(userId)};color:{readableTextOn(avatarColor(userId))}"
     title={name}
+    role={named ? 'img' : undefined}
+    aria-label={named ? name : undefined}
+    data-initials={size < 22 ? initials(name).slice(0, size < 18 ? 1 : 2) : undefined}
   >
     {#if size >= 22}{initials(name)}{/if}
   </div>
@@ -52,6 +59,7 @@
     flex: 0 0 auto;
     object-fit: cover;
   }
+  .avatar.small::before { content: attr(data-initials); line-height: 1; }
   .agent-avatar {
     background: var(--agent-accent-soft);
     color: var(--agent-accent);
