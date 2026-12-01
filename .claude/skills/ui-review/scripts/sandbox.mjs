@@ -87,7 +87,7 @@ async function prepare() {
     sandbox: SANDBOX,
     app: `http://localhost:${APP_PORT}/`,
     api: API_URL,
-    auditImport: `/@fs${join(SCRIPTS, 'audit.js')}`,
+    driveImport: `/@fs${join(SCRIPTS, 'drive.js')}`,
     reports: join(REVIEW, 'reports'),
   }, null, 2));
 }

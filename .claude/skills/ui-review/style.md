@@ -3,9 +3,8 @@
 `/ui-review style …` judges **how the UI looks**, not whether it works. It is a design critique: scores, what to keep,
 what to change, and direction for UI that is still being decided.
 
-This file replaces **Review**, **Confirm**, **Report**, **Fix** and **Apply suggestions** in [SKILL.md](SKILL.md). The
-**Safety rules**, **Set up**, **Clean up** and tool traps there still apply. So does the demanding attitude: look hard,
-and don't call something good because nothing is wrong with it.
+[SKILL.md](SKILL.md) comes first and all of it applies, including the demanding attitude: look hard, and don't call
+something good because nothing is wrong with it. This file is the rest of a style review.
 
 ## What to review
 
@@ -42,7 +41,7 @@ Levels set how much is looked at (default `medium`):
   roles or stop the server. Don't save or delete anything just to see it; open the form or dialog and cancel.
 - Take screenshots and study them. Judge what the eye sees first, then measure (`getBoundingClientRect`,
   `getComputedStyle`) to say exactly what is off: "the gaps are 8, 20 and 12px", not "spacing feels uneven".
-- The page checks in `audit.js` help only with visual leads (contrast, tiny text, uneven gaps, cut-off text, overflow).
+- The page checks help only with visual leads (contrast, tiny text, uneven gaps, cut-off text, overflow).
 - Legibility is part of appearance: contrast, text size and targets that look too small count. Keyboard, screen reader and
   behaviour problems don't. If you happen to see something broken, mention it in one line under "Noticed, not reviewed"
   and suggest a normal `/ui-review`; don't investigate it.
@@ -135,7 +134,7 @@ naming a design option. A style review doesn't require fixing functional finding
    those are their call.
 2. Make only the visual change asked for. If it would need behaviour, server or data changes, say so before doing it.
 3. Recheck in the throwaway copy at the widths and themes concerned, check that screens sharing the changed styles still
-   look right, and run the tests and type checks as in SKILL.md's **Fix**. Never commit.
+   look right, and run the tests and type checks as in [fix.md](fix.md). Never commit.
 4. Update each status in the report. Don't re-score unless asked; a new `style` run does that.
 
 Then **Clean up**.

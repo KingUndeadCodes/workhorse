@@ -20,6 +20,13 @@ It has two modes:
 
 If `/ui-review` isn't in the command list, start a new session.
 
+## Keeping the cost down
+
+- **Start a new session for each review.** A review makes dozens of requests, and each re-reads the whole conversation.
+  In one style review started in a very long session, the first six requests re-read about 5.7 million tokens, over a
+  third of the run's total. Claude is told to ask before starting in a long session.
+- **Review only what you need.** A named screen or `low` costs much less than `high all`.
+
 ## Command format
 
 ```
@@ -172,9 +179,9 @@ does nothing in a style review.
 In the session that ran the review, just ask. A new session doesn't have the skill's instructions loaded, and typing
 `/ui-review` starts another review. Point Claude to both files instead, using your report's real name:
 
-> Apply S2 and S5 from `.ui-review/reports/<report>.md`. Follow `.claude/skills/ui-review/SKILL.md`.
+> Apply S2 and S5 from `.ui-review/reports/<report>.md`. Follow `SKILL.md` and `fix.md` in `.claude/skills/ui-review/`.
 
-For a style report, name `.claude/skills/ui-review/style.md` too.
+For a style report, name `style.md` instead of `fix.md`.
 
 ## Your data and safety
 
@@ -218,6 +225,7 @@ project.
 | Problem | What to do |
 |---|---|
 | The command is missing | Start a new session in the Workhorse repository |
+| The copy says "Couldn't reach the Workhorse API" and "No project found" | The browser remembers a project from an earlier copy. Ask Claude to run `__ui.fresh()` and sign in again |
 | A port is already in use | Ask Claude to stop servers left over from an earlier review. If another program has the port, close it |
 | `server/node_modules is missing` | Run `npm install` in `server/` |
 | A run stopped partway | Ask Claude to run the skill's cleanup steps |
@@ -236,14 +244,17 @@ Everything is in `.claude/skills/ui-review/`.
 
 | File | What it controls |
 |---|---|
-| `SKILL.md` | Modes, levels, safety rules, findings and fixing |
+| `SKILL.md` | What every run needs: modes, arguments, safety rules, setup, browser habits and cleanup |
+| `full.md` | The full review: levels, steps and how findings are reported |
+| `fix.md` | Fixing findings and applying suggestions. Read only when changes are asked for |
 | `perspectives.md` | What each perspective checks, and ways to try to break the UI |
 | `screens.md` | The list of screens and main flows. Update it when you add a screen |
 | `suggestions.md` | What counts as a suggestion and how it's rated |
 | `style.md` | The style review, its scoring and design options |
 | `scripts/sandbox.mjs` | Creates, runs and deletes the temporary copy |
 | `scripts/seed-extras.mjs` | Extra demo data |
-| `scripts/audit.js` | Automated page checks |
+| `scripts/drive.js` | Page helpers that move around, measure and report in a few lines of text |
+| `scripts/audit.js` | Automated page checks, run through the helpers |
 
 The skill also relies on the `ui-review-api` and `ui-review-app` entries in `.claude/launch.json`.
 

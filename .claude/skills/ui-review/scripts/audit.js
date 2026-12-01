@@ -1,5 +1,6 @@
 /**
- * Mechanical checks run inside the page by /ui-review. Load it once per page load, then call it on each screen:
+ * Mechanical checks run inside the page by /ui-review. A review loads it through drive.js, which prints its results as
+ * short text. Used on its own, load it once per page load, then call it on each screen:
  *
  *   await import('/@fs/<absolute path>/audit.js');      // only the review dev server allows this path
  *   window.__uiAudit()                                  // or window.__uiAudit({ root: '.drawer' })
