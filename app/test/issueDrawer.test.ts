@@ -321,15 +321,22 @@ describe('fields', () => {
     view.destroy();
   });
 
-  it('sets and clears the due date', async () => {
+  it('saves a due date with Enter or Save, not while it is being typed, and can clear it', async () => {
     const view = await open();
     const input = view.q<HTMLInputElement>('input[type="date"]')!;
-    input.value = '2026-12-01';
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { dueDate: '2026-12-01' }));
-    input.value = '';
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    await vi.waitFor(() => expect(api.updateIssue).toHaveBeenCalledWith('i1', { dueDate: null }));
+    const type = async (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await view.settle();
+    };
+    for (const partial of ['0002-12-01', '0020-12-01', '2026-12-01']) await type(partial);
+    expect(api.updateIssue).not.toHaveBeenCalled();
+    view.q<HTMLButtonElement>('.due-save')!.click();
+    await vi.waitFor(() => expect(vi.mocked(api.updateIssue).mock.calls).toEqual([['i1', { dueDate: '2026-12-01' }]]));
+    await view.settle();
+    await type('');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await vi.waitFor(() => expect(api.updateIssue).toHaveBeenLastCalledWith('i1', { dueDate: null }));
     view.destroy();
   });
 
@@ -904,3 +911,25 @@ describe('moving between tickets with the panel open', () => {
     view.destroy();
   });
 });
+
+describe('refused and read-only edits', () => {
+  it('puts the saved title and due date back when saving them is refused', async () => {
+    const swallow = (e: PromiseRejectionEvent | Error) => void e;
+    process.on('unhandledRejection', swallow); // the refusal is left for the app-wide handler, which tests don't install
+    vi.mocked(api.updateIssue).mockReset().mockRejectedValue(new Error('refused'));
+    const view = await open({ issue: { dueDate: '2026-12-07' } });
+    const title = view.q<HTMLInputElement>('.title-input')!;
+    const was = title.value;
+    title.value = 'Something else';
+    title.dispatchEvent(new FocusEvent('blur'));
+    await vi.waitFor(() => expect(title.value).toBe(was));
+    const due = view.q<HTMLInputElement>('input[type="date"]')!;
+    due.value = '2027-03-03';
+    due.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await vi.waitFor(() => expect(due.value).toBe('2026-12-07'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    process.off('unhandledRejection', swallow);
+    view.destroy();
+  });
+});
+

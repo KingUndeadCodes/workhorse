@@ -55,6 +55,9 @@ function isRichText(value: unknown): boolean {
   return v.format === 'richtext-v1' && typeof v.plainText === 'string';
 }
 
+const MIN_DUE_YEAR = 2000;
+const MAX_DUE_YEAR = 2100;
+
 /**
  * Checks that every field a client sent for an issue has the right type and — for references — points at
  * something that exists. Without this a bad `statusId`, a made-up label, or a number where an array belongs
@@ -73,6 +76,9 @@ async function validateIssueFields(body: Record<string, unknown>, projectId: str
   if ('priority' in body && !PRIORITIES.includes(body.priority as string)) return `priority must be one of ${PRIORITIES.join(', ')}`;
   if ('dueDate' in body && body.dueDate != null) {
     if (typeof body.dueDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.dueDate) || Number.isNaN(Date.parse(body.dueDate))) return 'dueDate must be a YYYY-MM-DD date';
+    // A date box reports 0002 or 0202 while a year is still being typed; no real due date is that far off.
+    const year = Number(body.dueDate.slice(0, 4));
+    if (year < MIN_DUE_YEAR || year > MAX_DUE_YEAR) return `dueDate must be between ${MIN_DUE_YEAR} and ${MAX_DUE_YEAR}`;
   }
   for (const field of ['originalEstimateSeconds', 'remainingEstimateSeconds'] as const) {
     if (field in body && !isNonNegativeNumber(body[field])) return `${field} must be a non-negative number`;

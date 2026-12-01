@@ -99,6 +99,7 @@
     worklogNote = '';
     branchNameDraft = '';
     descriptionError = '';
+    dueDraft = null;
   }
 
   let activityTab: 'comments' | 'activity' = 'comments';
@@ -226,10 +227,21 @@
     }
   }
 
-  function handleTitleBlur(e: FocusEvent) {
+  async function handleTitleBlur(e: FocusEvent) {
     if (!issue) return;
-    const value = (e.target as HTMLInputElement).value.trim();
-    if (value && value !== issue.title) updateIssue(issue.id, { title: value });
+    const input = e.target as HTMLInputElement;
+    const saved = issue.title;
+    const value = input.value.trim();
+    if (!value || value === saved) {
+      input.value = saved;
+      return;
+    }
+    try {
+      await updateIssue(issue.id, { title: value });
+    } catch (err) {
+      input.value = saved; // what is on screen has to be what is saved
+      throw err; // for the app-wide handler to say why
+    }
   }
 
   let savingDescription = false;
@@ -392,10 +404,27 @@
     return updateIssue(issue.id, { storyPoints: value ? Number(value) : null });
   }
 
-  function handleDueDateChange(e: Event) {
+  /**
+   * A due date changed but not yet saved, or null. Saving waits for the Save button or Enter, since a date being typed
+   * passes through other whole dates (and years like 0002) on the way.
+   */
+  let dueDraft: string | null = null;
+  $: dueUnsaved = dueDraft !== null && dueDraft !== (issue?.dueDate ?? '');
+
+  async function saveDueDate(input: HTMLInputElement) {
     if (!issue) return;
-    const value = (e.target as HTMLInputElement).value;
-    updateIssue(issue.id, { dueDate: value || null } as Partial<Issue>);
+    const saved = issue.dueDate ?? '';
+    const value = input.value;
+    if (value !== saved) {
+      try {
+        await updateIssue(issue.id, { dueDate: value || null } as Partial<Issue>);
+      } catch (err) {
+        input.value = saved;
+        dueDraft = null;
+        throw err;
+      }
+    }
+    dueDraft = null;
   }
 
   function handleFieldChange(fieldId: string, value: string) {
@@ -440,7 +469,10 @@
         </span>
       </div>
 
-      <input class="title-input" value={issue.title} on:blur={handleTitleBlur} on:keydown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+      <!-- Rebuilt per issue: Svelte leaves an unchanged value alone, which would carry unsaved typing over to the next one. -->
+      {#key issue.id}
+        <input class="title-input" value={issue.title} on:blur={handleTitleBlur} on:keydown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+      {/key}
 
       <div class="section">
         <div class="section-label">{$t('issueDrawer.descriptionLabel')}</div>
@@ -546,7 +578,21 @@
         {#if $featureFlags.dueDates}
           <div class="field">
             <span class="field-label">{$t('issueDrawer.dueDateLabel')}</span>
-            <input class="field-input" type="date" value={issue.dueDate ?? ''} on:change={handleDueDateChange} />
+            <div class="due-edit">
+              {#key issue.id}
+                <input
+                  class="field-input"
+                  type="date"
+                  value={issue.dueDate ?? ''}
+                  on:input={(e) => (dueDraft = e.currentTarget.value)}
+                  on:change={(e) => (dueDraft = e.currentTarget.value)}
+                  on:keydown={(e) => e.key === 'Enter' && saveDueDate(e.currentTarget)}
+                />
+              {/key}
+              {#if dueUnsaved}
+                <button type="button" class="btn primary small due-save" on:click={(e) => saveDueDate(e.currentTarget.parentElement!.querySelector('input')!)}>{$t('common.save')}</button>
+              {/if}
+            </div>
           </div>
         {/if}
         {#each applicableFields as fd (fd.id)}
@@ -856,6 +902,8 @@
     box-sizing: border-box; height: 30px; width: 100%; line-height: normal;
   }
   .field-input[type="date"] { text-transform: uppercase; }
+  .due-edit { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .due-edit input { flex: 1; min-width: 0; }
   .points-warning {
     display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--warning);
     background: var(--warning-soft); border-radius: var(--r-md); padding: 8px 10px; margin: -8px 0 18px;

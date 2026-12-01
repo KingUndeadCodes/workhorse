@@ -27,6 +27,7 @@ describe('PATCH /api/issues/:id validates what it is given', () => {
     ['an invalid priority', { priority: 'urgent!!' }, /priority/],
     ['a non-date due date', { dueDate: 'tomorrow' }, /dueDate/],
     ['an impossible due date', { dueDate: '2026-13-45' }, /dueDate/],
+    ['a half-typed year', { dueDate: '0002-12-10' }, /between 2000 and 2100/],
     ['assignees that are not an array', { assigneeIds: 'someone' }, /assigneeIds must be an array/],
     ['an unknown assignee', { assigneeIds: ['u_ghost'] }, /Unknown assignee/],
     ['an unknown label', { labelIds: ['lbl_ghost'] }, /Unknown label/],
