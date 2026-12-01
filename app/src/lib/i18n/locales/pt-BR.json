@@ -281,7 +281,13 @@
       "one": "{count} tipo de evento",
       "other": "{count} tipos de evento"
     },
-    "guestReadOnly": "Convidados podem ver, mas não alterar."
+    "guestReadOnly": "Convidados podem ver, mas não alterar.",
+    "deleteLabelConfirm": {
+      "other": "Excluir a etiqueta “{name}”? Ela será removida de todas as tarefas que a têm (neste projeto: {count}). Não é possível desfazer."
+    },
+    "deleteFieldConfirm": {
+      "other": "Excluir o campo “{name}”? Os valores sumirão de todas as tarefas (com valor neste projeto: {count}). Não é possível desfazer."
+    }
   },
   "gitConnections": {
     "hint": "Os agentes fazem commits por procuração, usando a conta do GitHub da pessoa em nome de quem agem, por isso conecte a sua uma vez aqui. Ela não está vinculada a nenhum projeto.",

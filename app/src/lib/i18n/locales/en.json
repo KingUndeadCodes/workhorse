@@ -280,7 +280,15 @@
       "one": "{count} event type",
       "other": "{count} event types"
     },
-    "guestReadOnly": "Guests can look but not change this."
+    "guestReadOnly": "Guests can look but not change this.",
+    "deleteLabelConfirm": {
+      "one": "Delete the label “{name}”? It will be removed from every issue that has it, including {count} in this project. This can’t be undone.",
+      "other": "Delete the label “{name}”? It will be removed from every issue that has it, including {count} in this project. This can’t be undone."
+    },
+    "deleteFieldConfirm": {
+      "one": "Delete the field “{name}”? Its values will disappear from every issue, including {count} in this project that has one. This can’t be undone.",
+      "other": "Delete the field “{name}”? Its values will disappear from every issue, including {count} in this project that have one. This can’t be undone."
+    }
   },
   "gitConnections": {
     "hint": "Agents commit by proxy, using the GitHub account of the person they're acting for, so connect yours once here. It isn't tied to any project.",

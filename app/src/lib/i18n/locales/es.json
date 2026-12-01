@@ -276,7 +276,13 @@
       "one": "{count} tipo de evento",
       "other": "{count} tipos de evento"
     },
-    "guestReadOnly": "Los invitados pueden verlo, pero no cambiarlo."
+    "guestReadOnly": "Los invitados pueden verlo, pero no cambiarlo.",
+    "deleteLabelConfirm": {
+      "other": "¿Eliminar la etiqueta «{name}»? Se quitará de todas las tareas que la tengan (en este proyecto: {count}). No se puede deshacer."
+    },
+    "deleteFieldConfirm": {
+      "other": "¿Eliminar el campo «{name}»? Sus valores desaparecerán de todas las tareas (con valor en este proyecto: {count}). No se puede deshacer."
+    }
   },
   "gitConnections": {
     "hint": "Los agentes hacen commits por delegación, con la cuenta de GitHub de la persona en cuyo nombre actúan, conecta la tuya una vez aquí. No está ligada a ningún proyecto.",

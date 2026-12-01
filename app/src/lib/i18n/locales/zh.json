@@ -272,7 +272,13 @@
     "webhookEventCount": {
       "other": "{count} 种事件"
     },
-    "guestReadOnly": "访客只能查看，不能更改。"
+    "guestReadOnly": "访客只能查看，不能更改。",
+    "deleteLabelConfirm": {
+      "other": "要删除标签“{name}”吗？它会从所有带有它的问题上移除（本项目中：{count}）。此操作无法撤销。"
+    },
+    "deleteFieldConfirm": {
+      "other": "要删除字段“{name}”吗？所有问题上的该字段值都会消失（本项目中有值的：{count}）。此操作无法撤销。"
+    }
   },
   "gitConnections": {
     "hint": "代理通过代理方式提交，使用其所代表之人的 GitHub 账号, 因此请在此连接一次你自己的账号。它不与任何项目绑定。",

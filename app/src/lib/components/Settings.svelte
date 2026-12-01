@@ -17,6 +17,7 @@
     fieldDefinitions,
     isWorkspaceAdmin,
     isGuest,
+    issuesStore,
     labels,
     settingsJumpTab,
     type SettingsTab,
@@ -26,7 +27,7 @@
   } from '../stores/workspace';
   import { theme, type Theme } from '../stores/theme';
   import { isMobile } from '../stores/viewport';
-  import { locale, t, SUPPORTED_LOCALES } from '../i18n';
+  import { locale, t, tn, SUPPORTED_LOCALES } from '../i18n';
 
   const THEME_OPTIONS: { id: Theme; labelKey: string }[] = [
     { id: 'light', labelKey: 'settings.appearance.themeLight' },
@@ -132,6 +133,9 @@
     labels.update((list) => list.map((x) => (x.id === id ? updated : x)));
   }
   async function removeLabel(id: string) {
+    const name = $labels.find((l) => l.id === id)?.name ?? '';
+    const uses = $issuesStore.filter((i) => i.labelIds.includes(id)).length;
+    if (!confirm($tn('settings.deleteLabelConfirm', uses, { name }))) return;
     await api.deleteLabel(id);
     labels.update((l) => l.filter((x) => x.id !== id));
   }
@@ -154,6 +158,9 @@
     newFieldOptions = '';
   }
   async function removeField(id: string) {
+    const name = $fieldDefinitions.find((f) => f.id === id)?.name ?? '';
+    const uses = $issuesStore.filter((i) => i.fieldValues.some((v) => v.fieldId === id && v.value !== null && v.value !== '')).length;
+    if (!confirm($tn('settings.deleteFieldConfirm', uses, { name }))) return;
     await api.deleteField(id);
     fieldDefinitions.update((l) => l.filter((x) => x.id !== id));
   }
