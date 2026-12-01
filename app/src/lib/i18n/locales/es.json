@@ -162,6 +162,9 @@
     "labelsLabel": "Etiquetas",
     "epicLabel": "Épica",
     "noEpic": "Sin épica",
+    "titleLabel": "Título",
+    "statusLabel": "Estado",
+    "branchNameLabel": "Nombre de la rama",
     "editDescription": "Editar",
     "editDescriptionLabel": "Editar descripción"
   },
@@ -276,6 +279,7 @@
       "one": "{count} tipo de evento",
       "other": "{count} tipos de evento"
     },
+    "categoryTypeLabel": "Tipo de categoría",
     "guestReadOnly": "Los invitados pueden verlo, pero no cambiarlo.",
     "deleteLabelConfirm": {
       "other": "¿Eliminar la etiqueta «{name}»? Se quitará de todas las tareas que la tengan (en este proyecto: {count}). No se puede deshacer."
@@ -355,7 +359,8 @@
       "#A64B4B": "Rojo",
       "#3F9BBE": "Azul cielo",
       "#7A6C5D": "Topo"
-    }
+    },
+    "providerLabel": "Proveedor de Git"
   },
   "workspaceView": {
     "youBadge": "tú",
@@ -373,7 +378,9 @@
     "inviteEmailPlaceholder": "Correo electrónico",
     "inviteButton": "Invitar",
     "invitingButton": "Invitando…",
-    "failedInvite": "Error al invitar"
+    "failedInvite": "Error al invitar",
+    "roleFor": "Rol de {name}",
+    "inviteRoleLabel": "Rol para la invitación"
   },
   "stats": {
     "title": "Estadísticas",
@@ -663,7 +670,9 @@
       "cancelled": "Cancelado.",
       "hint": "Las flechas se mueven entre estados, Espacio dibuja una transición, Enter renombra un estado. Pulsa [ o ] para seleccionar una de las transiciones de un estado, luego Suprimir para eliminarla."
     },
-    "failedCreateTransition": "No se pudo crear la transición"
+    "failedCreateTransition": "No se pudo crear la transición",
+    "statusCategoryLabel": "Categoría del nuevo estado",
+    "targetStatusLabel": "Estado de destino"
   },
   "statusNode": {
     "lockedTitle": "Los estados «To Do» y «Done» no se pueden eliminar",

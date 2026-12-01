@@ -269,7 +269,7 @@
 
   <form class="new-sprint" on:submit|preventDefault={submitNewSprint}>
     <Icon name="plus" size={13} />
-    <input type="text" placeholder={$t('backlog.newSprintPlaceholder')} bind:value={newSprintName} />
+    <input aria-label={$t('backlog.newSprintPlaceholder')} type="text" placeholder={$t('backlog.newSprintPlaceholder')} bind:value={newSprintName} />
     <button type="submit" disabled={!newSprintName.trim() || creating}>{$t('backlog.createSprintButton')}</button>
   </form>
 </div>

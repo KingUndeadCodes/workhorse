@@ -167,6 +167,9 @@
     "labelsLabel": "Etiquetas",
     "epicLabel": "Épico",
     "noEpic": "Sem épico",
+    "titleLabel": "Título",
+    "statusLabel": "Status",
+    "branchNameLabel": "Nome do branch",
     "editDescription": "Editar",
     "editDescriptionLabel": "Editar descrição"
   },
@@ -281,6 +284,7 @@
       "one": "{count} tipo de evento",
       "other": "{count} tipos de evento"
     },
+    "categoryTypeLabel": "Tipo de categoria",
     "guestReadOnly": "Convidados podem ver, mas não alterar.",
     "deleteLabelConfirm": {
       "other": "Excluir a etiqueta “{name}”? Ela será removida de todas as tarefas que a têm (neste projeto: {count}). Não é possível desfazer."
@@ -360,7 +364,8 @@
       "#A64B4B": "Vermelho",
       "#3F9BBE": "Azul-celeste",
       "#7A6C5D": "Taupe"
-    }
+    },
+    "providerLabel": "Provedor Git"
   },
   "workspaceView": {
     "youBadge": "você",
@@ -378,7 +383,9 @@
     "inviteEmailPlaceholder": "Endereço de e-mail",
     "inviteButton": "Convidar",
     "invitingButton": "Convidando…",
-    "failedInvite": "Falha ao convidar"
+    "failedInvite": "Falha ao convidar",
+    "roleFor": "Função de {name}",
+    "inviteRoleLabel": "Função do convite"
   },
   "stats": {
     "title": "Estatísticas",
@@ -668,7 +675,9 @@
       "cancelled": "Cancelado.",
       "hint": "As setas alternam entre os status, Espaço desenha uma transição e Enter renomeia um status. Pressione [ ou ] para selecionar uma das transições de um status e depois Delete para removê-la."
     },
-    "failedCreateTransition": "Falha ao criar a transição"
+    "failedCreateTransition": "Falha ao criar a transição",
+    "statusCategoryLabel": "Categoria do novo status",
+    "targetStatusLabel": "Status de destino"
   },
   "statusNode": {
     "lockedTitle": "Os status To Do e Done não podem ser excluídos",

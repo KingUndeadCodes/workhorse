@@ -319,7 +319,7 @@
       </div>
       <form class="add-form" on:submit|preventDefault={addLabel}>
         <input type="color" class="swatch" bind:value={newLabelColor} aria-label={$t('settings.newLabelColor')} />
-        <input type="text" placeholder={$t('settings.labelNamePlaceholder')} bind:value={newLabelName} />
+        <input aria-label={$t('settings.labelNamePlaceholder')} type="text" placeholder={$t('settings.labelNamePlaceholder')} bind:value={newLabelName} />
         <button type="submit" class="btn primary">{$t('settings.addLabelButton')}</button>
       </form>
     {:else if activeTab === 'Fields'}
@@ -334,9 +334,9 @@
         <p class="empty-note">{$t('settings.guestReadOnly')}</p>
       {:else}
         <form class="add-form column" on:submit|preventDefault={addField}>
-          <input type="text" placeholder={$t('settings.fieldNamePlaceholder')} bind:value={newFieldName} />
-          <input type="text" placeholder={$t('settings.fieldKeyPlaceholder')} bind:value={newFieldKey} />
-          <input type="text" placeholder={$t('settings.fieldOptionsPlaceholder')} bind:value={newFieldOptions} />
+          <input aria-label={$t('settings.fieldNamePlaceholder')} type="text" placeholder={$t('settings.fieldNamePlaceholder')} bind:value={newFieldName} />
+          <input aria-label={$t('settings.fieldKeyPlaceholder')} type="text" placeholder={$t('settings.fieldKeyPlaceholder')} bind:value={newFieldKey} />
+          <input aria-label={$t('settings.fieldOptionsPlaceholder')} type="text" placeholder={$t('settings.fieldOptionsPlaceholder')} bind:value={newFieldOptions} />
           <button type="submit" class="btn primary">{$t('settings.addFieldButton')}</button>
         </form>
       {/if}
@@ -354,8 +354,8 @@
         {/each}
       </div>
       <form class="add-form" on:submit|preventDefault={addCategory}>
-        <input type="text" placeholder={$t('settings.categoryNamePlaceholder')} bind:value={newCategoryName} />
-        <select bind:value={newCategoryType}>
+        <input aria-label={$t('settings.categoryNamePlaceholder')} type="text" placeholder={$t('settings.categoryNamePlaceholder')} bind:value={newCategoryName} />
+        <select aria-label={$t('settings.categoryTypeLabel')} bind:value={newCategoryType}>
           <option value="todo">todo</option>
           <option value="inProgress">inProgress</option>
           <option value="done">done</option>

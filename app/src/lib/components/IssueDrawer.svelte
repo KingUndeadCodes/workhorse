@@ -463,7 +463,7 @@
              16px/zoom-safe/tappable behavior without it ever being visible. -->
         <span class="status-pill" class:done={category?.type === 'done'} class:inprogress={category?.type === 'inProgress'}>
           {status?.name}
-          <select class="status-pill-select" value={issue.statusId} on:change={handleStatusChange}>
+          <select aria-label={$t('issueDrawer.statusLabel')} class="status-pill-select" value={issue.statusId} on:change={handleStatusChange}>
             {#each statusOptions as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
           </select>
         </span>
@@ -471,7 +471,7 @@
 
       <!-- Rebuilt per issue: Svelte leaves an unchanged value alone, which would carry unsaved typing over to the next one. -->
       {#key issue.id}
-        <input class="title-input" value={issue.title} on:blur={handleTitleBlur} on:keydown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+        <input class="title-input" aria-label={$t('issueDrawer.titleLabel')} value={issue.title} on:blur={handleTitleBlur} on:keydown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
       {/key}
 
       <div class="section">
@@ -589,6 +589,7 @@
                 <input
                   class="field-input"
                   type="date"
+                  aria-label={$t('issueDrawer.dueDateLabel')}
                   value={issue.dueDate ?? ''}
                   on:input={(e) => (dueDraft = e.currentTarget.value)}
                   on:change={(e) => (dueDraft = e.currentTarget.value)}
@@ -693,7 +694,7 @@
             </span>
           {:else if showBranchForm}
             <form class="inline-form" on:submit|preventDefault={confirmCreateBranch}>
-              <input class="inline-input" type="text" bind:value={branchNameDraft} />
+              <input aria-label={$t('issueDrawer.branchNameLabel')} class="inline-input" type="text" bind:value={branchNameDraft} />
               <button class="inline-btn" type="submit" disabled={creatingBranch}>{creatingBranch ? $t('common.creating') : $t('common.create')}</button>
             </form>
           {:else}
@@ -726,8 +727,8 @@
                   {/if}
                 </div>
                 <form class="inline-form" on:submit|preventDefault={submitWorklog}>
-                  <input class="inline-input small" type="number" min="0" step="0.25" placeholder={$t('issueDrawer.hoursPlaceholder')} bind:value={worklogHours} />
-                  <input class="inline-input" type="text" placeholder={$t('issueDrawer.workNotePlaceholder')} bind:value={worklogNote} />
+                  <input aria-label={$t('issueDrawer.hoursPlaceholder')} class="inline-input small" type="number" min="0" step="0.25" placeholder={$t('issueDrawer.hoursPlaceholder')} bind:value={worklogHours} />
+                  <input aria-label={$t('issueDrawer.workNotePlaceholder')} class="inline-input" type="text" placeholder={$t('issueDrawer.workNotePlaceholder')} bind:value={worklogNote} />
                   <button class="inline-btn" type="submit">{$t('issueDrawer.logButton')}</button>
                 </form>
               </div>

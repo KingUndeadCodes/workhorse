@@ -419,8 +419,8 @@
 
 <div class="toolbar">
   <form class="inline-form" onsubmit={(e) => (e.preventDefault(), addStatus())}>
-    <input class="inline-input" type="text" placeholder={$t('workflowDiagram.newStatusPlaceholder')} bind:value={newStatusName} />
-    <select class="inline-select" bind:value={newStatusCategoryId}>
+    <input aria-label={$t('workflowDiagram.newStatusPlaceholder')} class="inline-input" type="text" placeholder={$t('workflowDiagram.newStatusPlaceholder')} bind:value={newStatusName} />
+    <select aria-label={$t('workflowDiagram.statusCategoryLabel')} class="inline-select" bind:value={newStatusCategoryId}>
       {#each categories as cat (cat.id)}<option value={cat.id}>{cat.name}</option>{/each}
     </select>
     <button class="inline-btn" type="submit">{$t('workflowDiagram.addStatusButton')}</button>
@@ -462,8 +462,8 @@
   {/each}
 </div>
 <form class="add-form" onsubmit={(e) => (e.preventDefault(), addGlobalTransition())}>
-  <input type="text" placeholder={$t('workflowDiagram.transitionNamePlaceholder')} bind:value={newGlobalName} />
-  <select bind:value={newGlobalTargetId}>
+  <input aria-label={$t('workflowDiagram.transitionNamePlaceholder')} type="text" placeholder={$t('workflowDiagram.transitionNamePlaceholder')} bind:value={newGlobalName} />
+  <select aria-label={$t('workflowDiagram.targetStatusLabel')} bind:value={newGlobalTargetId}>
     {#each statuses as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
   </select>
   <button type="submit">{$t('workflowDiagram.addGlobalTransitionButton')}</button>

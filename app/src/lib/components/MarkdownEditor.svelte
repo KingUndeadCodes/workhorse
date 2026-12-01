@@ -204,6 +204,7 @@
         bind:value
         {rows}
         {placeholder}
+        aria-label={placeholder || submitLabel}
         {autofocus}
         spellcheck="false"
         autocapitalize="off"

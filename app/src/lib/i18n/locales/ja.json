@@ -159,6 +159,9 @@
     "labelsLabel": "ラベル",
     "epicLabel": "エピック",
     "noEpic": "エピックなし",
+    "titleLabel": "タイトル",
+    "statusLabel": "ステータス",
+    "branchNameLabel": "ブランチ名",
     "editDescription": "編集",
     "editDescriptionLabel": "説明を編集"
   },
@@ -272,6 +275,7 @@
     "webhookEventCount": {
       "other": "イベントの種類 {count} 件"
     },
+    "categoryTypeLabel": "カテゴリの種類",
     "guestReadOnly": "ゲストは閲覧のみで、変更はできません。",
     "deleteLabelConfirm": {
       "other": "ラベル「{name}」を削除しますか？付いているすべての課題から外れます（このプロジェクトでは{count}件）。元に戻せません。"
@@ -351,7 +355,8 @@
       "#A64B4B": "レッド",
       "#3F9BBE": "スカイブルー",
       "#7A6C5D": "トープ"
-    }
+    },
+    "providerLabel": "Gitプロバイダー"
   },
   "workspaceView": {
     "youBadge": "あなた",
@@ -369,7 +374,9 @@
     "inviteEmailPlaceholder": "メールアドレス",
     "inviteButton": "招待",
     "invitingButton": "招待中…",
-    "failedInvite": "招待に失敗しました"
+    "failedInvite": "招待に失敗しました",
+    "roleFor": "{name}の役割",
+    "inviteRoleLabel": "招待する役割"
   },
   "stats": {
     "title": "統計",
@@ -653,7 +660,9 @@
       "cancelled": "キャンセルしました。",
       "hint": "矢印キーでステータス間を移動し、スペースキーで遷移を描画し、Enter キーでステータス名を変更します。[ または ] キーでステータスの遷移を選び、Delete キーで削除します。"
     },
-    "failedCreateTransition": "遷移の作成に失敗しました"
+    "failedCreateTransition": "遷移の作成に失敗しました",
+    "statusCategoryLabel": "新しいステータスのカテゴリ",
+    "targetStatusLabel": "移行先のステータス"
   },
   "statusNode": {
     "lockedTitle": "「To Do」と「Done」のステータスは削除できません",

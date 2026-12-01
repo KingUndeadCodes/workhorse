@@ -112,7 +112,7 @@
       </div>
     {:else}
       <form class="add-form column" on:submit|preventDefault={connectWithToken}>
-        <input type="password" placeholder={$t('gitConnections.tokenPlaceholder')} bind:value={token} autocomplete="off" />
+        <input aria-label={$t('gitConnections.tokenPlaceholder')} type="password" placeholder={$t('gitConnections.tokenPlaceholder')} bind:value={token} autocomplete="off" />
         <p class="field-hint">{$t('gitConnections.tokenHint')}</p>
         <button type="submit" class="btn primary" disabled={busy || !token.trim()}>{busy ? $t('gitConnections.connecting') : $t('gitConnections.connectToken')}</button>
         {#if githubOAuth}

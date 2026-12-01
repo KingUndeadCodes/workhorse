@@ -161,6 +161,9 @@
     "labelsLabel": "लेबल",
     "epicLabel": "एपिक",
     "noEpic": "कोई एपिक नहीं",
+    "titleLabel": "शीर्षक",
+    "statusLabel": "स्थिति",
+    "branchNameLabel": "ब्रांच का नाम",
     "editDescription": "संपादित करें",
     "editDescriptionLabel": "विवरण संपादित करें"
   },
@@ -275,6 +278,7 @@
       "one": "{count} इवेंट प्रकार",
       "other": "{count} इवेंट प्रकार"
     },
+    "categoryTypeLabel": "श्रेणी का प्रकार",
     "guestReadOnly": "अतिथि इसे देख सकते हैं, पर बदल नहीं सकते।",
     "deleteLabelConfirm": {
       "other": "लेबल “{name}” हटाएँ? यह हर उस इश्यू से हट जाएगा जिस पर है (इस प्रोजेक्ट में: {count})। इसे पूर्ववत नहीं किया जा सकता।"
@@ -354,7 +358,8 @@
       "#A64B4B": "लाल",
       "#3F9BBE": "आसमानी",
       "#7A6C5D": "धूसर-भूरा"
-    }
+    },
+    "providerLabel": "Git प्रदाता"
   },
   "workspaceView": {
     "youBadge": "आप",
@@ -372,7 +377,9 @@
     "inviteEmailPlaceholder": "ईमेल पता",
     "inviteButton": "आमंत्रित करें",
     "invitingButton": "आमंत्रित कर रहे हैं…",
-    "failedInvite": "आमंत्रित करने में विफल"
+    "failedInvite": "आमंत्रित करने में विफल",
+    "roleFor": "{name} की भूमिका",
+    "inviteRoleLabel": "आमंत्रण की भूमिका"
   },
   "stats": {
     "title": "आँकड़े",
@@ -662,7 +669,9 @@
       "cancelled": "रद्द किया गया।",
       "hint": "एरो कीज़ स्थितियों के बीच घूमती हैं, Space एक ट्रांज़िशन खींचता है, Enter किसी स्थिति का नाम बदलता है। किसी स्थिति के ट्रांज़िशन को चुनने के लिए [ या ] दबाएँ, फिर उसे हटाने के लिए Delete दबाएँ।"
     },
-    "failedCreateTransition": "ट्रांज़िशन बनाने में विफल"
+    "failedCreateTransition": "ट्रांज़िशन बनाने में विफल",
+    "statusCategoryLabel": "नई स्थिति की श्रेणी",
+    "targetStatusLabel": "जिस स्थिति में जाएगा"
   },
   "statusNode": {
     "lockedTitle": "\"To Do\" और \"Done\" स्थितियाँ हटाई नहीं जा सकतीं",

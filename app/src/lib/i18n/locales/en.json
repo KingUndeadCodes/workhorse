@@ -166,6 +166,9 @@
     "labelsLabel": "Labels",
     "epicLabel": "Epic",
     "noEpic": "No epic",
+    "titleLabel": "Title",
+    "statusLabel": "Status",
+    "branchNameLabel": "Branch name",
     "editDescription": "Edit",
     "editDescriptionLabel": "Edit description"
   },
@@ -280,6 +283,7 @@
       "one": "{count} event type",
       "other": "{count} event types"
     },
+    "categoryTypeLabel": "Category type",
     "guestReadOnly": "Guests can look but not change this.",
     "deleteLabelConfirm": {
       "one": "Delete the label “{name}”? It will be removed from every issue that has it, including {count} in this project. This can’t be undone.",
@@ -361,7 +365,8 @@
       "#A64B4B": "Red",
       "#3F9BBE": "Sky blue",
       "#7A6C5D": "Taupe"
-    }
+    },
+    "providerLabel": "Git provider"
   },
   "workspaceView": {
     "youBadge": "you",
@@ -379,7 +384,9 @@
     "inviteEmailPlaceholder": "Email address",
     "inviteButton": "Invite",
     "invitingButton": "Inviting…",
-    "failedInvite": "Failed to invite"
+    "failedInvite": "Failed to invite",
+    "roleFor": "Role for {name}",
+    "inviteRoleLabel": "Role for the invite"
   },
   "stats": {
     "title": "Stats",
@@ -669,7 +676,9 @@
       "cancelled": "Cancelled.",
       "hint": "Arrow keys move between statuses, Space draws a transition, Enter renames a status. Press [ or ] to select one of a status's transitions, then Delete to remove it."
     },
-    "failedCreateTransition": "Failed to create transition"
+    "failedCreateTransition": "Failed to create transition",
+    "statusCategoryLabel": "Category for the new status",
+    "targetStatusLabel": "Status it moves to"
   },
   "statusNode": {
     "lockedTitle": "To Do and Done statuses can't be deleted",

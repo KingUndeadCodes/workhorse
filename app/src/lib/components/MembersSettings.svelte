@@ -93,6 +93,7 @@
           {#if isAdmin && user.id !== $currentUser?.id}
             <select
               class="role-select"
+              aria-label={$t('workspaceView.roleFor', { name: displayName(user) })}
               value={member.role}
               disabled={pendingUserId === user.id}
               on:change={(e) => handleRoleChange(user.id, e)}
@@ -139,8 +140,8 @@
       {/if}
 
       <form class="invite-form" on:submit|preventDefault={submitInvite}>
-        <input type="email" placeholder={$t('workspaceView.inviteEmailPlaceholder')} bind:value={inviteEmail} autocomplete="off" />
-        <select bind:value={inviteRole}>
+        <input aria-label={$t('workspaceView.inviteEmailPlaceholder')} type="email" placeholder={$t('workspaceView.inviteEmailPlaceholder')} bind:value={inviteEmail} autocomplete="off" />
+        <select aria-label={$t('workspaceView.inviteRoleLabel')} bind:value={inviteRole}>
           {#each ROLES as r}<option value={r}>{roleLabel(r)}</option>{/each}
         </select>
         <button type="submit" class="btn primary" disabled={inviting || !inviteEmail.trim()}>{inviting ? $t('workspaceView.invitingButton') : $t('workspaceView.inviteButton')}</button>

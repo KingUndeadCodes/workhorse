@@ -165,6 +165,9 @@
     "labelsLabel": "Мітки",
     "epicLabel": "Епік",
     "noEpic": "Без епіку",
+    "titleLabel": "Назва",
+    "statusLabel": "Статус",
+    "branchNameLabel": "Назва гілки",
     "editDescription": "Редагувати",
     "editDescriptionLabel": "Редагувати опис"
   },
@@ -281,6 +284,7 @@
       "many": "{count} типів подій",
       "other": "{count} типу подій"
     },
+    "categoryTypeLabel": "Тип категорії",
     "guestReadOnly": "Гості можуть лише переглядати це.",
     "deleteLabelConfirm": {
       "other": "Видалити мітку «{name}»? Її буде знято з усіх задач, де вона є (у цьому проєкті: {count}). Це не можна скасувати."
@@ -360,7 +364,8 @@
       "#A64B4B": "Червоний",
       "#3F9BBE": "Блакитний",
       "#7A6C5D": "Сіро-коричневий"
-    }
+    },
+    "providerLabel": "Git-провайдер"
   },
   "workspaceView": {
     "youBadge": "ви",
@@ -378,7 +383,9 @@
     "inviteEmailPlaceholder": "Електронна пошта",
     "inviteButton": "Запросити",
     "invitingButton": "Запрошення…",
-    "failedInvite": "Не вдалося запросити"
+    "failedInvite": "Не вдалося запросити",
+    "roleFor": "Роль: {name}",
+    "inviteRoleLabel": "Роль для запрошення"
   },
   "stats": {
     "title": "Статистика",
@@ -680,7 +687,9 @@
       "cancelled": "Скасовано.",
       "hint": "Стрілки переміщуються між статусами, Пробіл малює перехід, Enter перейменовує статус. Натисніть [ або ], щоб вибрати перехід статусу, потім Delete, щоб видалити його."
     },
-    "failedCreateTransition": "Не вдалося створити перехід"
+    "failedCreateTransition": "Не вдалося створити перехід",
+    "statusCategoryLabel": "Категорія нового статусу",
+    "targetStatusLabel": "Статус призначення"
   },
   "statusNode": {
     "lockedTitle": "Статуси «To Do» і «Done» видалити не можна",

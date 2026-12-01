@@ -159,6 +159,9 @@
     "labelsLabel": "标签",
     "epicLabel": "史诗",
     "noEpic": "无史诗",
+    "titleLabel": "标题",
+    "statusLabel": "状态",
+    "branchNameLabel": "分支名称",
     "editDescription": "编辑",
     "editDescriptionLabel": "编辑描述"
   },
@@ -272,6 +275,7 @@
     "webhookEventCount": {
       "other": "{count} 种事件"
     },
+    "categoryTypeLabel": "类别类型",
     "guestReadOnly": "访客只能查看，不能更改。",
     "deleteLabelConfirm": {
       "other": "要删除标签“{name}”吗？它会从所有带有它的问题上移除（本项目中：{count}）。此操作无法撤销。"
@@ -351,7 +355,8 @@
       "#A64B4B": "红色",
       "#3F9BBE": "天蓝色",
       "#7A6C5D": "灰褐色"
-    }
+    },
+    "providerLabel": "Git 提供商"
   },
   "workspaceView": {
     "youBadge": "你",
@@ -369,7 +374,9 @@
     "inviteEmailPlaceholder": "电子邮件地址",
     "inviteButton": "邀请",
     "invitingButton": "邀请中…",
-    "failedInvite": "邀请失败"
+    "failedInvite": "邀请失败",
+    "roleFor": "{name} 的角色",
+    "inviteRoleLabel": "邀请的角色"
   },
   "stats": {
     "title": "统计",
@@ -653,7 +660,9 @@
       "cancelled": "已取消。",
       "hint": "方向键在状态之间移动,空格键绘制转换,回车键重命名状态。按 [ 或 ] 选择某状态的一个转换,然后按 Delete 删除它。"
     },
-    "failedCreateTransition": "创建转换失败"
+    "failedCreateTransition": "创建转换失败",
+    "statusCategoryLabel": "新状态的类别",
+    "targetStatusLabel": "目标状态"
   },
   "statusNode": {
     "lockedTitle": "「待办」和「已完成」状态无法删除",

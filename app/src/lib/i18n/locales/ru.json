@@ -165,6 +165,9 @@
     "labelsLabel": "Метки",
     "epicLabel": "Эпик",
     "noEpic": "Без эпика",
+    "titleLabel": "Название",
+    "statusLabel": "Статус",
+    "branchNameLabel": "Имя ветки",
     "editDescription": "Изменить",
     "editDescriptionLabel": "Изменить описание"
   },
@@ -281,6 +284,7 @@
       "many": "{count} типов событий",
       "other": "{count} типа событий"
     },
+    "categoryTypeLabel": "Тип категории",
     "guestReadOnly": "Гости могут только просматривать это.",
     "deleteLabelConfirm": {
       "other": "Удалить метку «{name}»? Она будет снята со всех задач, где есть (в этом проекте: {count}). Это нельзя отменить."
@@ -360,7 +364,8 @@
       "#A64B4B": "Красный",
       "#3F9BBE": "Небесно-голубой",
       "#7A6C5D": "Серо-коричневый"
-    }
+    },
+    "providerLabel": "Git-провайдер"
   },
   "workspaceView": {
     "youBadge": "вы",
@@ -378,7 +383,9 @@
     "inviteEmailPlaceholder": "Электронная почта",
     "inviteButton": "Пригласить",
     "invitingButton": "Приглашение…",
-    "failedInvite": "Не удалось пригласить"
+    "failedInvite": "Не удалось пригласить",
+    "roleFor": "Роль: {name}",
+    "inviteRoleLabel": "Роль для приглашения"
   },
   "stats": {
     "title": "Статистика",
@@ -680,7 +687,9 @@
       "cancelled": "Отменено.",
       "hint": "Стрелки перемещаются между статусами, Пробел рисует переход, Enter переименовывает статус. Нажмите [ или ], чтобы выбрать переход статуса, затем Delete, чтобы удалить его."
     },
-    "failedCreateTransition": "Не удалось создать переход"
+    "failedCreateTransition": "Не удалось создать переход",
+    "statusCategoryLabel": "Категория нового статуса",
+    "targetStatusLabel": "Статус назначения"
   },
   "statusNode": {
     "lockedTitle": "Статусы «To Do» и «Done» удалить нельзя",

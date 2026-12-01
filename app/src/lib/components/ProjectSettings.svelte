@@ -235,7 +235,7 @@
     {:else}
       <form class="add-form column" on:submit|preventDefault={submitGitRepoLink}>
         {#if availableGitProviders.length > 1}
-          <select bind:value={newRepoProvider}>
+          <select aria-label={$t('projectSettings.providerLabel')} bind:value={newRepoProvider}>
             {#each availableGitProviders as p}<option value={p}>{p}</option>{/each}
           </select>
         {/if}
@@ -249,10 +249,10 @@
           </select>
         {:else}
           {#if reposState === 'loading'}<p class="field-hint">{$t('projectSettings.reposLoading')}</p>{/if}
-          <input type="text" placeholder={$t('projectSettings.ownerPlaceholder')} bind:value={newRepoOwner} />
-          <input type="text" placeholder={$t('projectSettings.repoPlaceholder')} bind:value={newRepoName} />
+          <input aria-label={$t('projectSettings.ownerPlaceholder')} type="text" placeholder={$t('projectSettings.ownerPlaceholder')} bind:value={newRepoOwner} />
+          <input aria-label={$t('projectSettings.repoPlaceholder')} type="text" placeholder={$t('projectSettings.repoPlaceholder')} bind:value={newRepoName} />
         {/if}
-        <input type="text" placeholder={$t('projectSettings.defaultBranchPlaceholder')} bind:value={newRepoDefaultBranch} />
+        <input aria-label={$t('projectSettings.defaultBranchPlaceholder')} type="text" placeholder={$t('projectSettings.defaultBranchPlaceholder')} bind:value={newRepoDefaultBranch} />
         {#if needsConnection}
           <p class="field-hint">{$t('projectSettings.connectAccountHint')}</p>
           <button type="button" class="text-btn" on:click={() => settingsJumpTab.set('Git')}>{$t('projectSettings.connectAccountButton')}</button>

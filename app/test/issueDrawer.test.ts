@@ -943,5 +943,12 @@ describe('refused and read-only edits', () => {
     expect(descEditor(view)).toBeNull();
     view.destroy();
   });
+
+  it('names the title and due date boxes', async () => {
+    const view = await open();
+    expect(view.q('.title-input')!.getAttribute('aria-label')).toBe('Title');
+    expect(view.q('input[type="date"]')!.getAttribute('aria-label')).toBe('Due Date');
+    view.destroy();
+  });
 });
 
