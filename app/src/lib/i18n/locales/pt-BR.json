@@ -166,7 +166,9 @@
     "panelLabel": "Detalhes da tarefa",
     "labelsLabel": "Etiquetas",
     "epicLabel": "Épico",
-    "noEpic": "Sem épico"
+    "noEpic": "Sem épico",
+    "editDescription": "Editar",
+    "editDescriptionLabel": "Editar descrição"
   },
   "settings": {
     "tabs": {

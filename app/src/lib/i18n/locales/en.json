@@ -165,7 +165,9 @@
     "panelLabel": "Issue details",
     "labelsLabel": "Labels",
     "epicLabel": "Epic",
-    "noEpic": "No epic"
+    "noEpic": "No epic",
+    "editDescription": "Edit",
+    "editDescriptionLabel": "Edit description"
   },
   "settings": {
     "tabs": {

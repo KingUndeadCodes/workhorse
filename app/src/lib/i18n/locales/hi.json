@@ -160,7 +160,9 @@
     "panelLabel": "इश्यू का विवरण",
     "labelsLabel": "लेबल",
     "epicLabel": "एपिक",
-    "noEpic": "कोई एपिक नहीं"
+    "noEpic": "कोई एपिक नहीं",
+    "editDescription": "संपादित करें",
+    "editDescriptionLabel": "विवरण संपादित करें"
   },
   "settings": {
     "tabs": {

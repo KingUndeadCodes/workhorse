@@ -158,7 +158,9 @@
     "panelLabel": "課題の詳細",
     "labelsLabel": "ラベル",
     "epicLabel": "エピック",
-    "noEpic": "エピックなし"
+    "noEpic": "エピックなし",
+    "editDescription": "編集",
+    "editDescriptionLabel": "説明を編集"
   },
   "settings": {
     "tabs": {

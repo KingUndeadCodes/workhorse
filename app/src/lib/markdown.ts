@@ -33,6 +33,15 @@ const md = new Marked(
 );
 
 
+// A link in someone's description or comment must not take the reader out of the app, or hand the new page a way back into it.
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  // A task list's checkbox is named by the line it ticks, or a screen reader just says "checkbox".
+  if (node.tagName === 'INPUT' && node.getAttribute('type') === 'checkbox') node.setAttribute('aria-label', node.parentElement?.textContent?.trim() ?? '');
+  if (node.tagName !== 'A' || !node.hasAttribute('href') || node.getAttribute('href')!.startsWith('#')) return;
+  node.setAttribute('target', '_blank');
+  node.setAttribute('rel', 'noopener noreferrer');
+});
+
 /**
  * Wraps every "@Full Name" occurrence that matches a real workspace user in a `<span>`, so
  * `renderMarkdown` can turn it into a styled mention pill. The match itself — what counts as a

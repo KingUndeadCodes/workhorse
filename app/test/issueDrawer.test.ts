@@ -226,7 +226,7 @@ describe('description', () => {
 
   it('opens an editor with the current text, and saves a change as rich text', async () => {
     const view = await open({ issue: { description: rt('old') } });
-    view.q<HTMLButtonElement>('.desc-view')!.click();
+    view.q<HTMLButtonElement>('.desc-edit')!.click();
     await view.settle();
     const area = descEditor(view)!;
     expect(area.value).toBe('old');
@@ -240,7 +240,7 @@ describe('description', () => {
 
   it('closes without a request when nothing changed', async () => {
     const view = await open({ issue: { description: rt('same') } });
-    view.q<HTMLButtonElement>('.desc-view')!.click();
+    view.q<HTMLButtonElement>('.desc-edit')!.click();
     await view.settle();
     button(view, 'Save').click();
     await view.settle();
@@ -929,6 +929,18 @@ describe('refused and read-only edits', () => {
     await vi.waitFor(() => expect(due.value).toBe('2026-12-07'));
     await new Promise((resolve) => setTimeout(resolve, 20));
     process.off('unhandledRejection', swallow);
+    view.destroy();
+  });
+
+  it('leaves a link in the description to be a link: it opens a new tab and not the editor', async () => {
+    const view = await open({ issue: { description: rt('See [the page](https://example.com/a)') } });
+    const link = view.q<HTMLAnchorElement>('.desc-view a')!;
+    expect([link.target, link.rel]).toEqual(['_blank', 'noopener noreferrer']);
+    expect(link.closest('button')).toBeNull();
+    link.addEventListener('click', (e) => e.preventDefault());
+    link.click();
+    await view.settle();
+    expect(descEditor(view)).toBeNull();
     view.destroy();
   });
 });

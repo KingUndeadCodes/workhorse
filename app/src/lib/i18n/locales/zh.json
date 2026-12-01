@@ -158,7 +158,9 @@
     "panelLabel": "问题详情",
     "labelsLabel": "标签",
     "epicLabel": "史诗",
-    "noEpic": "无史诗"
+    "noEpic": "无史诗",
+    "editDescription": "编辑",
+    "editDescriptionLabel": "编辑描述"
   },
   "settings": {
     "tabs": {

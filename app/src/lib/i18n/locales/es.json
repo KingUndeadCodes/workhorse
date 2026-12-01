@@ -161,7 +161,9 @@
     "panelLabel": "Detalles de la tarea",
     "labelsLabel": "Etiquetas",
     "epicLabel": "Épica",
-    "noEpic": "Sin épica"
+    "noEpic": "Sin épica",
+    "editDescription": "Editar",
+    "editDescriptionLabel": "Editar descripción"
   },
   "settings": {
     "tabs": {

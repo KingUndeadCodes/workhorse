@@ -164,7 +164,9 @@
     "panelLabel": "Відомості про задачу",
     "labelsLabel": "Мітки",
     "epicLabel": "Епік",
-    "noEpic": "Без епіку"
+    "noEpic": "Без епіку",
+    "editDescription": "Редагувати",
+    "editDescriptionLabel": "Редагувати опис"
   },
   "settings": {
     "tabs": {

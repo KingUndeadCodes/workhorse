@@ -1,6 +1,10 @@
 /* Rendered markdown (comments, descriptions) — see renderMarkdown in lib/markdown.ts. Global because the HTML is injected
    with {@html}, which scoped component CSS can't reach. Loaded with the signed-in app. */
-.markdown { font-size: 12.5px; color: var(--text-2); line-height: 1.65; }
+/* `anywhere` breaks a long address or unbroken word instead of letting it widen the whole panel. */
+.markdown { font-size: 12.5px; color: var(--text-2); line-height: 1.65; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+/* Code and tables keep their shape and scroll in their own box. (A code block's line-number table is not one of these.) */
+.markdown pre, .markdown table:not(.hljs-ln) { max-width: 100%; overflow-x: auto; overflow-wrap: normal; }
+.markdown table:not(.hljs-ln) { display: block; }
 .markdown p { margin: 0 0 8px; }
 .markdown p:last-child { margin-bottom: 0; }
 .markdown ul, .markdown ol { margin: 0 0 8px; padding-left: 20px; }

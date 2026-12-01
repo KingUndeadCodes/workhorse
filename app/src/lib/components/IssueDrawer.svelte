@@ -475,7 +475,12 @@
       {/key}
 
       <div class="section">
-        <div class="section-label">{$t('issueDrawer.descriptionLabel')}</div>
+        <div class="section-head">
+          <div class="section-label">{$t('issueDrawer.descriptionLabel')}</div>
+          {#if !editingDescription && issue.description?.plainText}
+            <button type="button" class="desc-edit" aria-label={$t('issueDrawer.editDescriptionLabel')} on:click={startEditingDescription}>{$t('issueDrawer.editDescription')}</button>
+          {/if}
+        </div>
         {#if editingDescription}
           <MarkdownEditor
             bind:value={draftDescription}
@@ -490,14 +495,15 @@
             mentionUsers={$users}
           />
           {#if descriptionError}<p class="points-warning" role="alert">{descriptionError}</p>{/if}
+        {:else if issue.description?.plainText}
+          <!-- Ordinary content, so its links, checkboxes and mentions work as themselves. The Edit button above opens the editor. -->
+          {@const descriptionHtml = renderMarkdown(issue.description.plainText, $users)}
+          <div class="desc-view">
+            <div class="markdown" use:lineNumbers={descriptionHtml}>{@html descriptionHtml}</div>
+          </div>
         {:else}
-          <button class="desc-view" on:click={startEditingDescription}>
-            {#if issue.description?.plainText}
-              {@const descriptionHtml = renderMarkdown(issue.description.plainText, $users)}
-              <div class="markdown" use:lineNumbers={descriptionHtml}>{@html descriptionHtml}</div>
-            {:else}
-              <span class="desc-placeholder">{$t('issueDrawer.descriptionPlaceholder')}</span>
-            {/if}
+          <button type="button" class="desc-view empty" on:click={startEditingDescription}>
+            <span class="desc-placeholder">{$t('issueDrawer.descriptionPlaceholder')}</span>
           </button>
         {/if}
       </div>
@@ -904,6 +910,10 @@
   .field-input[type="date"] { text-transform: uppercase; }
   .due-edit { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .due-edit input { flex: 1; min-width: 0; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .desc-edit { font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); padding: 3px 8px; min-height: 24px; border-radius: var(--r-md); }
+  .desc-edit:hover { background: var(--surface-sunken); color: var(--text); }
+  @media (max-width: 767px) { .desc-edit { min-height: 40px; padding: 3px 12px; } }
   .points-warning {
     display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--warning);
     background: var(--warning-soft); border-radius: var(--r-md); padding: 8px 10px; margin: -8px 0 18px;
