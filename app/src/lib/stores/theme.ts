@@ -49,3 +49,42 @@ if (typeof matchMedia === 'function') {
     if (get(theme) === 'system') applyTheme('system');
   });
 }
+
+/** A palette a person can choose for one theme; the lists come from ui.config.json by way of index.html (`window.__DARK_STYLES__`, `__LIGHT_STYLES__`). */
+export interface ColorStyle { id: string; label: string }
+export type DarkStyle = ColorStyle;
+type Offered = { default: string; styles: ColorStyle[] };
+
+/**
+ * A chosen style for one theme: the list on offer, a store holding the pick, and the pick kept in `<html data-…-style>` and in
+ * localStorage. The default is the absence of a choice, so a new default in ui.config.json reaches people who never picked one.
+ */
+function styleChoice(kind: 'dark' | 'light', injectedKey: '__DARK_STYLES__' | '__LIGHT_STYLES__') {
+  const offered = typeof window !== 'undefined' ? (window as unknown as Record<string, Offered | undefined>)[injectedKey] : undefined;
+  const styles: ColorStyle[] = offered?.styles ?? [];
+  const fallback = offered?.default ?? styles[0]?.id ?? '';
+  const storageKey = `workhorse-${kind}-style`;
+  const attribute = `${kind}Style`;
+  const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(storageKey) : null;
+  const store = writable<string>(stored && styles.some((s) => s.id === stored) ? stored : fallback);
+  store.subscribe((id) => {
+    if (typeof document !== 'undefined') {
+      if (id === fallback || !styles.some((s) => s.id === id)) delete document.documentElement.dataset[attribute];
+      else document.documentElement.dataset[attribute] = id;
+    }
+    if (typeof localStorage !== 'undefined') {
+      if (id === fallback || !id) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, id);
+    }
+  });
+  return { styles, store };
+}
+
+const dark = styleChoice('dark', '__DARK_STYLES__');
+const light = styleChoice('light', '__LIGHT_STYLES__');
+export const DARK_STYLES = dark.styles;
+/** Which dark palette is used when the theme is dark: always one of {@link DARK_STYLES}, or empty when none are configured. */
+export const darkStyle = dark.store;
+export const LIGHT_STYLES = light.styles;
+/** The same for the light theme. */
+export const lightStyle = light.store;

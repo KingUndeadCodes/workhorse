@@ -26,6 +26,10 @@ interface UiConfig {
    * `toComponentCssVars` for how these become CSS vars.
    */
   colorSchemes: Record<string, { [key: string]: string | Record<string, ComponentColorOverride> | undefined; components?: Record<string, ComponentColorOverride> }>;
+  /** Names for the dark styles a person can pick in Settings → Appearance, by scheme name (`"slate": "Slate"`). A scheme without one is shown under its own name. */
+  darkStyleLabels?: Record<string, string>;
+  /** The same for the light styles, by scheme name. */
+  lightStyleLabels?: Record<string, string>;
 }
 
 /** `{ bg: '#FFF', accentSoft: '#EEE' }` -> `--bg: #FFF; --accent-soft: #EEE;` for inlining into a <style> block. An optional `prefix` produces a differently-named copy of the same vars (e.g. `--preview-light-bg`) — used to expose a palette that isn't the currently-active theme, see uiConfigHtmlPlugin. */
@@ -94,6 +98,39 @@ function resolveColorScheme(config: UiConfig): { light: ResolvedScheme; dark: Re
 }
 
 /**
+ * The styles a person can choose for one theme: every scheme with a `<name>light` (or `<name>dark`) entry. The active scheme is
+ * the default and comes first. Each other style becomes rules that override the default's colors when
+ * `<html data-light-style="…">` (or `data-dark-style`) is set, so switching is just an attribute (see src/lib/stores/theme.ts).
+ * A component override the default has but a style lacks is reset, so nothing of the default's leaks into it. The dark rules
+ * apply only while the theme is dark, and the light ones only while it is light, so one theme's pick never shows in the other.
+ */
+function colorStyles(config: UiConfig, mode: 'light' | 'dark'): { json: string; css: string } {
+  const names = [config.activeColorScheme, ...Object.keys(config.colorSchemes).filter((k) => k.endsWith(mode)).map((k) => k.slice(0, -mode.length)).filter((n) => n !== config.activeColorScheme)];
+  const resolve = (name: string): ResolvedScheme => {
+    // Checked like the active scheme is, with the one entry standing in for both halves of the pair.
+    const entry = config.colorSchemes[`${name}${mode}`];
+    return resolveColorScheme({ ...config, activeColorScheme: 'x', colorSchemes: { xlight: entry, xdark: entry } })[mode];
+  };
+  const resolved = new Map(names.map((name) => [name, resolve(name)]));
+  const everyComponent = [...new Set([...resolved.values()].flatMap((s) => Object.keys(s.components)))];
+  const css = names.slice(1).map((name) => {
+    const { vars, components } = resolved.get(name)!;
+    const resets = everyComponent.filter((c) => !components[c]).map((c) => `--component-${c}-bg: initial; --component-${c}-fg: initial;`).join(' ');
+    const colors = `${toCssVars(vars)} ${toComponentCssVars(components)} ${resets}`;
+    const sel = `:root[data-${mode}-style="${name}"]`;
+    const rules =
+      mode === 'dark'
+        ? [`@media (prefers-color-scheme: dark) { ${sel}:not([data-theme="light"]) { ${colors} } }`, `${sel}[data-theme="dark"] { ${colors} }`]
+        : [`${sel}[data-theme="light"] { ${colors} }`, `@media (prefers-color-scheme: light) { ${sel}:not([data-theme]) { ${colors} } }`];
+    return [...rules, `${sel} { ${toCssVars(vars, `preview-${mode}-`)} }`].join('\n      ');
+  }).join('\n      ');
+  const labels = (mode === 'dark' ? config.darkStyleLabels : config.lightStyleLabels) ?? {};
+  const styles = names.map((id) => ({ id, label: labels[id] ?? id }));
+  // "<" is escaped so a label can never end the script tag it is written into.
+  return { json: JSON.stringify({ default: names[0], styles }).replaceAll('<', '\\u003c'), css };
+}
+
+/**
  * Substitutes `{{UI_FONT_FAMILY}}` / `{{UI_FONT_GOOGLE_URL}}` / `{{UI_COLOR_SCHEME_LIGHT}}` /
  * `{{UI_COLOR_SCHEME_DARK}}` in index.html with values built from ui.config.json — a plain
  * committed config file rather than an env var, since none of this is secret/per-deployment,
@@ -107,7 +144,13 @@ function uiConfigHtmlPlugin(): Plugin {
     transformIndexHtml(html) {
       const config = JSON.parse(readFileSync(new URL('./ui.config.json', import.meta.url), 'utf-8')) as UiConfig;
       const { light, dark } = resolveColorScheme(config);
+      const darkStyles = colorStyles(config, 'dark');
+      const lightStyles = colorStyles(config, 'light');
       return html
+        .replaceAll('{{UI_DARK_STYLES_CSS}}', darkStyles.css)
+        .replaceAll('{{UI_DARK_STYLES_JSON}}', darkStyles.json)
+        .replaceAll('{{UI_LIGHT_STYLES_CSS}}', lightStyles.css)
+        .replaceAll('{{UI_LIGHT_STYLES_JSON}}', lightStyles.json)
         .replaceAll('{{UI_FONT_FAMILY}}', config.font.family)
         .replaceAll('{{UI_FONT_GOOGLE_URL}}', config.font.googleFontsUrl)
         .replaceAll('{{UI_COLOR_SCHEME_LIGHT}}', toCssVars(light.vars) + toComponentCssVars(light.components))

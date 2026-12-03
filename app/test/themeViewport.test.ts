@@ -101,3 +101,112 @@ describe('isMobile', () => {
     expect(get(isMobile)).toBe(false);
   });
 });
+
+describe('dark style', () => {
+  const offer = () => {
+    (window as unknown as Record<string, unknown>).__DARK_STYLES__ = { default: 'black', styles: [{ id: 'black', label: 'Black' }, { id: 'slate', label: 'Slate' }] };
+  };
+  beforeEach(() => {
+    delete document.documentElement.dataset.darkStyle;
+    delete (window as unknown as Record<string, unknown>).__DARK_STYLES__;
+  });
+
+  it('offers nothing, and sets nothing, when no styles were configured', async () => {
+    installMatchMedia({ dark: true, narrow: false });
+    const { DARK_STYLES, darkStyle } = await import('../src/lib/stores/theme');
+    expect(DARK_STYLES).toEqual([]);
+    expect(get(darkStyle)).toBe('');
+    expect(document.documentElement.dataset.darkStyle).toBeUndefined();
+  });
+
+  it('starts on the default style, leaving the attribute unset', async () => {
+    installMatchMedia({ dark: true, narrow: false });
+    offer();
+    const { darkStyle } = await import('../src/lib/stores/theme');
+    expect(get(darkStyle)).toBe('black');
+    expect(document.documentElement.dataset.darkStyle).toBeUndefined();
+  });
+
+  it('applies and remembers another style, and forgets it again on the default', async () => {
+    installMatchMedia({ dark: true, narrow: false });
+    offer();
+    const { darkStyle } = await import('../src/lib/stores/theme');
+    darkStyle.set('slate');
+    expect(document.documentElement.dataset.darkStyle).toBe('slate');
+    expect(localStorage.getItem('workhorse-dark-style')).toBe('slate');
+    darkStyle.set('black');
+    expect(document.documentElement.dataset.darkStyle).toBeUndefined();
+    expect(localStorage.getItem('workhorse-dark-style')).toBeNull(); // so a new default in the config reaches this person
+  });
+
+  it('restores a stored choice, and ignores one that is no longer offered', async () => {
+    installMatchMedia({ dark: true, narrow: false });
+    offer();
+    localStorage.setItem('workhorse-dark-style', 'slate');
+    expect(get((await import('../src/lib/stores/theme')).darkStyle)).toBe('slate');
+
+    vi.resetModules();
+    delete document.documentElement.dataset.darkStyle;
+    localStorage.setItem('workhorse-dark-style', 'gone');
+    expect(get((await import('../src/lib/stores/theme')).darkStyle)).toBe('black');
+  });
+});
+
+describe('light style', () => {
+  const offer = () => {
+    const w = window as unknown as Record<string, unknown>;
+    w.__LIGHT_STYLES__ = { default: 'graphite', styles: [{ id: 'graphite', label: 'Graphite' }, { id: 'paper', label: 'Paper' }] };
+    w.__DARK_STYLES__ = { default: 'graphite', styles: [{ id: 'graphite', label: 'Graphite' }, { id: 'slate', label: 'Slate' }] };
+  };
+  beforeEach(() => {
+    delete document.documentElement.dataset.lightStyle;
+    delete document.documentElement.dataset.darkStyle;
+    delete (window as unknown as Record<string, unknown>).__LIGHT_STYLES__;
+    delete (window as unknown as Record<string, unknown>).__DARK_STYLES__;
+  });
+
+  it('offers nothing when no light styles were configured', async () => {
+    installMatchMedia({ dark: false, narrow: false });
+    const { LIGHT_STYLES, lightStyle } = await import('../src/lib/stores/theme');
+    expect(LIGHT_STYLES).toEqual([]);
+    expect(get(lightStyle)).toBe('');
+  });
+
+  it('applies, remembers and forgets a light style like a dark one, under its own key', async () => {
+    installMatchMedia({ dark: false, narrow: false });
+    offer();
+    const { lightStyle } = await import('../src/lib/stores/theme');
+    expect(get(lightStyle)).toBe('graphite');
+    lightStyle.set('paper');
+    expect(document.documentElement.dataset.lightStyle).toBe('paper');
+    expect(localStorage.getItem('workhorse-light-style')).toBe('paper');
+    lightStyle.set('graphite');
+    expect(document.documentElement.dataset.lightStyle).toBeUndefined();
+    expect(localStorage.getItem('workhorse-light-style')).toBeNull();
+  });
+
+  it('keeps the light and dark choices apart', async () => {
+    installMatchMedia({ dark: false, narrow: false });
+    offer();
+    const { darkStyle, lightStyle } = await import('../src/lib/stores/theme');
+    lightStyle.set('paper');
+    darkStyle.set('slate');
+    expect(document.documentElement.dataset.lightStyle).toBe('paper');
+    expect(document.documentElement.dataset.darkStyle).toBe('slate');
+    darkStyle.set('graphite');
+    expect(document.documentElement.dataset.lightStyle).toBe('paper'); // changing one leaves the other alone
+    expect(localStorage.getItem('workhorse-light-style')).toBe('paper');
+  });
+
+  it('restores a stored choice, and ignores one that is no longer offered', async () => {
+    installMatchMedia({ dark: false, narrow: false });
+    offer();
+    localStorage.setItem('workhorse-light-style', 'paper');
+    expect(get((await import('../src/lib/stores/theme')).lightStyle)).toBe('paper');
+    vi.resetModules();
+    delete document.documentElement.dataset.lightStyle;
+    localStorage.setItem('workhorse-light-style', 'gone');
+    expect(get((await import('../src/lib/stores/theme')).lightStyle)).toBe('graphite');
+  });
+});
+

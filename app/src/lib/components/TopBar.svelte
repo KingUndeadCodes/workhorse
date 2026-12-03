@@ -134,7 +134,7 @@
 <style>
   .topbar {
     flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 20px; height: 54px; border-bottom: 1px solid var(--border); background: var(--surface);
+    padding: 0 20px; height: 54px; border-bottom: 1px solid var(--border); background: var(--component-topbar-bg, var(--surface));
     gap: 16px;
   }
   /* overflow: hidden is load-bearing, not decorative — without it, once this box gets
@@ -150,9 +150,9 @@
   .crumb { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text-2); white-space: nowrap; flex-shrink: 1; min-width: 0; overflow: hidden; }
   .crumb b { color: var(--text); font-weight: 600; }
   .mobile-brand { display: none; }
-  .view-tabs { display: flex; align-items: center; gap: 2px; background: var(--surface-sunken); border-radius: var(--r-md); padding: 3px; flex-shrink: 0; }
+  .view-tabs { display: flex; align-items: center; gap: 2px; background: var(--component-segment-bg, var(--surface-sunken)); border-radius: var(--r-md); padding: 3px; flex-shrink: 0; }
   .view-tab { padding: 5px 12px; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); border-radius: var(--r-md); }
-  .view-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
+  .view-tab.active { background: var(--component-segment-active-bg, var(--surface)); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
   /* The icons are evened out by what you see, not by their boxes. Each icon button has about 11px of empty space either side of
      its icon, so 2px between buttons leaves about 23px between icons. The avatar fills its whole button, so it takes a 12px
      gap to sit the same distance from the bell. */

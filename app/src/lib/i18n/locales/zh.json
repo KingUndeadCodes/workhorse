@@ -186,6 +186,10 @@
       "themeLight": "浅色",
       "themeDark": "深色",
       "themeSystem": "跟随浏览器",
+      "darkStyleLabel": "深色样式",
+      "darkStyleHint": "主题为深色时使用的配色。",
+      "lightStyleLabel": "浅色样式",
+      "lightStyleHint": "主题为浅色时使用的配色。",
       "languageLabel": "语言",
       "languageHint": "选择 Workhorse 显示所用的语言。",
       "nonEnglishDisclaimer": "这只会翻译应用本身的界面: 请将事项标题、描述、评论、标签及其他内容保留为英文，以便整个团队都能阅读。"

@@ -194,6 +194,10 @@
       "themeLight": "Claro",
       "themeDark": "Escuro",
       "themeSystem": "Seguir o navegador",
+      "darkStyleLabel": "Estilo escuro",
+      "darkStyleHint": "As cores usadas sempre que o tema é escuro.",
+      "lightStyleLabel": "Estilo claro",
+      "lightStyleHint": "As cores usadas sempre que o tema é claro.",
       "languageLabel": "Idioma",
       "languageHint": "Escolha o idioma em que o Workhorse é exibido.",
       "nonEnglishDisclaimer": "Isso traduz apenas a interface do próprio aplicativo, mantenha títulos de tarefas, descrições, comentários, etiquetas e outros conteúdos em inglês para que toda a equipe possa lê-los."

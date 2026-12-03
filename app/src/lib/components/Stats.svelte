@@ -120,9 +120,9 @@
   .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
   h1 { font-size: var(--fs-xl); font-weight: 700; color: var(--text); margin: 0; }
 
-  .window-switcher { display: flex; align-items: center; gap: 2px; background: var(--surface-sunken); border-radius: var(--r-md); padding: 3px; flex-shrink: 0; }
+  .window-switcher { display: flex; align-items: center; gap: 2px; background: var(--component-segment-bg, var(--surface-sunken)); border-radius: var(--r-md); padding: 3px; flex-shrink: 0; }
   .view-tab { padding: 5px 12px; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); border-radius: var(--r-md); }
-  .view-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
+  .view-tab.active { background: var(--component-segment-active-bg, var(--surface)); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
 
   .status-card { padding: 24px 0; }
   .status-title { font-size: var(--fs-md); color: var(--text-2); }

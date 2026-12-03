@@ -25,10 +25,12 @@
     workflow,
     workspaceFeatures,
   } from '../stores/workspace';
-  import { theme, type Theme } from '../stores/theme';
+  import { DARK_STYLES, LIGHT_STYLES, darkStyle, lightStyle, theme, type Theme } from '../stores/theme';
+  import Select from './ui/Select.svelte';
   import { isMobile } from '../stores/viewport';
   import { locale, t, tn, SUPPORTED_LOCALES } from '../i18n';
 
+  const STYLE_MENU_TONE = 'height:36px;background:var(--surface-2);border-color:var(--border);padding:0 12px;font-size:var(--fs-md)';
   const THEME_OPTIONS: { id: Theme; labelKey: string }[] = [
     { id: 'light', labelKey: 'settings.appearance.themeLight' },
     { id: 'dark', labelKey: 'settings.appearance.themeDark' },
@@ -271,6 +273,28 @@
             </button>
           {/each}
         </div>
+        <!-- More palettes for one theme, shown only while that theme is the chosen one. -->
+        {#if $theme === 'dark' && DARK_STYLES.length > 1}
+          <div class="dark-style">
+            <div class="appearance-copy">
+              <span class="row-name">{$t('settings.appearance.darkStyleLabel')}</span>
+              <span class="row-hint">{$t('settings.appearance.darkStyleHint')}</span>
+            </div>
+            <div class="dark-style-menu">
+              <Select ariaLabel={$t('settings.appearance.darkStyleLabel')} value={$darkStyle} options={DARK_STYLES.map((s) => ({ value: s.id, label: s.label }))} tone={STYLE_MENU_TONE} onChange={(id) => darkStyle.set(id)} />
+            </div>
+          </div>
+        {:else if $theme === 'light' && LIGHT_STYLES.length > 1}
+          <div class="dark-style">
+            <div class="appearance-copy">
+              <span class="row-name">{$t('settings.appearance.lightStyleLabel')}</span>
+              <span class="row-hint">{$t('settings.appearance.lightStyleHint')}</span>
+            </div>
+            <div class="dark-style-menu">
+              <Select ariaLabel={$t('settings.appearance.lightStyleLabel')} value={$lightStyle} options={LIGHT_STYLES.map((s) => ({ value: s.id, label: s.label }))} tone={STYLE_MENU_TONE} onChange={(id) => lightStyle.set(id)} />
+            </div>
+          </div>
+        {/if}
       </div>
 
       <div class="appearance-row">
@@ -477,6 +501,8 @@
      generic icon, so it's a real preview of what changes, not decoration. Sized to fill most of
      the available panel width rather than sitting as a small control. */
   .theme-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; width: 100%; } /* three across the column */
+  .dark-style { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 4px; }
+  .dark-style-menu { flex: 0 1 240px; min-width: 180px; }
   .theme-option { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .theme-preview {
     display: flex; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden;

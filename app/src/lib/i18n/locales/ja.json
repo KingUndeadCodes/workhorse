@@ -186,6 +186,10 @@
       "themeLight": "ライト",
       "themeDark": "ダーク",
       "themeSystem": "ブラウザに合わせる",
+      "darkStyleLabel": "ダークスタイル",
+      "darkStyleHint": "テーマがダークのときに使う配色です。",
+      "lightStyleLabel": "ライトスタイル",
+      "lightStyleHint": "テーマがライトのときに使う配色です。",
       "languageLabel": "言語",
       "languageHint": "Workhorseの表示言語を選択してください。",
       "nonEnglishDisclaimer": "これはアプリ自体のインターフェースのみを翻訳します: チーム全員が読めるように、課題のタイトル、説明、コメント、ラベルなどのコンテンツは英語のままにしてください。"

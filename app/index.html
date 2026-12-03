@@ -41,6 +41,10 @@
       :root { --font-sans: '{{UI_FONT_FAMILY}}', 'Plex', -apple-system, 'Segoe UI', sans-serif; {{UI_COLOR_SCHEME_LIGHT}} {{UI_COLOR_PREVIEW_LIGHT}} {{UI_COLOR_PREVIEW_DARK}} }
       @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { {{UI_COLOR_SCHEME_DARK}} } }
       :root[data-theme="dark"] { {{UI_COLOR_SCHEME_DARK}} }
+      /* The other dark styles, each applied by <html data-dark-style="…">; see vite.config.ts's darkStyles. */
+      {{UI_DARK_STYLES_CSS}}
+      /* And the other light styles, applied by <html data-light-style="…">. */
+      {{UI_LIGHT_STYLES_CSS}}
       /* Paints the real background/text color on the very first frame, before app.css even
          loads — in Vite dev mode, imported stylesheets are injected via a JS-created <style>
          tag *after* initial parse, so without this the browser's default white background
@@ -60,6 +64,15 @@
       (function () {
         var saved = localStorage.getItem('workhorse-theme');
         if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        // The dark and light styles on offer, for src/lib/stores/theme.ts, and a saved choice of one, applied before first paint too.
+        var darkStyles = {{UI_DARK_STYLES_JSON}};
+        var lightStyles = {{UI_LIGHT_STYLES_JSON}};
+        window.__DARK_STYLES__ = darkStyles;
+        window.__LIGHT_STYLES__ = lightStyles;
+        [['dark', darkStyles], ['light', lightStyles]].forEach(function (pair) {
+          var style = localStorage.getItem('workhorse-' + pair[0] + '-style');
+          if (style && style !== pair[1].default && pair[1].styles.some(function (s) { return s.id === style; })) document.documentElement.dataset[pair[0] + 'Style'] = style;
+        });
       })();
     </script>
   </head>

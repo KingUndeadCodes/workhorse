@@ -347,7 +347,7 @@
   .search-box { flex: 1; min-width: 0; position: relative; }
   .search-field {
     display: flex; align-items: center; gap: 8px; min-width: 0; height: 32px;
-    box-sizing: border-box; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 0 10px;
+    box-sizing: border-box; background: var(--component-control-bg, var(--surface-2)); border: 1px solid var(--border); border-radius: var(--r-md); padding: 0 10px;
     color: var(--text-3);
   }
   .search-field:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -372,7 +372,7 @@
   .filter-control { position: relative; }
   .filter-btn, .views-btn {
     display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; box-sizing: border-box;
-    color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md);
+    color: var(--text-2); background: var(--component-control-bg, var(--surface-2)); border: 1px solid var(--border); border-radius: var(--r-md);
     padding: 0 12px; height: 32px; white-space: nowrap;
   }
   .filter-btn:hover, .filter-btn.active, .views-btn:hover, .views-btn.active { color: var(--text); border-color: var(--border-strong); }

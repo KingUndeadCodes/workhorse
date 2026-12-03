@@ -193,6 +193,10 @@
       "themeLight": "Light",
       "themeDark": "Dark",
       "themeSystem": "Match Browser",
+      "darkStyleLabel": "Dark style",
+      "darkStyleHint": "The colors used whenever the theme is dark.",
+      "lightStyleLabel": "Light style",
+      "lightStyleHint": "The colors used whenever the theme is light.",
       "languageLabel": "Language",
       "languageHint": "Choose which language Workhorse displays in.",
       "nonEnglishDisclaimer": "This only translates the app's own interface, please keep issue titles, descriptions, comments, labels, and other content in English so the whole team can read it."
