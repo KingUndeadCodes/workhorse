@@ -564,3 +564,8 @@ export function chartCeiling(seconds: number): number {
   }
 }
 
+/** Whether any loan on `teams` ended after `from` and by `to`: a sign that who counts as on loan has changed since. */
+export function loanEndedBetween(teams: readonly { loans?: readonly { endsAt: string }[] }[], from: number, to: number): boolean {
+  return teams.some((t) => t.loans?.some((l) => { const end = Date.parse(l.endsAt); return end > from && end <= to; }));
+}
+

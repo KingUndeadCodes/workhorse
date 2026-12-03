@@ -177,8 +177,9 @@
   .project-item { display: flex; align-items: center; gap: 8px; min-width: 180px; }
   .project-dot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: 0 0 8px; }
   .project-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* A hairline sets the icons off from the create button, midway between that button and the first icon. */
-  .action-group { display: flex; align-items: center; gap: 2px; margin-left: var(--sp-3); padding-left: 2px; border-left: 1px solid var(--border); }
+  /* A hairline sets the icons off from the create button. The same 8px sits either side of it, and the first icon's button
+     (which shows as a box while its screen is open) keeps clear of the line instead of nearly touching it. */
+  .action-group { display: flex; align-items: center; gap: 2px; margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--border); }
   .dropdown-sep { height: 1px; background: var(--border); margin: 4px 2px; }
   .user-menu-info { padding: 8px 10px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
   .user-menu-name { font-size: var(--fs-sm); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -7,7 +7,7 @@
   import Icon from './Icon.svelte';
   import Avatar from './Avatar.svelte';
   import BottomSheet from './BottomSheet.svelte';
-  import { draggedIssueId, issueTypes, users, labels, featureFlags, openBlockers, workflow, workspaceFeatures } from '../stores/workspace';
+  import { draggedIssueId, issueTypes, users, labels, featureFlags as currentFlags, openBlockers, projects, workflow, workspaceFeatures } from '../stores/workspace';
   import { displayName, labelChipStyle, legalColumnTarget, storyPointColor, typeIcon, shortDate } from '../util';
   import PriorityIcon from './PriorityIcon.svelte';
   import { locale, t } from '../i18n';
@@ -40,6 +40,8 @@
   /** True while this card is the one picked up by the keyboard-accessible move gesture (Board.svelte/Backlog.svelte) — purely visual. */
   export let held = false;
   /** `'row'` (Backlog, desktop): one compact line per issue for scanning a long list. Phones always get the card. */
+  /** A list can hold issues from several projects (My Issues), so what to show follows the issue's own project. */
+  $: flags = $projects.find((p) => p.id === issue.projectId)?.featureFlags ?? $currentFlags;
   export let variant: 'card' | 'row' = 'card';
   /** For a list that mixes projects: the project's name, shown on the card. */
   export let projectName = '';
@@ -129,7 +131,7 @@
     </div>
     <div class="top-right">
       <!-- A backlog row keeps the slot when there is no mark, so points and avatars line up from row to row. -->
-      {#if $featureFlags.priority && (variant === 'row' || issue.priority !== 'medium')}
+      {#if flags.priority && (variant === 'row' || issue.priority !== 'medium')}
         <span class="priority-slot">
           {#if issue.priority !== 'medium'}<PriorityIcon priority={issue.priority} size={11} />{/if}
         </span>
@@ -162,7 +164,7 @@
 
   <div class="title">{issue.title}</div>
 
-  {#if $featureFlags.labels && issue.labelIds.length}
+  {#if flags.labels && issue.labelIds.length}
     <div class="labels">
       {#each issue.labelIds as lid (lid)}
         {@const l = $labels.find((lb) => lb.id === lid)}
@@ -179,17 +181,17 @@
       {#if blockers.length}
         <span class="due-chip blocked mono" title={$t('linkedIssues.blockedByTitle', { keys: blockers.join(', ') })}>{$t('linkedIssues.blockedBadge')}</span>
       {/if}
-      {#if $featureFlags.dueDates && isOverdue}
+      {#if flags.dueDates && isOverdue}
         <span class="due-chip overdue mono">{$t('issueCard.overdueLabel')}</span>
-      {:else if $featureFlags.dueDates && isDueSoon}
+      {:else if flags.dueDates && isDueSoon}
         <span class="due-chip due-soon mono">{$t('issueCard.dueSoonLabel')}</span>
       {/if}
-      {#if showDueDate && $featureFlags.dueDates}
+      {#if showDueDate && flags.dueDates}
         <span class="due-date">{issue.dueDate ? shortDate(issue.dueDate, $locale) : ''}</span>
       {/if}
     </div>
     <div class="bottom-right">
-      {#if $featureFlags.storyPoints && issue.storyPoints}
+      {#if flags.storyPoints && issue.storyPoints}
         <span class="points-badge mono" style="background:{storyPointColor(issue.storyPoints).bg};color:{storyPointColor(issue.storyPoints).text}">{issue.storyPoints}</span>
       {/if}
       {#if attachedAgents.length}

@@ -35,6 +35,7 @@ planningRouter.post('/sprints/:id/start', async (c) => {
   return withSprintLock(async () => {
     const sprint = await planningRepo.getSprint(id);
     if (!sprint) return c.json({ error: 'Not found' }, 404);
+    if (sprint.state !== 'future') return c.json({ error: `"${sprint.name}" is ${sprint.state}; only a sprint that hasn't started can be started.` }, 409);
     const running = (await planningRepo.listSprints(sprint.projectId)).find((s) => s.state === 'active' && s.id !== id);
     if (running) return c.json({ error: `"${running.name}" is already active. Complete it before starting another sprint.` }, 409);
     const event = await engine.emitEvent({ actor: { kind: 'user', userId: c.get('user').id }, subject: { type: 'sprint', id }, payload: { type: 'sprint.started', sprintId: id } });
@@ -53,6 +54,7 @@ planningRouter.post('/sprints/:id/complete', async (c) => {
   return withSprintLock(async () => {
     const sprint = await planningRepo.getSprint(id);
     if (!sprint) return c.json({ error: 'Not found' }, 404);
+    if (sprint.state !== 'active') return c.json({ error: `"${sprint.name}" is ${sprint.state}; only an active sprint can be completed.` }, 409);
     const actor = { kind: 'user' as const, userId: c.get('user').id };
     const target = body?.moveUnfinishedTo;
     const movedIssueIds: string[] = [];
@@ -64,10 +66,16 @@ planningRouter.post('/sprints/:id/complete', async (c) => {
       const [workflow, categories] = await Promise.all([workflowRepo.getWorkflow(), workflowRepo.listStatusCategories()]);
       const doneCategories = new Set(categories.filter((cat) => cat.type === 'done').map((cat) => cat.id));
       const doneStatuses = new Set(workflow.statuses.filter((s) => doneCategories.has(s.categoryId)).map((s) => s.id));
-      for (const issue of await issueRepo.list(sprint.projectId)) {
-        if (issue.sprintId !== id || doneStatuses.has(issue.statusId)) continue;
-        await engine.emitEvent({ actor, subject: { type: 'issue', id: issue.id }, payload: { type: 'issue.sprintChanged', issueId: issue.id, fromSprintId: id, toSprintId: (target as string | null) ?? undefined } });
-        movedIssueIds.push(issue.id);
+      const unfinished = (await issueRepo.list(sprint.projectId)).filter((i) => i.sprintId === id && !doneStatuses.has(i.statusId));
+      try {
+        for (const issue of unfinished) {
+          await engine.emitEvent({ actor, subject: { type: 'issue', id: issue.id }, payload: { type: 'issue.sprintChanged', issueId: issue.id, fromSprintId: id, toSprintId: (target as string | null) ?? undefined } });
+          movedIssueIds.push(issue.id);
+        }
+      } catch (err) {
+        // Say what happened rather than a bare 500: the moved ones are no longer in the sprint, so trying again moves the rest.
+        const why = err instanceof Error ? err.message : 'unknown error';
+        return c.json({ error: `Moved ${movedIssueIds.length} of ${unfinished.length} unfinished issues, then failed (${why}). "${sprint.name}" is still active; complete it again to move the rest.`, movedIssueIds }, 500);
       }
     }
     const event = await engine.emitEvent({ actor, subject: { type: 'sprint', id }, payload: { type: 'sprint.completed', sprintId: id } });

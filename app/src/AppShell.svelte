@@ -11,9 +11,11 @@
   import IssueDrawer from './lib/components/IssueDrawer.svelte';
   import ProfileCard from './lib/components/ProfileCard.svelte';
   import Toaster from './lib/components/ui/Toaster.svelte';
-  import { currentView, featureFlags, selectedIssueId, workspaceFeatures } from './lib/stores/workspace';
+  import { currentView, featureFlags, selectedIssueId, teams, workspaceFeatures } from './lib/stores/workspace';
+  import { loanEndedBetween } from './lib/util';
   import './markdown.css';
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { get } from 'svelte/store';
   import { fly } from 'svelte/transition';
   import { dur } from './lib/motion';
   import { isMobile } from './lib/stores/viewport';
@@ -26,6 +28,23 @@
    */
 
   $: drawerOpen = !!$selectedIssueId && ($currentView === 'board' || $currentView === 'backlog');
+
+  // Who counts as on loan depends on the time, but the teams store only changes when a team does. Touch it when a loan ends,
+  // so team search and the Teams tab drop that person without a reload.
+  onMount(() => {
+    let last = Date.now();
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if (loanEndedBetween(get(teams), last, now)) teams.update((all) => [...all]);
+      last = now;
+    }, 30_000);
+    return () => clearInterval(timer);
+  });
+
+  /** Where the ticket lies over the board (see the media query below), keyboard focus goes into it: the board underneath, which comes first in the page, has cards hidden by it. */
+  function focusWhenOverlaid(node: HTMLElement) {
+    if (typeof matchMedia === 'function' && matchMedia('(max-width: 1199px)').matches) node.focus({ preventScroll: true });
+  }
 
   // Escape closes the open ticket, unless something nearer to the keypress (a picker, the profile card, a text field) already took it.
   function handleKeydown(e: KeyboardEvent) {
@@ -71,7 +90,7 @@
         </div>
         {#if drawerOpen}
           <!-- On a desktop the ticket opens beside the board or backlog, which stays where it was; a phone gives it the whole screen (above). -->
-          <aside class="drawer-panel" aria-label={$t('issueDrawer.panelLabel')} transition:fly={{ x: 48, duration: dur(200) }}>
+          <aside class="drawer-panel" tabindex="-1" use:focusWhenOverlaid aria-label={$t('issueDrawer.panelLabel')} transition:fly={{ x: 48, duration: dur(200) }}>
             <IssueDrawer />
           </aside>
         {/if}
@@ -105,6 +124,7 @@
   .content { flex: 1; min-height: 0; display: flex; }
   /* The board, backlog and other views are written to fill a column: this keeps them doing so next to the ticket panel. */
   .view { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .drawer-panel:focus { outline: none; }
   .drawer-panel { flex: 0 0 auto; width: min(520px, 45vw); min-width: 0; display: flex; border-left: 1px solid var(--border); background: var(--surface); }
   /* Without room for both, the ticket lies over the board or backlog instead of squeezing it. The view underneath keeps
      its full width. 15 keeps it under the menus and popovers that open from the top bar and the search row. */

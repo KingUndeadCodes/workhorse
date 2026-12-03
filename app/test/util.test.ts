@@ -5,7 +5,7 @@ import {
   labelChipStyle,
   agentRunStatusLabel, avatarColor, legalColumnTarget, legalTargetStatusIds, describeAutomationAction, describeEvent, describeEventType, formatBucketLabel, formatDuration, formatHours,
   formatRelativeDate, formatTokenCount, groupActivityEvents, groupIssueLinks, initials, openBlockerKeys, relationFor, relationToStored, openAssignedIssueCount, priorityIcon, recentRunsForAgent, removeCommentSubtree, splitHumansAndAgents,
-  storyPointColor, storyPointDueDateWarning, totalTokensForAgent, typeIcon, colorForEpic, chartCeiling, shortDate } from '../src/lib/util';
+  storyPointColor, storyPointDueDateWarning, totalTokensForAgent, typeIcon, colorForEpic, chartCeiling, loanEndedBetween, shortDate } from '../src/lib/util';
 
 // Echoes the key and params, so assertions check *which* message was chosen and *what* it was filled with.
 const t = (key: string, params?: Record<string, string | number>) => (params ? `${key}${JSON.stringify(params)}` : key);
@@ -374,3 +374,14 @@ describe('shortDate', () => {
     expect(shortDate('2027-01-01', 'en', today)).toBe('Jan 1, 2027');
   });
 });
+
+describe('loanEndedBetween', () => {
+  const teams = [{ loans: [{ endsAt: '2026-12-01T18:00:00Z' }] }, { loans: undefined }, {}];
+  const at = (iso: string) => Date.parse(iso);
+  it('is true only when a loan ended inside the window', () => {
+    expect(loanEndedBetween(teams, at('2026-12-01T17:59:00Z'), at('2026-12-01T18:00:30Z'))).toBe(true);
+    expect(loanEndedBetween(teams, at('2026-12-01T17:00:00Z'), at('2026-12-01T17:59:00Z'))).toBe(false);
+    expect(loanEndedBetween(teams, at('2026-12-01T18:00:00Z'), at('2026-12-01T19:00:00Z'))).toBe(false); // it had already ended
+  });
+});
+

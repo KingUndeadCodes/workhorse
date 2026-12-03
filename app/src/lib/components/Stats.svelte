@@ -66,7 +66,7 @@
       <span class="total-seconds mono">{formatDuration(current.totalSecondsLogged)}</span>
     </div>
     <!-- Its class must not be one a column can have: sharing "picked" once shrank the picked column to this line's height. -->
-    <div class="readout mono" aria-live="polite">{pickedBucket ? `${formatBucketLabel(pickedBucket.bucketStart, $statsWindow, $locale)} · ${formatDuration(pickedBucket.totalSeconds)}` : ''}</div>
+    <div class="readout mono" aria-hidden="true">{pickedBucket ? `${formatBucketLabel(pickedBucket.bucketStart, $statsWindow, $locale)} · ${formatDuration(pickedBucket.totalSeconds)}` : ''}</div>
     <!-- Always drawn, even with nothing logged: swapping it for a line of text made an empty graph look like a missing one. -->
     <div class="chart">
       <div class="y-axis mono" aria-hidden="true"><span>{formatDuration(top)}</span><span>{formatDuration(top / 2)}</span><span>0h</span></div>

@@ -22,6 +22,8 @@ const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const toSixDigitHex = (hex: string) => (hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex);
 
 catalogRouter.post('/labels', async (c) => {
+  const forbidden = await requireNonGuest(c, 'create labels');
+  if (forbidden) return c.json({ error: forbidden }, 403);
   const body = await c.req.json<{ name: string; color?: string }>();
   if (!body.name?.trim()) return c.json({ error: 'name is required' }, 400);
   if (body.color !== undefined && !HEX_COLOR.test(body.color)) return c.json({ error: 'color must be a hex colour like #3E6FB0' }, 400);

@@ -52,6 +52,22 @@ describe('sprints', () => {
     expect((await container.planningRepo.getSprint(sprint.id))?.state).toBe('closed');
   });
 
+  it('only starts a sprint that has not started, and only completes one that is active', async () => {
+    const { actor } = await bootApi();
+    const me = await actor();
+    const sprint = await json(await me.call('POST', '/sprints', { name: 'S', projectId: 'proj_test' }));
+
+    expect((await me.call('POST', `/sprints/${sprint.id}/complete`)).status).toBe(409); // not started yet
+    expect((await me.call('POST', `/sprints/${sprint.id}/start`)).status).toBe(200);
+    expect((await me.call('POST', `/sprints/${sprint.id}/start`)).status).toBe(409); // already running
+    expect((await me.call('POST', `/sprints/${sprint.id}/complete`)).status).toBe(200);
+
+    const again = await me.call('POST', `/sprints/${sprint.id}/start`); // a finished sprint stays finished
+    expect(again.status).toBe(409);
+    expect((await json(again)).error).toContain('closed');
+    expect((await me.call('POST', `/sprints/${sprint.id}/complete`)).status).toBe(409);
+  });
+
   it('runs one sprint at a time in a project, even when two are started at once', async () => {
     const { actor, container } = await bootApi();
     const me = await actor();

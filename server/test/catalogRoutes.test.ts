@@ -40,6 +40,13 @@ describe('labels', () => {
     expect(await json(await me.call('PATCH', `/labels/${label.id}`, { color: '#f80' }))).toMatchObject({ color: '#ff8800' });
   });
 
+  it('does not let a guest create a label', async () => {
+    const { actor } = await bootApi();
+    const guest = await actor('guest');
+    expect((await guest.call('POST', '/labels', { name: 'bug' })).status).toBe(403);
+    expect((await (await actor()).call('POST', '/labels', { name: 'bug' })).status).toBe(201);
+  });
+
   it('does not let a guest edit a label, but lets a member', async () => {
     const { actor } = await bootApi();
     const member = await actor('member');
