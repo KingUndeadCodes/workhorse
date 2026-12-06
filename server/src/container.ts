@@ -73,7 +73,7 @@ export let statsService: StatsService;
  * Every supported git host, keyed by `GitRepoLink.provider` — see services/GitProvider.ts.
  * `'local'` (services/LocalGitProvider.ts, shells out to the server's own `git` binary) and
  * `'github'` (services/GitHubProvider.ts) are registered directly below. GitHub only, by
- * decision — see plans/GIT_OAUTH_PLAN.md §6. A further hosted git host is added the same way:
+ * decision — see docs/plans/GIT_OAUTH_PLAN.md §6. A further hosted git host is added the same way:
  * a new `GitProvider` implementation, registered here — routes/projects.ts and routes/issues.ts
  * only ever resolve through this registry, never a concrete provider directly.
  */

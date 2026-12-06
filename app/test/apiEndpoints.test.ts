@@ -14,7 +14,6 @@ const rows: Row[] = [
   ['fetchBootstrap (one project, encoded)', () => api.fetchBootstrap('p 1/x'), 'GET', '/api/bootstrap?projectId=p%201%2Fx'],
   ['fetchIssueEvents', () => api.fetchIssueEvents('i1'), 'GET', '/api/issues/i1/events'],
   ['fetchEventDetail', () => api.fetchEventDetail('e1'), 'GET', '/api/events/e1'],
-  ['fetchEventsSince', () => api.fetchEventsSince(42), 'GET', '/api/events?since=42'],
   ['fetchStats', () => api.fetchStats(), 'GET', '/api/stats'],
   ['fetchAssignedToMe', () => api.fetchAssignedToMe(), 'GET', '/api/issues/assigned-to-me'],
   ['fetchWsTicket', () => api.fetchWsTicket(), 'POST', '/api/ws-ticket', {}],
@@ -84,14 +83,12 @@ const rows: Row[] = [
   ['markNotificationRead', () => api.markNotificationRead('n1'), 'POST', '/api/notifications/n1/read', {}],
   ['markAllNotificationsRead', () => api.markAllNotificationsRead(), 'POST', '/api/notifications/read-all', {}],
   // Projects and git
-  ['listProjects', () => api.listProjects(), 'GET', '/api/projects'],
   ['createProject', () => api.createProject({ name: 'P', key: 'PRJ' }), 'POST', '/api/projects', { name: 'P', key: 'PRJ' }],
   ['updateProject', () => api.updateProject('p1', { name: 'Renamed' }), 'PATCH', '/api/projects/p1', { name: 'Renamed' }],
   ['listGitProviders', () => api.listGitProviders(), 'GET', '/api/git-providers'],
   ['getGitRepoLink', () => api.getGitRepoLink('p1'), 'GET', '/api/projects/p1/git-repo-link'],
   ['unlinkGitRepo', () => api.unlinkGitRepo('p1'), 'DELETE', '/api/projects/p1/git-repo-link'],
   // Workspace membership
-  ['listWorkspaceMembers', () => api.listWorkspaceMembers(), 'GET', '/api/workspace-members'],
   ['updateWorkspaceFeatures', () => api.updateWorkspaceFeatures({ agents: false }), 'PATCH', '/api/workspace/features', { agents: false }],
   ['updateWorkspaceMemberRole', () => api.updateWorkspaceMemberRole('u1', 'admin'), 'PATCH', '/api/workspace-members/u1', { role: 'admin' }],
   ['removeWorkspaceMember', () => api.removeWorkspaceMember('u1'), 'DELETE', '/api/workspace-members/u1'],

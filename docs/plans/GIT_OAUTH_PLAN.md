@@ -1,7 +1,7 @@
 # GitHub OAuth — Long-Term Plan
 
 Status: **implemented** — this is now the design record; the working reference for setup, behavior,
-API, and troubleshooting is [`docs/github-integration.md`](../docs/github-integration.md). Section
+API, and troubleshooting is [`docs/github-integration.md`](../github-integration.md). Section
 numbers are stable references. Where §2–§4 describe a per-project credential (`GitRepoLink.auth`)
 or a connect button on the project's Git tab, "Revision note 2" below supersedes them.
 

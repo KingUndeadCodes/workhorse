@@ -370,7 +370,7 @@ existing. Two implementations are registered in `container.ts`: `'local'`
 (services/LocalGitProvider.ts, shells out to the server's own `git` binary — no network, no
 token needed) and `'github'` (services/GitHubProvider.ts, the GitHub REST API). GitLab support
 existed briefly and was deliberately removed — GitHub-only by decision, see
-plans/GIT_OAUTH_PLAN.md §6. A further hosted host is added the same way — a new `GitProvider`
+docs/plans/GIT_OAUTH_PLAN.md §6. A further hosted host is added the same way — a new `GitProvider`
 implementation registered alongside these two, no route changes required. `GitRepoLink.provider`
 (domain/integrations.ts) is a plain `string`, not a literal union, specifically so it isn't
 coupled to any specific host. A `GitRepoLink` holds no credential — only which repo. Credentials
@@ -432,7 +432,7 @@ difference in *how many*. Both sides still expose the same discovery endpoint sh
 (auto-hide the choice with exactly one option, show an honest empty/locked state with zero,
 offer a real dropdown with more than one) — git briefly had three providers (a `gitlab`
 implementation existed and was removed, GitHub-only by decision, see
-plans/GIT_OAUTH_PLAN.md §6), so `ProjectSettings.svelte`'s ">1 provider" dropdown branch is
+docs/plans/GIT_OAUTH_PLAN.md §6), so `ProjectSettings.svelte`'s ">1 provider" dropdown branch is
 currently dead code again with exactly two providers registered.
 
 ---

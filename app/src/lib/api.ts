@@ -180,11 +180,6 @@ export function fetchEventDetail(eventId: string): Promise<{ event: EventEnvelop
   return get<{ event: EventEnvelope }>(`/events/${eventId}`);
 }
 
-/** Fetches every event with `sequence` greater than the given one. */
-export function fetchEventsSince(sequence: number): Promise<EventEnvelope[]> {
-  return get<EventEnvelope[]>(`/events?since=${sequence}`);
-}
-
 /** Workspace-wide activity/time-spent report for all three windows (24h/1w/30d) in one call. */
 export function fetchStats(): Promise<WorkspaceStats> {
   return get<WorkspaceStats>('/stats');
@@ -425,9 +420,6 @@ export function markAllNotificationsRead(): Promise<{ ok: true }> {
 
 // ---- Projects -----------------------------------------------------------------
 
-export function listProjects(): Promise<Project[]> {
-  return get('/projects');
-}
 export function createProject(body: { name: string; key: string; leadId?: string; color?: string }): Promise<{ project: Project; board: Board }> {
   return post('/projects', body);
 }
@@ -515,9 +507,6 @@ export function deleteTeam(id: string): Promise<Team[]> {
 
 // ---- Workspace membership ---------------------------------------------------
 
-export function listWorkspaceMembers(): Promise<WorkspaceMember[]> {
-  return get('/workspace-members');
-}
 export function updateWorkspaceFeatures(changes: Partial<WorkspaceFeatureFlags>): Promise<Workspace> {
   return patch('/workspace/features', changes);
 }

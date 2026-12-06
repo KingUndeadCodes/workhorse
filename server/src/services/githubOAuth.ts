@@ -1,5 +1,5 @@
 /**
- * The server half of the GitHub OAuth App authorization-code flow (plans/GIT_OAUTH_PLAN.md §3).
+ * The server half of the GitHub OAuth App authorization-code flow (docs/plans/GIT_OAUTH_PLAN.md §3).
  * Configured entirely by env vars — unset means the connect flow simply isn't offered and
  * pasting a token stays the only way to connect. `state` is a short-lived HMAC-signed blob (not a DB
  * row) naming the user the public callback should save the connection for.

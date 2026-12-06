@@ -76,8 +76,8 @@ cd app && npm test
 - [`docs/github-integration.md`](docs/github-integration.md) — GitHub setup, how commits are attributed, API, troubleshooting
 - [`docs/ui-style-guide.md`](docs/ui-style-guide.md) — UI color/style conventions
 - [`docs/project-plan.md`](docs/project-plan.md) — whole-project roadmap and subsystem status
-- [`plans/AGENTS_PLAN.md`](plans/AGENTS_PLAN.md) — detailed spec for the agent/automation subsystem
-- [`plans/GIT_OAUTH_PLAN.md`](plans/GIT_OAUTH_PLAN.md) — design record for GitHub OAuth linking (implemented; GitHub only, GitLab dropped)
+- [`docs/plans/AGENTS_PLAN.md`](docs/plans/AGENTS_PLAN.md) — detailed spec for the agent/automation subsystem
+- [`docs/plans/GIT_OAUTH_PLAN.md`](docs/plans/GIT_OAUTH_PLAN.md) — design record for GitHub OAuth linking (implemented; GitHub only, GitLab dropped)
 
 ## License
 

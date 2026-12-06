@@ -4,7 +4,7 @@ Workhorse can link a project to a GitHub repository. Once linked, anyone can cre
 for a ticket from its drawer, and AI agents can read and write files in the repo (always on a
 branch, never the default branch). GitHub is the only hosted git provider; a `local` provider
 (repos on the server's own disk) also ships, mainly for development. GitLab support was removed
-deliberately — see [`plans/GIT_OAUTH_PLAN.md`](../plans/GIT_OAUTH_PLAN.md) §6.
+deliberately — see [`plans/GIT_OAUTH_PLAN.md`](plans/GIT_OAUTH_PLAN.md) §6.
 
 ## How it works
 

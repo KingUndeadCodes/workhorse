@@ -52,7 +52,6 @@ if (typeof matchMedia === 'function') {
 
 /** A palette a person can choose for one theme; the lists come from ui.config.json by way of index.html (`window.__DARK_STYLES__`, `__LIGHT_STYLES__`). */
 export interface ColorStyle { id: string; label: string }
-export type DarkStyle = ColorStyle;
 type Offered = { default: string; styles: ColorStyle[] };
 
 /**
