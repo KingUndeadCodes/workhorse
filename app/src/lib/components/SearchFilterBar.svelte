@@ -30,6 +30,8 @@
     type: 'filters.sectionType',
     status: 'filters.sectionStatus',
   };
+  /** Finishing a `key:` word lists every match for that key (all the people, say), and the list scrolls; other suggestions stay at 8. */
+  const MAX_VALUE_ROWS = 200;
   let inputEl: HTMLInputElement;
   let caret = 0;
   let focused = false;
@@ -40,7 +42,7 @@
   let active = -1;
 
   $: query = $issueFiltersStore.query;
-  $: filterRows = focused && !dismissed && (query.trim() !== '' || onDemand) ? suggest(query, caret, $searchCatalog, 8, { assignee: $issueFiltersStore.assigneeIds, label: $issueFiltersStore.labelIds, priority: $issueFiltersStore.priorities, type: $issueFiltersStore.issueTypeIds, status: $issueFiltersStore.statusIds }) : [];
+  $: filterRows = focused && !dismissed && (query.trim() !== '' || onDemand) ? suggest(query, caret, $searchCatalog, 8, { assignee: $issueFiltersStore.assigneeIds, label: $issueFiltersStore.labelIds, priority: $issueFiltersStore.priorities, type: $issueFiltersStore.issueTypeIds, status: $issueFiltersStore.statusIds }, MAX_VALUE_ROWS) : [];
   // Issues that match the free words (and any typed filters), offered after the filter completions: choosing one opens it.
   $: freeText = $effectiveFilters.query.trim();
   $: issueRows =
@@ -80,6 +82,11 @@
     onDemand = false;
     active = -1;
   }
+  /** The list scrolls once it is taller than its box, so the row the arrow keys just chose has to be brought into view. */
+  function showActiveRow() {
+    const row = active;
+    void tick().then(() => document.getElementById(`search-option-${row}`)?.scrollIntoView?.({ block: 'nearest' }));
+  }
   function handleSearchKeydown(e: KeyboardEvent) {
     if (suggestions.length === 0) {
       // Nothing is offered just for focusing an empty box: Down Arrow (or Enter) asks for the list, and Down Arrow also
@@ -97,9 +104,11 @@
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       active = highlighted < 0 ? 0 : (highlighted + 1) % n;
+      showActiveRow();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       active = highlighted <= 0 ? n - 1 : highlighted - 1;
+      showActiveRow();
     } else if ((e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) && highlighted >= 0) {
       e.preventDefault();
       void accept(suggestions[highlighted]);
@@ -212,7 +221,9 @@
       />
     </div>
     {#if suggestions.length > 0}
-      <ul class="suggest" id="search-suggestions" role="listbox" aria-label={$t('filters.suggestions')}>
+      <!-- mousedown on the list itself (its scrollbar) is kept from moving focus off the search box: grabbing the scrollbar would otherwise blur it, which closes the list. -->
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+      <ul class="suggest" id="search-suggestions" role="listbox" aria-label={$t('filters.suggestions')} on:mousedown={(e) => e.target === e.currentTarget && e.preventDefault()}>
         {#each suggestions as choice, i (`${i}:${choice.insert}`)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
           <li id="search-option-{i}" role="option" aria-selected={i === highlighted} class="suggest-row" class:active={i === highlighted} class:first-issue={choice.kind === 'issue' && suggestions[i - 1]?.kind !== 'issue' && i > 0} on:mousedown|preventDefault on:click={() => accept(choice)}>

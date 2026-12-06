@@ -143,6 +143,14 @@ describe('suggest', () => {
     expect(labels('foo:ba')).toEqual([]);
   });
 
+  it('lists every match for a finished key with its own value limit, but caps mixed suggestions', () => {
+    const many = { ...catalog, users: Array.from({ length: 16 }, (_, i) => ({ id: `p${i}`, name: `Person ${String(i).padStart(2, '0')}`, email: `p${i}@x` })) };
+    expect(suggest('assignee:', 9, many)).toHaveLength(8); // by default the value limit is the limit
+    expect(suggest('assignee:', 9, many, 8, {}, 200)).toHaveLength(16);
+    expect(suggest('assignee:pe', 11, many, 8, {}, 200)).toHaveLength(16);
+    expect(suggest('pe', 2, many, 8, {}, 200)).toHaveLength(8); // typing a bare word is still capped
+  });
+
   it('honours the limit, and carries a label colour', () => {
     expect(labels('assignee:', undefined, 2)).toHaveLength(2);
     expect(suggest('label:b', 7, catalog)[0]).toMatchObject({ kind: 'value', key: 'label', color: '#f00' });

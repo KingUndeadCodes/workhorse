@@ -258,8 +258,12 @@ function appliedValues(text: string, at: Token, ticked: Partial<Record<SearchKey
  *  - `key:part` -> that key's values starting with `part`;
  *  - a plain word -> keys it starts (`ass` -> `assignee:`) and values of any key it starts (`ada` -> `assignee:Ada Lovelace`);
  *  - an empty box -> the keys, so people can see what is possible.
+ *
+ * `limit` caps the mixed suggestions (keys, values and issues) offered while a word is being typed. Finishing a `key:` word
+ * lists values for that one key, which a person may want to walk through in full (every member of a large workspace), so it has
+ * its own `valueLimit`, which is `limit` unless given.
  */
-export function suggest(text: string, caret: number, catalog: SearchCatalog, limit = 8, ticked: Partial<Record<SearchKey, readonly string[]>> = {}): FilterSuggestion[] {
+export function suggest(text: string, caret: number, catalog: SearchCatalog, limit = 8, ticked: Partial<Record<SearchKey, readonly string[]>> = {}, valueLimit = limit): FilterSuggestion[] {
   const keys = catalog.keys ?? SEARCH_KEYS.filter((k) => k !== 'team' || !!catalog.teams?.length);
   const token = tokenAt(text, caret);
   if (!token) return text.trim() === '' ? keys.map((key) => ({ kind: 'key', key, label: `${key}:`, insert: `${key}:` })) : [];
@@ -270,7 +274,7 @@ export function suggest(text: string, caret: number, catalog: SearchCatalog, lim
     const v = norm(token.value);
     return fresh(token.key, valuesFor(token.key, catalog))
       .filter((val) => !v || matchesStart(val.label, v))
-      .slice(0, limit)
+      .slice(0, valueLimit)
       .map((val) => valueSuggestion(token.key!, val));
   }
 

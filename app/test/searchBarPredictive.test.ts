@@ -49,6 +49,38 @@ async function press(v: ReturnType<typeof render>, key: string) {
   return e;
 }
 
+describe('a long list of people', () => {
+  it('keeps the search box focused when the list itself is pressed, so grabbing its scrollbar does not close it', async () => {
+    ws.users.set(Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, kind: 'human', displayName: `Person ${String(i).padStart(2, '0')}`, email: `p${i}@x` })) as never);
+    const v = render(SearchFilterBar as never);
+    await type(v, 'assignee:');
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    v.q('#search-suggestions')!.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true); // what stops the browser moving focus off the box
+    v.destroy();
+  });
+
+  it('offers every member after "assignee:", and ArrowUp from the top reaches the last one and scrolls to it', async () => {
+    ws.users.set(Array.from({ length: 16 }, (_, i) => ({ id: `p${i}`, kind: 'human', displayName: `Person ${String(i).padStart(2, '0')}`, email: `p${i}@x` })) as never);
+    const scrolled: { id: string; arg: unknown }[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, arg?: boolean | ScrollIntoViewOptions) { scrolled.push({ id: this.id, arg }); };
+    try {
+      const v = render(SearchFilterBar as never);
+      await type(v, 'assignee:');
+      expect(rows(v)).toHaveLength(16);
+      await press(v, 'ArrowUp');
+      expect(v.q('.suggest-row.active')!.textContent).toContain('Person 15');
+      expect(scrolled.at(-1)).toEqual({ id: 'search-option-15', arg: { block: 'nearest' } });
+      await press(v, 'ArrowUp');
+      expect(scrolled.at(-1)?.id).toBe('search-option-14');
+      v.destroy();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+});
+
 describe('predictive search', () => {
   it('shows nothing just for focusing an empty box', async () => {
     const v = render(SearchFilterBar as never);
