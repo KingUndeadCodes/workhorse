@@ -101,6 +101,7 @@ describe('OllamaAgentRuntime.decide', () => {
         { type: 'function', function: { name: 'assignTo', description: 'Assign someone', parameters: tools[1].inputSchema } },
       ],
       stream: false,
+      options: { num_ctx: 8192 }, // Ollama's own default window is small and drops the oldest text, the instructions, when it overflows
     });
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });

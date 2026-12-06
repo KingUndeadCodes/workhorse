@@ -27,6 +27,12 @@ export class OllamaAgentRuntime implements AgentRuntime {
 
   private readonly host = process.env.OLLAMA_HOST?.trim() || 'http://localhost:11434';
 
+  /**
+   * How many tokens of context the model is given. Ollama's own default is small, and when a prompt doesn't fit it silently drops
+   * the oldest text, which here is the instructions at the top. Set with OLLAMA_NUM_CTX; the model must support it.
+   */
+  private readonly numCtx = Number.parseInt(process.env.OLLAMA_NUM_CTX ?? '', 10) > 0 ? Number.parseInt(process.env.OLLAMA_NUM_CTX!, 10) : 8192;
+
   /** A stuck Ollama server (model still loading, deadlock, network partition) must not hang
    * forever — `EventEngine`'s per-agent lock holds for the full duration of this call, so an
    * unbounded fetch here would wedge that agent's event processing permanently. */
@@ -70,6 +76,7 @@ export class OllamaAgentRuntime implements AgentRuntime {
           ],
           tools,
           stream: false,
+          options: { num_ctx: this.numCtx },
         }),
         signal: AbortSignal.timeout(this.requestTimeoutMs),
       });

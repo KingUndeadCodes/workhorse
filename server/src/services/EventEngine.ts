@@ -35,6 +35,7 @@ import { broadcastEvent, broadcastToUser } from '../ws';
 import type { AgentRuntimeRegistry, AgentRuntimeTool } from './AgentRuntime';
 import type { EventProjector } from './EventProjector';
 import { assertValidBranchName } from './branchName';
+import { buildSystemPrompt, buildUserMessage, clip, fence, DATA_CLOSE, DATA_OPEN, MAX_SIBLING_TICKETS, MAX_TITLE_CHARS } from './agentPrompt';
 import { validateWebhookUrl, webhookDispatcher } from './webhookTarget';
 import type { GitAuthResolver } from './GitAuthResolver';
 import type { GitProviderRegistry } from './GitProvider';
@@ -689,10 +690,13 @@ export class EventEngine {
     const tools = agent.allowedActionTypes.map((type) => ACTION_TOOLS[type]);
     if (tools.length === 0) return { actions: [], rationale: 'This agent has no allowed action types.', tokenUsage: 0 };
 
-    const [statuses, users, fields, allComments, allPriorRuns] = await Promise.all([
-      this.workflow.getWorkflow().then((w) => w.statuses),
+    const [workflow, users, fields, labels, issueTypes, links, allComments, allPriorRuns] = await Promise.all([
+      this.workflow.getWorkflow(),
       this.users.list(),
       this.catalog.listFieldDefinitions(),
+      this.catalog.listLabels(),
+      this.catalog.listIssueTypes(),
+      this.issues.listLinksFor(issue.id),
       this.issues.listCommentsFor(issue.id),
       this.agentRuns.listForAgent(agent.userId).then((runs) => runs.filter((r) => r.issueId === issue.id)),
     ]);
@@ -711,43 +715,34 @@ export class EventEngine {
       rank >= scopeRank.workspace ? this.buildWorkspaceContext() : Promise.resolve(''),
     ]);
 
-    const system = [
-      `You are "${agent.name}", an AI agent embedded in an issue tracker. ${agent.description ?? ''}`.trim(),
-      "You're being triggered by one event on the issue below, but you stay attached to this issue for its whole life — " +
-        "you may be called again as it changes. Treat the comment thread and your own prior turns (given below) as work " +
-        "already in progress: build on it rather than starting over or repeating an action you've already taken.",
-      'Decide whether to take any action right now. Only propose actions using the tools provided — you have no other way to affect the system. If nothing is warranted this turn, do not call any tool.',
-      `Valid statuses (for transitionStatus): ${statuses.map((s) => `${s.id} ("${s.name}")`).join(', ') || 'none'}`,
-      `Valid users (for assignTo — humans only, agents can't be assignees): ${users.filter((u) => u.kind !== 'agent').map((u) => `${u.id} ("${u.displayName}")`).join(', ') || 'none'}`,
-      `Valid fields (for setField): ${fields.map((f) => `${f.id} ("${f.name}", type ${f.type})`).join(', ') || 'none'}`,
-    ].join('\n');
+    // The key and title of the issues this one is linked to, and its parent, so the model sees names and not bare ids.
+    const neighbourIds = [...new Set([...(issue.parentId ? [issue.parentId] : []), ...links.flatMap((l) => [l.sourceIssueId, l.targetIssueId])])]
+      .filter((id) => id !== issue.id)
+      .slice(0, 20);
+    const neighbours = new Map<string, { key: string; title: string }>();
+    if (includeTicket) {
+      for (const other of await Promise.all(neighbourIds.map((id) => this.issues.get(id)))) if (other) neighbours.set(other.id, { key: other.key, title: other.title });
+    }
 
-    const recentComments = comments
-      .slice(-8)
-      .map((c) => `  - ${users.find((u) => u.id === c.authorId)?.displayName ?? c.authorId}: ${c.body.plainText}`)
-      .join('\n');
-    const recentTurns = priorRuns
-      .slice(-5)
-      .map((r) => `  - [${r.status}] ${r.rationale ?? '(no rationale recorded)'}`)
-      .join('\n');
-
-    const userMessage = [
-      includeTicket ? `Issue: ${issue.title}` : `Issue: ${issue.id}`,
-      includeTicket && issue.description ? `Description: ${issue.description.plainText}` : undefined,
-      includeTicket ? `Current status: ${issue.statusId}` : undefined,
-      includeTicket ? `Type: ${issue.issueTypeId}` : undefined,
-      includeTicket ? `Assignees: ${issue.assigneeIds.length ? issue.assigneeIds.join(', ') : 'unassigned'}` : undefined,
-      recentComments
-        ? `${threadRootId ? 'This comment thread' : 'Recent comments'} (oldest first):\n${recentComments}`
-        : 'No comments yet.',
-      recentTurns
-        ? `Your prior turns ${threadRootId ? 'in this thread' : 'on this issue'} (oldest first):\n${recentTurns}`
-        : "You haven't acted on this issue before.",
-      projectContext || undefined,
-      workspaceContext || undefined,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const today = new Date().toISOString().slice(0, 10);
+    const system = buildSystemPrompt({ agent, workflow, currentStatusId: issue.statusId, users, fields, today });
+    const userMessage = buildUserMessage({
+      issue,
+      includeTicket,
+      workflow,
+      users,
+      labels,
+      issueTypes,
+      fields,
+      links,
+      neighbours,
+      comments: comments.slice(-8),
+      commentsHeading: threadRootId ? 'This comment thread' : 'Recent comments',
+      priorTurns: priorRuns.slice(-5),
+      turnsHeading: threadRootId ? 'Your prior turns in this thread' : 'Your prior turns on this issue',
+      extraContext: [projectContext, workspaceContext].filter(Boolean),
+      today,
+    });
 
     const runtime = this.agentRuntimes.resolve(agent.runtime);
     const decision = await runtime.decide({ model: agent.model, system, userMessage, tools });
@@ -780,10 +775,13 @@ export class EventEngine {
       const type = typeByCategoryId.get(categoryIdByStatusId.get(i.statusId) ?? '');
       return type === 'todo' || type === 'inProgress';
     });
-    const list = openSiblings.map((i) => `  - ${i.id} "${i.title}" [${statusNameById.get(i.statusId) ?? i.statusId}]`).join('\n');
-    return [`Project: ${project.name}`, list ? `Other open tickets in this project (oldest first):\n${list}` : 'No other open tickets in this project.'].join(
-      '\n',
-    );
+    const shown = openSiblings.slice(0, MAX_SIBLING_TICKETS);
+    const list = shown.map((i) => `  - ${i.key} "${fence(clip(i.title, MAX_TITLE_CHARS))}" [${statusNameById.get(i.statusId) ?? i.statusId}]`).join('\n');
+    const more = openSiblings.length > shown.length ? `\n  (and ${openSiblings.length - shown.length} more not shown)` : '';
+    return [
+      `Project: ${project.name}`,
+      list ? `Other open tickets in this project (oldest first):\n${DATA_OPEN}\n${list}${more}\n${DATA_CLOSE}` : 'No other open tickets in this project.',
+    ].join('\n');
   }
 
   /**

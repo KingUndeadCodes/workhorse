@@ -411,7 +411,7 @@ this surface: `identify` (reject a bad credential and show "connected as @login"
 taking a model id / system prompt / user message / provider-neutral tool list, returning
 proposed tool calls + free text + token usage) and its own independent `AgentRuntimeRegistry`.
 Unlike git, **one implementation is shipped and registered by default**: `OllamaAgentRuntime`, a
-plain-`fetch` HTTP client against a local Ollama server's `/api/chat` (`OLLAMA_HOST` env var, no
+plain-`fetch` HTTP client against a local Ollama server's `/api/chat` (`OLLAMA_HOST` env var; `OLLAMA_NUM_CTX` sets the context window, default 8192; no
 SDK dependency). `Agent.runtime` (domain/agent.ts) defaults to `'ollama'` at the mapping layer
 for rows predating the field. `GET /api/agent-runtimes` (routes/agents.ts) exposes what's
 registered the same way §6.1's `GET /api/git-providers` now does.
