@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="Workhorse: a self-hosted issue tracker with AI agents">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10162f"/>
+      <stop offset="1" stop-color="#1d1238"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.12" cy="0.1" r="0.6"><stop offset="0" stop-color="#3b4fd8" stop-opacity="0.75"/><stop offset="1" stop-color="#3b4fd8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowB" cx="0.95" cy="1" r="0.55"><stop offset="0" stop-color="#c13b98" stop-opacity="0.7"/><stop offset="1" stop-color="#c13b98" stop-opacity="0"/></radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c4ff"/></linearGradient>
+    <linearGradient id="agent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb35c"/><stop offset="1" stop-color="#ff6b8b"/></linearGradient>
+  </defs>
+  <rect width="1280" height="300" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="300" rx="18" fill="url(#glowA)"/>
+  <rect width="1280" height="300" rx="18" fill="url(#glowB)"/>
+
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="72" y="140" font-size="84" font-weight="800" fill="url(#word)" letter-spacing="-2">Workhorse</text>
+    <text x="76" y="188" font-size="26" fill="#c8cdf0">Issue tracking that does some of the work itself.</text>
+    <g font-size="15" font-weight="600">
+      <rect x="76" y="218" width="104" height="30" rx="15" fill="#ffffff" fill-opacity="0.1"/>
+      <text x="128" y="238" fill="#e6e9ff" text-anchor="middle">Self-hosted</text>
+      <rect x="190" y="218" width="130" height="30" rx="15" fill="#ffffff" fill-opacity="0.1"/>
+      <text x="255" y="238" fill="#e6e9ff" text-anchor="middle">Sprints &amp; boards</text>
+      <rect x="330" y="218" width="108" height="30" rx="15" fill="#ffffff" fill-opacity="0.1"/>
+      <text x="384" y="238" fill="#e6e9ff" text-anchor="middle">AI agents</text>
+    </g>
+  </g>
+
+  <!-- a board: three columns of cards, one of them picked up by an agent -->
+  <g transform="translate(790 46)">
+    <g fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14">
+      <rect x="0" y="0" width="140" height="208" rx="12"/>
+      <rect x="156" y="0" width="140" height="208" rx="12"/>
+      <rect x="312" y="0" width="140" height="208" rx="12"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.55">
+      <rect x="14" y="14" width="52" height="7" rx="3.5"/>
+      <rect x="170" y="14" width="68" height="7" rx="3.5"/>
+      <rect x="326" y="14" width="40" height="7" rx="3.5"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.16">
+      <rect x="12" y="36" width="116" height="40" rx="8"/>
+      <rect x="12" y="86" width="116" height="40" rx="8"/>
+      <rect x="12" y="136" width="116" height="40" rx="8"/>
+      <rect x="168" y="36" width="116" height="40" rx="8"/>
+      <rect x="324" y="36" width="116" height="40" rx="8"/>
+      <rect x="324" y="86" width="116" height="40" rx="8"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.45">
+      <rect x="22" y="46" width="70" height="6" rx="3"/><rect x="22" y="58" width="44" height="6" rx="3"/>
+      <rect x="22" y="96" width="78" height="6" rx="3"/><rect x="22" y="108" width="38" height="6" rx="3"/>
+      <rect x="22" y="146" width="64" height="6" rx="3"/><rect x="22" y="158" width="50" height="6" rx="3"/>
+      <rect x="178" y="46" width="72" height="6" rx="3"/><rect x="178" y="58" width="46" height="6" rx="3"/>
+      <rect x="334" y="46" width="66" height="6" rx="3"/><rect x="334" y="58" width="40" height="6" rx="3"/>
+      <rect x="334" y="96" width="74" height="6" rx="3"/><rect x="334" y="108" width="36" height="6" rx="3"/>
+    </g>
+    <!-- the card an agent is working on, mid-move between columns -->
+    <g transform="translate(150 96) rotate(5)">
+      <rect x="0" y="0" width="132" height="46" rx="9" fill="#1b1b2e" stroke="url(#agent)" stroke-width="2"/>
+      <rect x="12" y="12" width="76" height="6" rx="3" fill="#ffffff" fill-opacity="0.8"/>
+      <rect x="12" y="25" width="48" height="6" rx="3" fill="#ffffff" fill-opacity="0.45"/>
+      <circle cx="108" cy="23" r="12" fill="url(#agent)"/>
+      <path d="M102 24 l4 4 l8 -9" fill="none" stroke="#1b1b2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
