@@ -91,6 +91,7 @@
     const newCursor = mentionStart + insertion.length;
     mentionQuery = null;
     requestAnimationFrame(() => {
+      if (!textarea) return; // the editor was closed within the frame
       textarea.focus();
       textarea.setSelectionRange(newCursor, newCursor);
     });
