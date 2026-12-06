@@ -61,3 +61,58 @@ describe('Escape in the @mention menu', () => {
     view.destroy();
   });
 });
+
+describe('the :emoji menu', () => {
+  it('opens after ":" and two letters, filters, and Enter inserts the shortcode', async () => {
+    const { view, type, key, menuOpen } = await mountEditor();
+    await type('I like :a');
+    expect(menuOpen()).toBe(false); // one letter is not enough, and a lone ":" is just punctuation
+    await type('I like :app');
+    expect(menuOpen()).toBe(true);
+    const rows = view.qa('.mention-option').map((r) => r.textContent!.replace(/\s+/g, ' ').trim());
+    expect(rows[0]).toContain(':apple:');
+    expect(rows[0]).toContain('🍎');
+    await key('keydown', 'Enter');
+    expect(view.q<HTMLTextAreaElement>('textarea')!.value).toBe('I like :apple: ');
+    expect(menuOpen()).toBe(false);
+    view.destroy();
+  });
+
+  it('stays out of the way of times, and still works with no people to mention', async () => {
+    const { view, type, menuOpen } = await mountEditor();
+    await type('at 10:30');
+    expect(menuOpen()).toBe(false);
+    view.destroy();
+    const bare = render(MarkdownEditor as never, {});
+    const area = bare.q<HTMLTextAreaElement>('textarea')!;
+    area.value = ':fir';
+    area.setSelectionRange(4, 4);
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    await bare.settle();
+    expect(bare.q('.mention-dropdown')).not.toBeNull();
+    bare.destroy();
+  });
+
+  it('Escape closes it without inserting', async () => {
+    const { view, type, key, menuOpen } = await mountEditor();
+    await type(':smi');
+    await key('keydown', 'Escape');
+    await key('keyup', 'Escape');
+    expect(menuOpen()).toBe(false);
+    expect(view.q<HTMLTextAreaElement>('textarea')!.value).toBe(':smi');
+    view.destroy();
+  });
+});
+
+describe('scrolling the emoji menu', () => {
+  it('offers every match, and pressing the list itself does not close it', async () => {
+    const { view, type, menuOpen } = await mountEditor();
+    await type(':er');
+    expect(view.qa('.mention-option').length).toBeGreaterThan(30);
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    view.q('.mention-dropdown')!.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true); // keeps focus in the box, so grabbing the scrollbar does not blur and close it
+    expect(menuOpen()).toBe(true);
+    view.destroy();
+  });
+});

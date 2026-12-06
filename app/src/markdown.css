@@ -57,6 +57,10 @@
   color: var(--text-3); border-right: 1px solid var(--border); padding-right: 8px;
 }
 .markdown .hljs-ln-code { vertical-align: top; padding-left: 10px; }
+/* `highlight=3,5-7` in the fence marks those rows; `nolines` (or `lines=false`) hides the number column but keeps the rows. */
+.markdown .hljs-ln tr.hljs-ln-hl td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.markdown code[data-ln-off] .hljs-ln-numbers { display: none; }
+.markdown code[data-ln-off] .hljs-ln-code { padding-left: 0; }
 
 @media (max-width: 640px) {
   .markdown { font-size: 13.5px; }

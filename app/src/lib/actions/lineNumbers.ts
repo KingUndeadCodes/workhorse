@@ -1,7 +1,20 @@
 import { tick } from 'svelte';
 import hljs from 'highlight.js';
 
-type HljsWithLineNumbers = typeof hljs & { lineNumbersBlockSync: (element: HTMLElement) => void };
+type HljsWithLineNumbers = typeof hljs & { lineNumbersBlockSync: (element: HTMLElement, options?: { singleLine?: boolean }) => void };
+
+const MAX_MARKED_LINES = 10_000;
+
+/** `3,5-7` -> {3, 5, 6, 7}, counted from the first line of the block. The text comes from `highlight=` in the fence (checked there). */
+function linesToMark(spec: string | undefined): Set<number> {
+  const lines = new Set<number>();
+  for (const part of (spec ?? '').split(',')) {
+    const [from, to = from] = part.split('-').map(Number);
+    for (let n = from; n <= to && n - from < MAX_MARKED_LINES; n++) lines.add(n);
+  }
+  lines.delete(NaN);
+  return lines;
+}
 
 // highlightjs-line-numbers.js is a classic script, not an ES module — it patches methods onto
 // whatever `hljs` it finds on `window` at load time. Static `import` declarations are always
@@ -37,7 +50,11 @@ export function lineNumbers(node: HTMLElement, _html: string) {
       node.querySelectorAll<HTMLElement>('pre code.hljs').forEach((block) => {
         if (block.dataset.hljsLn) return;
         block.dataset.hljsLn = 'true';
-        (hljs as HljsWithLineNumbers).lineNumbersBlockSync(block);
+        const marked = linesToMark(block.dataset.lnHighlight);
+        // `nolines` only hides the number column (in CSS): the rows are still needed to mark lines. A one-line block gets no
+        // gutter from the plugin unless asked, so it is asked when it has a line to mark.
+        (hljs as HljsWithLineNumbers).lineNumbersBlockSync(block, marked.size ? { singleLine: true } : undefined);
+        block.querySelectorAll('tr').forEach((row, i) => row.classList.toggle('hljs-ln-hl', marked.has(i + 1)));
       });
     });
   }

@@ -1,9 +1,9 @@
 import { Marked } from 'marked';
-import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js';
 import DOMPurify from 'dompurify';
 import { replaceMentions } from '$domain';
 import type { Mentionable } from '$domain';
+import { EMOJI } from './emoji';
 
 /**
  * Markdown rendering for comments and descriptions. Lives apart from util.ts on purpose: these libraries are
@@ -12,25 +12,61 @@ import type { Mentionable } from '$domain';
  * this from util.ts.
  */
 
-// A private instance, not marked's global one: configuring the shared singleton adds another highlight step every
-// time this module is evaluated again (Vite hot-reloading it in dev), and stacked steps highlight already-highlighted
-// HTML, so code blocks end up showing raw <span> tags. A fresh instance per evaluation can't accumulate.
+// A private instance, not marked's global one: a fresh instance per evaluation can't accumulate extensions when Vite
+// hot-reloads this module in dev.
 //
-// Syntax-highlights fenced code blocks (```js, ```python, ...) via highlight.js, tagging each
-// token with an .hljs-* class. No hardcoded theme here — the colors for those classes live in
-// CommentThread.svelte/IssueDrawer.svelte's :global(.hljs-*) rules, built from the same
-// --accent/--success/--text-3/etc. tokens as everything else, so highlighted code follows the
-// light/dark toggle and color scheme for free instead of needing its own light/dark stylesheet.
-const md = new Marked(
-  markedHighlight({
-    langPrefix: 'hljs language-',
-    highlight(code, lang) {
-      const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-      return hljs.highlight(code, { language }).value;
+// Fenced code blocks (```js, ```python, ...) are syntax-highlighted with highlight.js, tagging each token with an
+// .hljs-* class. No hardcoded theme here — the colors for those classes live in CommentThread.svelte/IssueDrawer.svelte's
+// :global(.hljs-*) rules, built from the same --accent/--success/--text-3/etc. tokens as everything else, so highlighted
+// code follows the light/dark toggle and color scheme for free.
+//
+// The line-number gutter (the `lineNumbers` action) can be customised from the fence's info string, after the language:
+//   ```js start=10   numbers the first line 10 (any whole number from 0 up)
+//   ```js nolines    shows no numbers for this block (`lines=false` means the same, `lines=true` the default)
+//   ```js highlight=3,5-7   marks those lines, counted from 1 at the top of the block whatever `start=` says
+const MAX_START_LINE = 999_999;
+const md = new Marked({ breaks: true, gfm: true });
+md.use({
+  renderer: {
+    code({ text, lang }) {
+      const [language = '', ...options] = (lang ?? '').trim().split(/\s+/);
+      const code = text.replace(/\n$/, '');
+      if (!language) return `<pre><code>${escapeHtml(code)}\n</code></pre>\n`;
+      const known = hljs.getLanguage(language) ? language : 'plaintext';
+      let attrs = '';
+      for (const option of options) {
+        const start = /^start=(\d{1,6})$/.exec(option);
+        const marked = /^highlight=(\d{1,6}(?:-\d{1,6})?(?:,\d{1,6}(?:-\d{1,6})?){0,49})$/.exec(option);
+        if (option === 'nolines' || option === 'lines=false') attrs += ' data-ln-off="true"';
+        else if (marked) attrs += ` data-ln-highlight="${marked[1]}"`;
+        else if (start && Number(start[1]) <= MAX_START_LINE) attrs += ` data-ln-start-from="${start[1]}"`;
+      }
+      return `<pre><code class="hljs language-${escapeHtml(language)}"${attrs}>${hljs.highlight(code, { language: known }).value}\n</code></pre>\n`;
     },
-  }),
-  { breaks: true, gfm: true },
-);
+  },
+});
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// `:apple:` -> 🍎. An inline rule, so the text inside `code` and fenced blocks is never touched; a name that is not in EMOJI
+// (a time like 10:30:45, say) is left as typed.
+md.use({
+  extensions: [
+    {
+      name: 'emoji',
+      level: 'inline',
+      start: (src: string) => src.indexOf(':'),
+      tokenizer(src: string) {
+        const match = /^:([a-z0-9_+-]+):/.exec(src);
+        const char = match && Object.hasOwn(EMOJI, match[1]) ? EMOJI[match[1]] : undefined;
+        return char ? { type: 'emoji', raw: match![0], text: char } : undefined;
+      },
+      renderer: (token) => token.text ?? '',
+    },
+  ],
+});
 
 
 // A link in someone's description or comment must not take the reader out of the app, or hand the new page a way back into it.

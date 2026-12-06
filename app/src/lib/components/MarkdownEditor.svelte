@@ -10,6 +10,7 @@
   import Avatar from './Avatar.svelte';
   import { displayName, type Mentionable } from '../util';
   import { t, tn } from '../i18n';
+  import { EMOJI } from '../emoji';
 
   // `autocorrect` is WebKit/Safari-only and isn't part of Svelte's HTMLAttributes typings for
   // <textarea> (unlike spellcheck/autocapitalize/autocomplete, which are standard and set
@@ -37,20 +38,31 @@
   // --- @mention autocomplete ---
   let mentionStart = -1;
   let mentionQuery: string | null = null;
-  let mentionMatches: Mentionable[] = [];
+  /** What the open menu offers: people after an "@", or emoji after a ":" and two letters (`:ap` -> 🍎 apple). */
+  type Suggestion = { kind: 'user'; id: string; user: Mentionable } | { kind: 'emoji'; id: string; name: string; char: string };
+  let mentionMatches: Suggestion[] = [];
   let mentionActiveIndex = 0;
   /** Where the "@" the person dismissed with Escape sits, so the menu stays closed for that mention instead of reopening on the next key event. */
   let dismissedStart = -1;
 
-  /** Looks for an in-progress "@word" run ending at the cursor and, if found, computes the matching suggestions. */
+  /** Emoji whose name starts with, then contains, what has been typed after the ":". */
+  function emojiMatches(q: string): Suggestion[] {
+    const names = Object.keys(EMOJI);
+    const found = [...names.filter((n) => n.startsWith(q)), ...names.filter((n) => !n.startsWith(q) && n.includes(q))];
+    return found.map((name) => ({ kind: 'emoji', id: `emoji:${name}`, name, char: EMOJI[name] }));
+  }
+
+  /** Looks for an in-progress "@word" or ":word" run ending at the cursor and, if found, computes the matching suggestions. */
   function updateMentionState() {
-    if (!textarea || mentionUsers.length === 0) {
+    if (!textarea) {
       mentionQuery = null;
       return;
     }
     const cursor = textarea.selectionStart;
     const before = value.slice(0, cursor);
-    const match = before.match(/(?:^|\s)@([^\s@]*)$/);
+    const mention = mentionUsers.length > 0 ? before.match(/(?:^|\s)@([^\s@]*)$/) : null;
+    const emoji = mention ? null : before.match(/(?:^|\s):([a-z0-9_+-]{2,})$/i);
+    const match = mention ?? emoji;
     if (!match) {
       mentionQuery = null;
       dismissedStart = -1;
@@ -64,14 +76,17 @@
     mentionQuery = match[1];
     mentionStart = start;
     const q = mentionQuery.toLowerCase();
-    mentionMatches = mentionUsers.filter((u) => u.displayName.toLowerCase().includes(q));
+    mentionMatches = mention
+      ? mentionUsers.filter((u) => u.displayName.toLowerCase().includes(q)).map((user) => ({ kind: 'user', id: user.id, user }))
+      : emojiMatches(q);
     mentionActiveIndex = 0;
   }
 
-  function selectMention(user: Mentionable) {
+  function selectMention(choice: Suggestion) {
     if (mentionQuery === null || !textarea) return;
     const cursor = textarea.selectionStart;
-    const insertion = `@${user.displayName} `;
+    // The emoji is stored as its shortcode, which renderMarkdown turns into the picture, so the text stays plain and portable.
+    const insertion = choice.kind === 'user' ? `@${choice.user.displayName} ` : `:${choice.name}: `;
     value = value.slice(0, mentionStart) + insertion + value.slice(cursor);
     const newCursor = mentionStart + insertion.length;
     mentionQuery = null;
@@ -217,16 +232,22 @@
         on:keydown
       ></textarea>
       {#if mentionQuery !== null && mentionMatches.length > 0}
-        <div class="mention-dropdown" bind:this={dropdownEl}>
-          {#each mentionMatches as u, i (u.id)}
+        <!-- mousedown on the list itself (its scrollbar) must not move focus off the textarea, or the blur closes the menu. -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div class="mention-dropdown" bind:this={dropdownEl} on:mousedown={(e) => e.target === e.currentTarget && e.preventDefault()}>
+          {#each mentionMatches as m, i (m.id)}
             <button
               type="button"
               class="mention-option"
               class:active={i === mentionActiveIndex}
-              on:mousedown|preventDefault={() => selectMention(u)}
+              on:mousedown|preventDefault={() => selectMention(m)}
             >
-              <Avatar userId={u.id} name={displayName(u)} kind={u.kind} size={16} />
-              {#if u.kind === 'agent'}<Icon name="robot" size={11} />{/if}{displayName(u)}
+              {#if m.kind === 'user'}
+                <Avatar userId={m.user.id} name={displayName(m.user)} kind={m.user.kind} size={16} />
+                {#if m.user.kind === 'agent'}<Icon name="robot" size={11} />{/if}{displayName(m.user)}
+              {:else}
+                <span class="emoji-char" aria-hidden="true">{m.char}</span>:{m.name}:
+              {/if}
             </button>
           {/each}
         </div>
@@ -257,7 +278,7 @@
   textarea::placeholder { color: var(--text-3); }
   .textarea-wrap { position: relative; }
   .mention-dropdown {
-    position: absolute; top: 4px; left: 10px; z-index: 15; min-width: 180px; max-width: 260px; max-height: 200px;
+    position: absolute; top: 4px; left: 10px; z-index: 15; min-width: 180px; max-width: 260px; max-height: 200px; overscroll-behavior: contain;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 4px;
     box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow-y: auto;
   }
@@ -265,6 +286,7 @@
     display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font-size: var(--fs-sm);
     color: var(--text); padding: 6px 8px; border-radius: var(--r-md);
   }
+  .emoji-char { width: 16px; text-align: center; }
   .mention-option:hover, .mention-option.active { background: var(--surface-2); }
   .footer { display: flex; justify-content: space-between; padding: 5px 10px; border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--text-3); }
   .actions { display: flex; gap: 8px; }
